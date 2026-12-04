@@ -67,6 +67,7 @@ The format is based on Keep a Changelog.
 - Schueler-Felder unterstuetzen jetzt einen separaten "Nachname" neben dem Vornamen; PDF-Export, Legenden und Dokumentationsansicht verwenden automatisch beide Felder.
 
 ### Changed
+- **Menü „Datei“ endet mit „Einstellungen“ und „Beenden“.** Bisher stand „Einstellungen“ unter „Beenden“. „Beenden“ kommt jetzt aus bw-gui und schließt das Programm auf demselben Weg wie das Kreuz oben rechts, also mit derselben Rückfrage, falls es eine gibt.
 - **Aufgeräumte Werkzeugleiste der Datenansicht:** Statt zwölf Textknöpfen gibt es sechs Symbolknöpfe wie in der Tischansicht – Rasteransicht, Spalte hinzufügen, Spalte umbenennen, Spalte löschen, Heute und Gewichtung.
   - Die drei Spaltenknöpfe richten sich nach der ausgewählten Zelle: In der Doku geht es um das Datum, bei den Noten um die Notenspalte, bei den Notizen um die Notiz- oder Ja/Nein-Spalte. Der Hover-Text sagt jeweils genau, was passiert; ist eine Namenszelle ausgewählt, sind die Knöpfe ausgegraut. Tastenkürzel: Strg+Umschalt+N, Strg+Umschalt+U und Strg+Umschalt+Entf.
   - Neu dazu: Datum hinzufügen, Noten- und Notizspalten umbenennen, Ja/Nein-Spalten umbenennen (ändert die Bedeutung der Farbe). Alles lässt sich mit Strg+Z zurücknehmen.

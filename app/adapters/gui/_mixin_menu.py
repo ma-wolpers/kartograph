@@ -105,8 +105,7 @@ class MenuMixin:
             SharedMenuItem(type="command", label="Sitzkärtchen exportieren (ZIP)", command=lambda: self._handle_intent(UiIntent.EXPORT_STUDENT_PNGS_ZIP)),
             SharedMenuItem(type="separator"),
             SharedMenuItem(type="command", label="Zur Planliste", command=lambda: self._handle_intent(UiIntent.GO_TO_LIST)),
-            SharedMenuItem(type="separator"),
-            SharedMenuItem(type="command", label="Beenden", command=self.destroy),
+            # "Einstellungen" und "Beenden" hängt BwBaseWindow an.
         )
 
     def _grade_scale_menu_item(self):
