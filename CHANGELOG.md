@@ -7,6 +7,7 @@ The format is based on Keep a Changelog.
 ## [Unreleased]
 
 ### Added
+- **Schrift der Textfelder einstellbar.** Unter Einstellungen → Anzeige wählst du „Schrift der Textfelder“ (Consolas, Cascadia Mono, Segoe UI, Calibri, Arial, Courier New) und „Schriftgröße der Textfelder (pt)“ (8-20, Standard 10), z. B. für die Notizen im Detailbereich, das Kompetenzformular und die Notizdialoge. Die Wahl wirkt sofort beim Umschalten und bleibt auch nach „Abbrechen“ erhalten. Ohne Einstellung zeigen diese Felder Consolas statt bisher Courier New.
 - **Gruppen exportieren:** Steht in der Datenansicht eine Zelle im Notizenbereich, exportiert der Knopf „Gruppen exportieren“ (▦) ein PDF. Darauf steht je Eintrag dieser Spalte ein Kästchen mit den Namen aller, die genau diesen Eintrag haben, alphabetisch sortiert. Das geht mit den allgemeinen Notizen (jede Zeile zählt einzeln), mit eigenen Text-, Zahl- und Datumsspalten und mit Ja/Nein-Spalten.
   - Im Dialog wählst du, was über den Kästchen steht: die Notiz, eine zufällige Nummer („Gruppe 1“ …) oder gar nichts. Bei den beiden geheimen Varianten sind die Kästchen auch zufällig angeordnet, und die Blattüberschrift nennt nur den Sitzplan, nicht die Spalte.
   - Außerdem wählst du Hoch- oder Querformat.

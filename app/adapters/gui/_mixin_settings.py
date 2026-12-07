@@ -218,6 +218,7 @@ class SettingsMixin:
                         ),
                     ),
                 ),
+                self._text_font_settings_section(),
             )
         )
 
@@ -234,6 +235,7 @@ class SettingsMixin:
             "sitzplan_popup_delay": self.sitzplan_popup_delay,
             "save_delay": self.save_delay,
             "name_clear_delay": self._controller.state.settings.name_clear_delay,
+            **self._text_font_dialog_values(),
         }
 
     def _apply_settings_dialog_payload(self, payload: dict[str, object], *, parent=None) -> bool:
@@ -312,6 +314,12 @@ class SettingsMixin:
         Lädt die Einstellungen vorab über ``OpenSettingsIntent`` frisch aus dem
         Repository (v4) und übernimmt die im Dialog angezeigten Felder aus dem
         aktualisierten AppState, bevor der Dialog aufgebaut wird.
+
+        Die Textfeld-Schrift (Sektion „Anzeige“) läuft nicht über das Ergebnis,
+        sondern über bw-guis ``on_live_apply`` (sofort anwenden) und ``on_commit``
+        (``UpdateSettingsIntent``, auch bei Abbrechen nach einer Live-Änderung,
+        bw-gui ``TOGGLE_CONTRACT.md``). ``_apply_settings_dialog_payload`` fasst sie
+        nicht an.
         """
         self._controller.dispatch(OpenSettingsIntent())
         fresh = self._controller.state.settings
@@ -329,6 +337,8 @@ class SettingsMixin:
             spec=spec,
             initial_values=self._settings_dialog_values(),
             initial_section="editor",
+            on_live_apply=self._apply_text_font_live,
+            on_commit=self._commit_text_font,
         )
         if payload is None:
             return
