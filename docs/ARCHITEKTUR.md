@@ -48,7 +48,7 @@ Dieses Dokument beschreibt den aktuellen Ist-Zustand.
   - **Modus aus `AppState`:** Der Shortcut-Modus kommt fachlich aus `AppState` (`app/application/shortcut_scope.py::is_preview_shortcut_scope`, explizite Menge von `InteractionMode`s), nicht aus der Widget-Sichtbarkeit.
   - **Sichtbarkeit aus `AppState`:** Auch die Sichtbarkeit von Liste und Editor folgt allein `AppState` ueber `apply_state()`.
   - **Offen:** Lifecycle-Ereignisse (`<Configure>`, `<FocusIn/Out>`, `<<ListboxSelect>>`, `<<TreeviewSelect>>`, `<<Modified>>`) sind noch direkt gebunden, bis bw-gui die Widget-Event-Contracts bereitstellt (bw-gui `docs/TK_USAGE_INVENTORY.md`).
-- Pop-up-Verhalten wird zentral ueber `bw_libs/ui_contract/popup.py` mit einheitlicher Focus-/Lifecycle-Policy gefuehrt.
+- Pop-up-Regeln kommen aus bw-gui (`bw_gui.contracts.popup`, Overlay-Stack, einheitliche Fokus-/Lebenszyklus-Regeln); `bw_libs` reicht sie nicht weiter.
 - HSM-Vertragslogik fuer Intent-Katalog, Escape-Prioritaet und Transition-Validierung liegt zentral in `bw_libs/ui_contract/hsm.py`.
 - Globale Keyboard-Shortcuts werden im GUI-Adapter auf UI-Intents gemappt; `Strg+T` oeffnet das Tischgruppen-Overlay, `1..9` toggeln Farbpunkte am markierten Schuelertisch.
 - Use-Cases lesen/schreiben ueber Repository-Schnittstellen.

@@ -24,7 +24,7 @@ Pflichtregeln:
 
 6. Zentrale UI-Module
 - KeyBindings zentral in `bw_libs/ui_contract/keybinding.py` verwalten.
-- Pop-up-Regeln zentral in `bw_libs/ui_contract/popup.py` verwalten.
+- Pop-up-Regeln kommen aus bw-gui (`bw_gui.contracts.popup`, Overlay-Stack).
 - Neue Shortcut-/Popup-Features zuerst zentral registrieren, dann an Views anbinden.
 
 7. Strict bw-gui-only-Policy

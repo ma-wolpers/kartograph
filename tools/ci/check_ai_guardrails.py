@@ -54,7 +54,6 @@ def main() -> int:
     _read(DEVLOG_PATH)
     _read("CHANGELOG.md")
     _read("bw_libs/ui_contract/keybinding.py")
-    _read("bw_libs/ui_contract/popup.py")
     _read("bw_libs/ui_contract/hsm.py")
     _read("bw_libs/ui_contract/laufkern.py")
     _read("bw_libs/app_paths.py")
