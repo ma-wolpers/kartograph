@@ -9,7 +9,10 @@ kleinen, Kartograph-eigenen Schnittstelle:
   Mappenblick-Viewer und meldet Bewertungen über ``on_rated`` zurück.
 
 Beide teilen sich *dieselben* Mappenblick-Abhängigkeiten, weil das
-ZIP-Repository den offenen Datei-Handle hält, aus dem der Viewer rendert.
+ZIP-Repository das eingelesene Archiv hält, aus dem der Viewer rendert.
+Mappenblick liest die ZIP beim Öffnen ganz in den Speicher (bw-gui-Plan,
+Entscheidung 49): Es bleibt kein Datei-Handle offen, die ZIP ist während der
+Bewertung frei, und beim Schließen des Viewers muss nichts geschlossen werden.
 Ändert sich Mappenblicks API, ist nur diese Datei betroffen.
 """
 
@@ -107,7 +110,7 @@ def open_viewer_window(
 
     Args:
         master: Kartograph-Hauptfenster.
-        archive: Die bereits geöffnete ZIP (gleiche Abhängigkeiten = gleicher Handle).
+        archive: Die bereits geöffnete ZIP (gleiche Abhängigkeiten = dasselbe Archiv im Speicher).
         title: Fenstertitel.
         folders: Anzuzeigende Ordner (zugeordnete Personen, ggf. nur Unbewertete).
         labels: Ordner → Anzeigename der Person.
