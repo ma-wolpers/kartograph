@@ -8,8 +8,7 @@ neu setzten. Beide Plangrößen laufen in *einem* Fenster (ein Tk-Interpreter).
 
 from __future__ import annotations
 
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
-from app.tools.isolated_window import open_isolated_window
+from app.tools.isolated_window import isolated_plan_repository, open_isolated_window
 from app.tools.perf_bench_docs_table import build_synthetic_plan
 from app.tools.perf_bench_gui_nav import measure_docs_navigation
 
@@ -22,7 +21,7 @@ def test_docs_navigation_cost_does_not_grow_with_columns(tmp_path):
         results = {}
         for sessions in (10, 40):
             path = tmp_path / "plans" / f"budget_{sessions}.json"
-            JsonSeatingPlanRepositoryV4().save_plan(build_synthetic_plan(30, sessions, 3), path)
+            isolated_plan_repository(tmp_path).save_plan(build_synthetic_plan(30, sessions, 3), path)
             app.open_plan(path)
             app.tk_root.update()
             results[sessions] = {m.scenario: m.tcl_calls_per_step for m in measure_docs_navigation(app, 6)}

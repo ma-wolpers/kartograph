@@ -9,16 +9,23 @@ Aufruf:
 
     # Ganzes Verzeichnis mit Backup
     python -m app.tools.migrate_v3_to_v4 --dir plans/ --backup-suffix .v3.bak
+
+Dateizugriffe über ``bw_gui.files``: Die Sicherung ist eine Kopie samt
+Zeitstempeln, das Ergebnis wird atomar geschrieben (UTF-8, LF, ``indent=2``,
+ohne abschließenden Zeilenumbruch, wie jede von Kartograph gespeicherte Plandatei).
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-import shutil
 import uuid
 from datetime import datetime
 from pathlib import Path
+
+from bw_libs.shared_gui_core import ensure_bw_gui_on_path
+
+ensure_bw_gui_on_path()
+from bw_gui.files import OnExisting, atomic_write_json, copy_file, read_json  # noqa: E402
 
 
 def migrate_plan(v3: dict) -> dict:
@@ -147,7 +154,19 @@ def migrate_file(
     backup_suffix: str | None = ".v3.bak",
     dry_run: bool = False,
 ) -> None:
-    raw = json.loads(input_path.read_text(encoding="utf-8"))
+    """Migriert eine v3-Plandatei nach v4 (v4-Dateien bleiben unverändert).
+
+    Args:
+        input_path: v3-Plandatei.
+        output_path: Zieldatei; ``None`` überschreibt *input_path*.
+        backup_suffix: Wird beim Überschreiben an den Dateinamen der Sicherungskopie
+            gehängt (vorhandene Kopie wird ersetzt); ``None`` sichert nicht.
+        dry_run: Nur berichten, nichts schreiben.
+
+    Raises:
+        FileServiceError: Lesen, Sichern oder Schreiben scheiterte.
+    """
+    raw = read_json(input_path)
     if raw.get("format_version") == 4:
         print(f"  SKIP (already v4): {input_path.name}")
         return
@@ -166,9 +185,9 @@ def migrate_file(
 
     if backup_suffix and input_path == target:
         backup_path = input_path.parent / (input_path.name + backup_suffix)
-        shutil.copy2(input_path, backup_path)
+        copy_file(input_path, backup_path, on_existing=OnExisting.REPLACE)
 
-    target.write_text(json.dumps(v4, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_json(target, v4)
     print(f"  OK: {input_path.name} → {target.name}")
 
 

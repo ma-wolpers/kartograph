@@ -13,12 +13,9 @@ from app.core.usecases.v4.session_usecases import rename_session_date
 from app.core.usecases.v4.student_usecases import delete_student
 from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
 from app.infrastructure.repositories.v4.grade_store_codec import has_legacy_session_grades
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import (
-    LEGACY_GRADES_BACKUP_LABEL,
-    JsonSeatingPlanRepositoryV4,
-)
+from app.infrastructure.repositories.v4.json_plan_repository_v4 import LEGACY_GRADES_BACKUP_LABEL
 from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
-from tests.conftest import make_plan, make_student
+from tests.conftest import make_plan, make_plan_repository, make_student
 
 
 @pytest.fixture
@@ -134,9 +131,7 @@ class TestConflicts:
 class TestLegacyBackup:
     @pytest.fixture
     def repo(self, tmp_path):
-        repository = JsonSeatingPlanRepositoryV4()
-        repository._backup_root_dir = lambda: tmp_path / "backups"
-        return repository
+        return make_plan_repository(tmp_path / "backups")
 
     def _write_legacy(self, graded, path):
         plan, sid, col = graded

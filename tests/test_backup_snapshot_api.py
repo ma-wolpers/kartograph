@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
-from tests.conftest import make_plan
+from tests.conftest import make_plan, make_plan_repository
 
 
-def test_backup_snapshot_writes_without_primary_save(tmp_path, monkeypatch) -> None:
-    repo = JsonSeatingPlanRepositoryV4()
-    monkeypatch.setattr(repo, "_backup_root_dir", lambda: tmp_path / "appdata" / "Kartograph" / "backups")
+def test_backup_snapshot_writes_without_primary_save(tmp_path) -> None:
+    repo = make_plan_repository(tmp_path / "appdata" / "Kartograph" / "backups")
 
     plan = make_plan(name="Snapshot")
     plan_path = tmp_path / "plans" / "klasse-7a.json"

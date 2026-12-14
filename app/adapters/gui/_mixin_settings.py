@@ -41,6 +41,7 @@ from bw_gui.dialogs import SettingsDialogSpec as SharedSettingsDialogSpec
 from bw_gui.dialogs import SettingsFieldSpec as SharedSettingsFieldSpec
 from bw_gui.dialogs import SettingsSectionSpec as SharedSettingsSectionSpec
 from bw_gui.dialogs import open_tabbed_settings_dialog as open_shared_tabbed_settings_dialog
+from bw_gui.files import FileServiceError, ensure_dir
 
 
 class SettingsMixin:
@@ -247,16 +248,21 @@ class SettingsMixin:
             payload: Rohdaten aus dem Einstellungs-Dialog.
             parent: Optionales Elternfenster für Fehlermeldungen.
 
+        Die Statuszeile meldet „Einstellungen aktualisiert“ nur, wenn die Datei
+        wirklich geschrieben wurde; sonst steht dort der Hinweis aus
+        ``report_settings_save_error`` (Nutzerentscheidung 2026-12-14).
+
         Returns:
-            ``True`` wenn alle Einstellungen erfolgreich gespeichert wurden.
+            ``True``, wenn die Einstellungen übernommen wurden (auch wenn das
+            Speichern scheiterte, dann mit Fehlermeldung); ``False`` bei Abbruch.
         """
         if not isinstance(payload, dict):
             return False
         selected_text = str(payload.get("plans_dir") or "").strip()
         selected_path = resolve_plans_dir(selected_text, self.default_plans_dir)
         try:
-            selected_path.mkdir(parents=True, exist_ok=True)
-        except Exception as exc:
+            ensure_dir(selected_path)
+        except FileServiceError as exc:
             messagebox.showerror("Einstellungen", f"Sitzplan-Ordner konnte nicht angelegt werden: {exc}", parent=parent or self)
             return False
         new_radius = self._normalize_canvas_radius(payload.get("canvas_radius"))
@@ -288,6 +294,7 @@ class SettingsMixin:
             self.save_delay = max(MIN_SAVE_DELAY, min(MAX_SAVE_DELAY, float(payload.get("save_delay", DEFAULT_SAVE_DELAY))))
         except (TypeError, ValueError):
             self.save_delay = DEFAULT_SAVE_DELAY
+        failures_before = self._settings_save_failures
         self._controller.dispatch(UpdateSettingsIntent(settings=dataclasses.replace(
             self._controller.state.settings,
             plans_dir=str(self.plans_dir),
@@ -305,7 +312,8 @@ class SettingsMixin:
         self._request_grid_redraw()
         self._refresh_details_panel()
         self.refresh_plan_list()
-        self.status_var.set("Einstellungen aktualisiert")
+        if self._settings_save_failures == failures_before:
+            self.status_var.set("Einstellungen aktualisiert")
         return True
 
     def open_settings_dialog(self) -> None:

@@ -89,6 +89,15 @@ class SeatingPlanRepository(Protocol):
         """
         ...
 
+    def new_plan_name_taken(self, plans_dir: Path, name: str) -> bool:
+        """Prüft, ob ein neuer Plan namens *name* in *plans_dir* eine vorhandene Datei träfe.
+
+        Args:
+            plans_dir: Plan-Ordner.
+            name: Gewünschter Anzeigename.
+        """
+        ...
+
     def plan_name_taken(self, source_path: Path, name: str) -> bool:
         """Prüft, ob *name* bereits von einem anderen Plan als *source_path* verwendet wird.
 
@@ -123,10 +132,17 @@ class SettingsRepository(Protocol):
         """Lädt die gespeicherten Einstellungen, oder ein leeres Dict, falls keine vorhanden sind."""
         ...
 
-    def save_settings(self, payload: dict) -> None:
+    def save_settings(self, payload: dict) -> bool:
         """Speichert *payload* als Einstellungen.
+
+        Ein Speicherfehler wird nicht geworfen, sondern vom Adapter selbst
+        gemeldet (Fehlerweg der Composition-Root); der Rückgabewert sagt nur,
+        ob die Datei jetzt den neuen Stand hat.
 
         Args:
             payload: Zu speichernde Einstellungen.
+
+        Returns:
+            ``True``, wenn gespeichert, sonst ``False``.
         """
         ...

@@ -1,19 +1,29 @@
 """Backup-Schreiber für Sitzplandateien.
 
-Sichert Pläne als versionierte Snapshots in einem plattformspezifischen
-App-Daten-Verzeichnis. Ältere Snapshots werden automatisch rotiert,
+Sichert Pläne als versionierte Snapshots unter einem Sicherungsordner, den die
+Composition-Root aus dem Nutzer-Datenordner bildet (``AppPaths``, Windows:
+``%APPDATA%/Kartograph/backups``). Ältere Snapshots werden automatisch rotiert,
 sobald das Limit pro Plan überschritten wird.
+
+Fehler werden nie verschluckt (bw-gui-Entscheidung 45): Dieses Modul wirft
+``FileServiceError``; ob ein Fehler das Speichern abbricht (Originalsicherung vor
+der Notenumstellung) oder nur gemeldet wird (Snapshot nach dem Speichern),
+entscheidet das Plan-Repository.
 """
 
 from __future__ import annotations
 
-import os
-import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.app_info import APP_INFO
-from bw_libs.app_paths import atomic_write_json
+from bw_gui.files import (
+    FileAlreadyExistsError,
+    OnExisting,
+    atomic_write_json,
+    copy_file,
+    delete_file,
+    find_files,
+)
 
 
 class PlanBackupWriter:
@@ -26,58 +36,54 @@ class PlanBackupWriter:
 
     _BACKUP_LIMIT_PER_PLAN = 20
 
-    def backup_root_dir(self) -> Path:
-        """Gibt das plattformspezifische Wurzelverzeichnis für Backups zurück.
+    def __init__(self, root_dir: Path) -> None:
+        """Merkt sich den Sicherungsordner.
 
-        Unter Windows wird ``%APPDATA%/<app>/backups`` verwendet; auf anderen
-        Systemen ``~/.{app}/backups``.
-
-        Returns:
-            Pfad zum Backup-Wurzelverzeichnis (muss nicht existieren).
+        Args:
+            root_dir: Wurzel aller Sicherungen (muss nicht existieren; wird beim
+                ersten Schreiben angelegt).
         """
-        appdata = os.environ.get("APPDATA")
-        if appdata:
-            return Path(appdata) / APP_INFO.appdata_folder / "backups"
-        return Path.home() / f".{APP_INFO.appdata_folder.lower()}" / "backups"
+        self.root_dir = root_dir
 
-    def keep_original(self, plan_path: Path, label: str, root_dir: Path | None = None) -> None:
+    def keep_original(self, plan_path: Path, label: str) -> None:
         """Bewahrt die Plandatei unverändert auf, bevor sie in einem neuen Format überschrieben wird.
 
-        Liegt in ``<backup_root>/<plan_stem>/<label>/`` und damit außerhalb der
-        Rotation von :meth:`write_backup`. Eine vorhandene Kopie bleibt bestehen.
+        Liegt in ``<root_dir>/<plan_stem>/<label>/`` und damit außerhalb der
+        Rotation von :meth:`write_backup`. Eine vorhandene Kopie bleibt bestehen
+        (``OnExisting.REFUSE``); Inhalt und Zeitstempel werden mitkopiert.
 
         Args:
             plan_path: Zu sichernde Plandatei.
             label: Name des Unterordners (Anlass der Sicherung).
-            root_dir: Überschreibt das Backup-Wurzelverzeichnis (für Tests/Repository-Hooks).
+
+        Raises:
+            FileServiceError: Die Kopie konnte nicht angelegt werden.
         """
-        target = (root_dir if root_dir is not None else self.backup_root_dir()) / plan_path.stem / label / plan_path.name
-        if target.exists():
+        target = self.root_dir / plan_path.stem / label / plan_path.name
+        try:
+            copy_file(plan_path, target, on_existing=OnExisting.REFUSE)
+        except FileAlreadyExistsError:
             return
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(plan_path, target)
 
-    def write_backup(self, plan_path: Path, payload: dict, root_dir: Path | None = None) -> None:
-        """Schreibt einen Snapshot von *payload* als Backup-Datei.
+    def write_backup(self, plan_path: Path, payload: dict) -> None:
+        """Schreibt einen Snapshot von *payload* und rotiert ältere Snapshots dieses Plans.
 
-        Der Snapshot wird im Unterverzeichnis ``<backup_root>/<plan_stem>/``
-        gespeichert. Schlägt das Schreiben fehl, wird die Ausnahme still
-        unterdrückt, damit normale Speicheroperationen nicht blockiert werden.
+        Der Snapshot liegt in ``<root_dir>/<plan_stem>/<Zeitstempel>.json`` und hat
+        dasselbe Dateiformat wie die Plandatei. Danach bleiben die neuesten
+        ``_BACKUP_LIMIT_PER_PLAN`` Snapshots stehen.
 
         Args:
             plan_path: Pfad der Plandatei (Dateiname dient als Backup-Ordnername).
             payload: Serialisiertes Plan-Dict (bereits JSON-kompatibel).
-            root_dir: Überschreibt das Backup-Wurzelverzeichnis (für Tests/Repository-Hooks).
-        """
-        try:
-            backup_dir = (root_dir if root_dir is not None else self.backup_root_dir()) / plan_path.stem
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-            backup_path = backup_dir / f"{timestamp}.json"
-            atomic_write_json(backup_path, payload)
 
-            backups = sorted(backup_dir.glob("*.json"), key=lambda p: p.name, reverse=True)
-            for stale in backups[self._BACKUP_LIMIT_PER_PLAN:]:
-                stale.unlink(missing_ok=True)
-        except Exception:
-            return
+        Raises:
+            FileServiceError: Snapshot oder Rotation scheiterte (z. B. Ordner
+                schreibgeschützt, Datenträger voll).
+        """
+        backup_dir = self.root_dir / plan_path.stem
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        atomic_write_json(backup_dir / f"{timestamp}.json", payload)
+
+        backups = sorted(find_files(backup_dir, "*.json"), key=lambda p: p.name, reverse=True)
+        for stale in backups[self._BACKUP_LIMIT_PER_PLAN:]:
+            delete_file(stale, missing_ok=True)

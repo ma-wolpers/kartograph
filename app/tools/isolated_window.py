@@ -9,17 +9,38 @@ gemessen wird, was auch getestet wird.
 
 from __future__ import annotations
 
-import json
 import os
 import tkinter
 from pathlib import Path
 from typing import Callable
 
+from bw_gui.files import FileServiceError, atomic_write_json, ensure_dir
+
 from app.adapters.bootstrap.wiring import build_gui_dependencies
 from app.adapters.gui.main_window import KartographMainWindow
+from app.infrastructure.repositories.plan_backup import PlanBackupWriter
 from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 
 _TCL_INIT_RACE_MARKERS = ("usable", "tcl_findLibrary", "init.tcl", "auto.tcl")
+
+
+def _raise(error: FileServiceError) -> None:
+    """Fehlerweg für Tests und Benchmarks: ein Sicherungsfehler bricht laut ab."""
+    raise error
+
+
+def isolated_plan_repository(workspace: Path) -> JsonSeatingPlanRepositoryV4:
+    """Plan-Repository, dessen Sicherungen in *workspace* bleiben (nie im echten Datenordner).
+
+    Args:
+        workspace: Isolierter Workspace (Sicherungen unter ``appdata/Kartograph/backups``).
+
+    Returns:
+        Repository, das Sicherungsfehler als Ausnahme weiterreicht.
+    """
+    return JsonSeatingPlanRepositoryV4(
+        PlanBackupWriter(workspace / "appdata" / "Kartograph" / "backups"), on_backup_error=_raise
+    )
 
 
 def open_isolated_window(workspace: Path, plan) -> tuple[KartographMainWindow, Callable[[], None]]:
@@ -35,14 +56,10 @@ def open_isolated_window(workspace: Path, plan) -> tuple[KartographMainWindow, C
     """
     previous_appdata = os.environ.get("APPDATA")
     os.environ["APPDATA"] = str(workspace / "appdata")
-    (workspace / "config").mkdir()
-    plans_dir = workspace / "plans"
-    plans_dir.mkdir()
-    (workspace / "config" / "kartograph_settings.json").write_text(
-        json.dumps({"plans_dir": str(plans_dir)}), encoding="utf-8"
-    )
+    plans_dir = ensure_dir(workspace / "plans")
+    atomic_write_json(workspace / "config" / "kartograph_settings.json", {"plans_dir": str(plans_dir)})
     plan_path = plans_dir / "synthetisch.json"
-    JsonSeatingPlanRepositoryV4().save_plan(plan, plan_path)
+    isolated_plan_repository(workspace).save_plan(plan, plan_path)
 
     app = _create_window_with_retry(workspace)
     app.tk_root.update()
@@ -74,7 +91,10 @@ def _create_window_with_retry(workspace: Path, attempts: int = 3) -> KartographM
     for attempt in range(attempts):
         try:
             deps = build_gui_dependencies(workspace)
-            return KartographMainWindow(controller=deps.controller, shell_config=deps.shell_config)
+            window = KartographMainWindow(controller=deps.controller, shell_config=deps.shell_config)
+            deps.settings_save_errors.bind(window.report_settings_save_error)
+            deps.backup_errors.bind(window.report_backup_error)
+            return window
         except tkinter.TclError as exc:
             if not any(m in str(exc) for m in _TCL_INIT_RACE_MARKERS) or attempt == attempts - 1:
                 raise

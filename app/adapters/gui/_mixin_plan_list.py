@@ -90,28 +90,31 @@ class PlanListMixin:
         LOGGER.info("open_plan finished in %.3fs", time.perf_counter() - started)
 
     def create_new_plan_dialog(self) -> None:
-        """Öffnet einen Dialog zum Erstellen eines neuen Sitzplans (v4)."""
+        """Öffnet einen Dialog zum Erstellen eines neuen Sitzplans (v4: CreatePlanIntent).
+
+        Gleiches Vorprüf-Muster wie Umbenennen und Duplizieren
+        (``_mixin_plan_crud.py``): Ist der Name schon vergeben, fragt der Dialog
+        „Überschreiben?“ – Ja ersetzt den Plan, Nein fragt erneut nach dem Namen,
+        Abbrechen beendet. Eine Ausnahme um ``dispatch`` herum erreichte diesen
+        Aufrufer nie (der Handler fängt sie ab), deshalb vorher prüfen.
+        """
         while True:
             plan_name = simpledialog.askstring("Neuer Sitzplan", "Name der Lerngruppe:", parent=self)
             if plan_name is None:
                 return
-            self._commit_pending_edits(final=True)
-            self._flush_pending_plan_save()
-            try:
-                self._controller.dispatch(CreatePlanIntent(name=plan_name))
-                return
-            except FileExistsError:
-                overwrite = messagebox.askyesnocancel(
+            overwrite = False
+            if self.plan_repository.new_plan_name_taken(self.plans_dir, plan_name):
+                choice = messagebox.askyesnocancel(
                     "Datei existiert bereits",
                     "Für diese Lerngruppe existiert bereits ein Plan. Überschreiben?",
                     parent=self,
                 )
-                if overwrite is None:
+                if choice is None:
                     return
-                if overwrite:
-                    self._controller.dispatch(CreatePlanIntent(name=plan_name))
-                    return
-                continue
-            except Exception as exc:
-                messagebox.showerror("Fehler", f"Neuer Sitzplan konnte nicht erstellt werden:\n{exc}")
-                return
+                if not choice:
+                    continue
+                overwrite = True
+            self._commit_pending_edits(final=True)
+            self._flush_pending_plan_save()
+            self._controller.dispatch(CreatePlanIntent(name=plan_name, overwrite=overwrite))
+            return

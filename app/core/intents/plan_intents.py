@@ -15,9 +15,14 @@ class OpenPlanIntent(Intent):
 
 @dataclass(frozen=True)
 class CreatePlanIntent(Intent):
-    """Legt einen neuen, leeren Sitzplan mit Anzeigename *name* an und öffnet ihn."""
+    """Legt einen neuen, leeren Sitzplan mit Anzeigename *name* an und öffnet ihn.
+
+    *overwrite* ersetzt eine vorhandene Plandatei gleichen Namens; die GUI setzt
+    es nur nach ausdrücklicher Rückfrage.
+    """
 
     name: str
+    overwrite: bool = False
 
 
 @dataclass(frozen=True)

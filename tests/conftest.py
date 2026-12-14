@@ -96,3 +96,20 @@ def anna_id() -> StudentId:
 @pytest.fixture
 def plan_with_anna(anna_id: StudentId) -> SeatingPlan:
     return make_plan(students=[make_student(student_id=anna_id)])
+
+
+def make_plan_repository(backup_root, on_backup_error=None):
+    """Plan-Repository mit Sicherungen unter *backup_root* (nie im echten Datenordner).
+
+    Args:
+        backup_root: Sicherungsordner (in Tests unter ``tmp_path``).
+        on_backup_error: Fehlerweg; Standard: Fehler laut weiterreichen, damit ein
+            Test nie still an einer kaputten Sicherung vorbeiläuft.
+    """
+    from app.infrastructure.repositories.plan_backup import PlanBackupWriter
+    from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
+
+    def _raise(error):
+        raise error
+
+    return JsonSeatingPlanRepositoryV4(PlanBackupWriter(backup_root), on_backup_error=on_backup_error or _raise)

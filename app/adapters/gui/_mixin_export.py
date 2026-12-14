@@ -9,7 +9,7 @@ from __future__ import annotations
 import dataclasses
 
 from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
-from app.adapters.gui.main_window_constants import DEFAULT_PERIODIC_BACKUP_INTERVAL_MS
+from app.adapters.gui.main_window_constants import DEFAULT_PERIODIC_BACKUP_INTERVAL_MS, LOGGER
 from app.core.domain.grid_symbol_filter import hidden_from_selection, visible_grid_symbols
 from app.core.domain.models_v4 import SeatingPlan
 from app.core.domain.permanent_absence import is_active
@@ -171,13 +171,15 @@ class ExportMixin:
     def _periodic_backup_tick(self) -> None:
         """Erstellt ein zeitgestempeltes Backup-Snapshot und plant den nächsten Tick.
 
-        Fehler werden stillschweigend ignoriert damit das Backup den Editor nicht stört.
+        Ein Dateifehler der Sicherung kommt nicht hier an: Das Repository meldet ihn
+        über ``on_backup_error`` in Statuszeile und Log (bw-gui-Entscheidung 45). Jeder
+        andere Fehler wird geloggt, damit der Takt weiterläuft und nichts still verschwindet.
         """
         try:
             if self.current_plan and self.current_plan_path:
                 self.plan_repository.backup_plan_snapshot(self.current_plan, self.current_plan_path)
         except Exception:
-            pass
+            LOGGER.exception("Periodische Sicherung fehlgeschlagen")
         finally:
             if self.winfo_exists():
                 self._schedule_recurring("backup", DEFAULT_PERIODIC_BACKUP_INTERVAL_MS, self._periodic_backup_tick)

@@ -21,6 +21,8 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TypeVar
 
+from bw_gui.files import AssetRoot
+
 from app.core.domain.symbol_catalog import CatalogContents
 from app.infrastructure.catalog_codec import codepoint_key, competence_from_item, parse_shortcut, symbol_from_item
 from app.infrastructure.catalog_working_copy import (
@@ -31,10 +33,13 @@ from app.infrastructure.catalog_working_copy import (
     write_working_copy,
 )
 
-DEFAULT_SYMBOLS_PATH = Path(__file__).with_name("default_symbols.json")
+_DEFAULTS = AssetRoot(__file__)
+"""Ordner der versionierten Standarddateien (gebündelt, nur lesend)."""
+
+DEFAULT_SYMBOLS_PATH = _DEFAULTS.root / "default_symbols.json"
 """Einzige Quelle der eingebauten Symbole (reine Datendatei, versioniert)."""
 
-DEFAULT_COMPETENCES_PATH = Path(__file__).with_name("default_competences.json")
+DEFAULT_COMPETENCES_PATH = _DEFAULTS.root / "default_competences.json"
 """Einzige Quelle der eingebauten Kompetenzen und ihrer Stufentexte (reine Datendatei, versioniert)."""
 
 _T = TypeVar("_T")
@@ -82,7 +87,8 @@ SYMBOL_SPEC = WorkingCopySpec(
     label="Symbol-Konfiguration",
     list_key="symbols",
     known_key="known_builtin_codepoints",
-    default_path=DEFAULT_SYMBOLS_PATH,
+    defaults=_DEFAULTS,
+    default_name=DEFAULT_SYMBOLS_PATH.name,
     identity=lambda item: codepoint_key(item.get("codepoint")),
     admit_new=_admit_new_symbol,
     previous_identities=_previous_codepoints,
@@ -93,7 +99,8 @@ COMPETENCE_SPEC = WorkingCopySpec(
     label="Kompetenz-Konfiguration",
     list_key="competences",
     known_key="known_builtin_competence_ids",
-    default_path=DEFAULT_COMPETENCES_PATH,
+    defaults=_DEFAULTS,
+    default_name=DEFAULT_COMPETENCES_PATH.name,
     identity=lambda item: str(item.get("id") or "").strip() or None,
 )
 

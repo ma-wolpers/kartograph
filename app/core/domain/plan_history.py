@@ -62,7 +62,7 @@ class PlanHistory:
         self._redo_states = []
         self._open_merge_key = None
 
-    def rename(self, new_path: Path) -> None:
+    def follow_rename(self, new_path: Path) -> None:
         """Aktualisiert den getrackten Pfad nach einer Umbenennung; Verlauf bleibt erhalten.
 
         Anders als ``discard()`` (für einen gelöschten Plan gedacht) ändert

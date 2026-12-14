@@ -13,16 +13,15 @@ Aufruf:
 from __future__ import annotations
 
 import argparse
-import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
 from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
-from app.tools.isolated_window import open_isolated_window
+from app.tools.isolated_window import isolated_plan_repository, open_isolated_window
 from app.tools.perf_bench_docs_table import build_synthetic_plan
+from bw_gui.files import scratch_dir
 from bw_gui.testing.tcl_calls import count_tcl_calls  # bw_gui-Pfad ist über die app-Importe gesetzt
 
 
@@ -104,13 +103,13 @@ def main() -> None:
     print(f"{'Doku-Tage':>9}  {'Szenario':<20} {'ms/Schritt':>11} {'Tcl/Schritt':>12}")
     # Ein Fenster für alle Plangrößen: ein zweiter Tk-Interpreter im selben Prozess
     # löst Lebenszyklus-Meldungen zerstörter Widgets aus und verfälscht die Messung.
-    with tempfile.TemporaryDirectory() as tmp:
+    with scratch_dir("kartograph-bench-") as tmp:
         workspace = Path(tmp)
         app, close = open_isolated_window(workspace, build_synthetic_plan(args.students, args.sessions[0], 3))
         try:
             for sessions in args.sessions:
                 plan_path = workspace / "plans" / f"bench_{sessions}.json"
-                JsonSeatingPlanRepositoryV4().save_plan(build_synthetic_plan(args.students, sessions, 3), plan_path)
+                isolated_plan_repository(workspace).save_plan(build_synthetic_plan(args.students, sessions, 3), plan_path)
                 app.open_plan(plan_path)
                 app.tk_root.update()
                 for result in [*measure_docs_navigation(app, args.steps), measure_grid_selection(app, args.steps)]:

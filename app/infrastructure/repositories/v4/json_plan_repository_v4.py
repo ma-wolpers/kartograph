@@ -3,17 +3,31 @@
 Dieselbe Schnittstelle wie ``JsonSeatingPlanRepository`` (v3), arbeitet aber
 ausschließlich mit dem v4-Domänenmodell und dem v4-Schema.
 ``last_modified`` wird beim Speichern automatisch aktualisiert.
+
+Alle Dateizugriffe laufen über ``bw_gui.files`` (Prinzip F): Plandateien werden
+atomar geschrieben, Umbenennen/Archivieren sind echte Verschiebungen ohne
+stilles Überschreiben. Ein Sicherungsfehler nach erfolgreichem Speichern bricht
+nichts ab, wird aber über ``on_backup_error`` gemeldet (bw-gui-Entscheidung 45).
 """
 
 from __future__ import annotations
 
-import json
 import uuid
+from collections.abc import Callable
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 
-from bw_libs.app_paths import atomic_write_json
+from bw_gui.files import (
+    FileServiceError,
+    OnExisting,
+    atomic_write_json,
+    delete_file,
+    ensure_dir,
+    move,
+    read_json,
+    read_json_or_default,
+)
 
 from app.core.domain.models_v4 import (
     Classroom,
@@ -47,8 +61,20 @@ class JsonSeatingPlanRepositoryV4:
 
     ARCHIVE_DIRNAME = "ALT"
 
-    def __init__(self) -> None:
-        self._backup = PlanBackupWriter()
+    def __init__(
+        self, backup: PlanBackupWriter, *, on_backup_error: Callable[[FileServiceError], None]
+    ) -> None:
+        """Verdrahtet Sicherung und Fehlermeldung.
+
+        Args:
+            backup: Schreibt Snapshots und Originalsicherungen.
+            on_backup_error: Pflicht (keine stille Voreinstellung): erhält jeden
+                Fehler eines Snapshots nach erfolgreichem Speichern. Die Plandatei
+                ist dann bereits geschrieben; die GUI meldet den Fehler in der
+                Statuszeile, das Log hält ihn fest.
+        """
+        self._backup = backup
+        self._on_backup_error = on_backup_error
 
     def _archive_dir(self, plans_dir: Path) -> Path:
         """Liefert den Archiv-Unterordner von *plans_dir*.
@@ -82,7 +108,7 @@ class JsonSeatingPlanRepositoryV4:
         Returns:
             Liste von (Pfad, Plan)-Tupeln, alphabetisch nach Dateiname sortiert.
         """
-        plans_dir.mkdir(parents=True, exist_ok=True)
+        ensure_dir(plans_dir)
         plans: list[tuple[Path, SeatingPlan]] = []
         for path in sorted(plans_dir.glob("*.json")):
             try:
@@ -129,9 +155,10 @@ class JsonSeatingPlanRepositoryV4:
 
         Raises:
             ValueError: Bei strukturellen Fehlern.
-            json.JSONDecodeError: Wenn die Datei kein gültiges JSON enthält.
+            FileServiceError: Datei fehlt, ist nicht lesbar oder kein gültiges
+                JSON (``FileParseError``); die Meldung nennt die Datei.
         """
-        payload = json.loads(plan_path.read_text(encoding="utf-8"))
+        payload = read_json(plan_path)
         if payload.get("format_version") != 4:
             raise ValueError(
                 f"{plan_path.name}: format_version muss 4 sein "
@@ -158,9 +185,8 @@ class JsonSeatingPlanRepositoryV4:
             Dict von ``snapshot_id`` auf die Liste ihrer Lade-Hinweise; leer,
             wenn die Datei nicht gelesen werden kann oder keine Hinweise anfallen.
         """
-        try:
-            payload = json.loads(plan_path.read_text(encoding="utf-8"))
-        except Exception:
+        payload = read_json_or_default(plan_path, None, tolerate={"missing", "unreadable", "invalid"})
+        if payload is None:
             return {}
         return deserialize_snapshot_load_issues(payload)
 
@@ -169,17 +195,47 @@ class JsonSeatingPlanRepositoryV4:
     # ------------------------------------------------------------------
 
     def save_plan(self, plan: SeatingPlan, plan_path: Path) -> None:
-        """Serialisiert *plan*, setzt ``last_modified`` und schreibt atomar.
+        """Serialisiert *plan*, setzt ``last_modified``, schreibt atomar und sichert.
 
         Args:
             plan: Zu speichernder Sitzplan.
             plan_path: Zieldatei.
+
+        Raises:
+            FileServiceError: Die Plandatei (oder die nötige Originalsicherung
+                vor der Notenumstellung) konnte nicht geschrieben werden. Ein
+                Fehler des Snapshots danach geht an ``on_backup_error``.
+        """
+        payload = self._write_plan(plan, plan_path)
+        self._write_backup(plan_path, payload)
+
+    def _write_plan(self, plan: SeatingPlan, plan_path: Path) -> dict:
+        """Schreibt *plan* atomar nach *plan_path* (ohne Snapshot) und gibt den Inhalt zurück.
+
+        Args:
+            plan: Zu speichernder Sitzplan (``last_modified`` wird gesetzt).
+            plan_path: Zieldatei.
+
+        Returns:
+            Das geschriebene JSON-Dict (für den Snapshot).
         """
         plan.meta.last_modified = _now_iso()
         payload = serialize_plan(plan)
         self._keep_legacy_grades_original(plan_path)
         atomic_write_json(plan_path, payload)
-        self._backup.write_backup(plan_path, payload, root_dir=self._backup_root_dir())
+        return payload
+
+    def _write_backup(self, plan_path: Path, payload: dict) -> None:
+        """Schreibt den Snapshot zu *plan_path*; ein Fehler geht an ``on_backup_error``.
+
+        Args:
+            plan_path: Plandatei, zu der der Snapshot gehört.
+            payload: Ihr Inhalt.
+        """
+        try:
+            self._backup.write_backup(plan_path, payload)
+        except FileServiceError as error:
+            self._on_backup_error(error)
 
     def _keep_legacy_grades_original(self, plan_path: Path) -> None:
         """Sichert eine Plandatei im alten Notenformat, bevor sie erstmals überschrieben wird.
@@ -190,15 +246,13 @@ class JsonSeatingPlanRepositoryV4:
 
         Args:
             plan_path: Datei, die gleich überschrieben oder entfernt wird.
+
+        Raises:
+            FileServiceError: Die Datei ist nicht lesbar oder die Sicherung scheiterte.
         """
-        if not plan_path.exists():
-            return
-        try:
-            payload = json.loads(plan_path.read_text(encoding="utf-8"))
-        except ValueError:
-            return
-        if has_legacy_session_grades(payload):
-            self._backup.keep_original(plan_path, LEGACY_GRADES_BACKUP_LABEL, root_dir=self._backup_root_dir())
+        payload = read_json_or_default(plan_path, None, tolerate={"missing", "invalid"})
+        if payload is not None and has_legacy_session_grades(payload):
+            self._backup.keep_original(plan_path, LEGACY_GRADES_BACKUP_LABEL)
 
     def backup_plan_snapshot(self, plan: SeatingPlan, plan_path: Path) -> None:
         """Erstellt einen Backup-Snapshot, ohne die Hauptdatei zu ändern.
@@ -207,12 +261,7 @@ class JsonSeatingPlanRepositoryV4:
             plan: Sitzplan, dessen aktueller Stand gesichert wird.
             plan_path: Pfad der zugehörigen Plandatei (bestimmt das Backup-Ziel).
         """
-        payload = serialize_plan(plan)
-        self._backup.write_backup(plan_path, payload, root_dir=self._backup_root_dir())
-
-    def _backup_root_dir(self) -> Path:
-        """Liefert das Backup-Wurzelverzeichnis; in Tests überschreibbar."""
-        return self._backup.backup_root_dir()
+        self._write_backup(plan_path, serialize_plan(plan))
 
     # ------------------------------------------------------------------
     # CRUD
@@ -234,9 +283,8 @@ class JsonSeatingPlanRepositoryV4:
         Raises:
             FileExistsError: Wenn die Datei bereits existiert und *overwrite* False ist.
         """
-        plans_dir.mkdir(parents=True, exist_ok=True)
-        clean_name = plan_name.strip() or "Neuer Sitzplan"
-        plan_path = plans_dir / f"{self._slugify(clean_name)}.json"
+        ensure_dir(plans_dir)
+        plan_path, clean_name = self._new_plan_path(plans_dir, plan_name)
         if plan_path.exists() and not overwrite:
             raise FileExistsError(f"Plandatei existiert bereits: {plan_path.name}")
         now = _now_iso()
@@ -262,8 +310,19 @@ class JsonSeatingPlanRepositoryV4:
         Returns:
             Tupel aus (neuem Pfad, umbenanntem Plan).
 
+        Ablauf bei neuem Dateinamen: Der neue Inhalt wird zuerst atomar in die
+        bisherige Datei geschrieben, dann wird die Datei verschoben (ohne
+        Überschreiben, außer mit *overwrite*). Es gibt also nie zwei Dateien
+        desselben Plans; der Snapshot landet unter dem neuen Namen.
+
+        GRENZE: Scheitert das Verschieben (Ziel inzwischen angelegt, gesperrt),
+        trägt die alte Datei schon den neuen Anzeigenamen; der Plan bleibt
+        vollständig, nur Datei- und Anzeigename weichen bis zum nächsten
+        Umbenennen voneinander ab.
+
         Raises:
             FileExistsError: Wenn die Zieldatei existiert und *overwrite* False ist.
+            FileServiceError: Schreiben oder Verschieben scheiterte.
         """
         plan = self.load_plan(source_path)
         target_name = new_name.strip() or plan.meta.name
@@ -277,9 +336,9 @@ class JsonSeatingPlanRepositoryV4:
             self.save_plan(plan, source_path)
             return source_path, plan
 
-        self._keep_legacy_grades_original(source_path)
-        self.save_plan(plan, target_path)
-        source_path.unlink(missing_ok=True)
+        payload = self._write_plan(plan, source_path)
+        move(source_path, target_path, on_existing=OnExisting.REPLACE if overwrite else OnExisting.REFUSE)
+        self._write_backup(target_path, payload)
         return target_path, plan
 
     def delete_plan(self, plan_path: Path) -> None:
@@ -293,12 +352,12 @@ class JsonSeatingPlanRepositoryV4:
         """
         if not plan_path.exists():
             raise FileNotFoundError(f"Plandatei nicht gefunden: {plan_path.name}")
-        plan_path.unlink()
+        delete_file(plan_path)
 
     def archive_plan(self, plan_path: Path) -> Path:
         """Verschiebt *plan_path* in den ``ALT``-Archiv-Unterordner desselben Plan-Ordners.
 
-        Reines Verschieben (``Path.rename``) — der Planinhalt (``plan_id``,
+        Reines Verschieben (``bw_gui.files.move``, nie überschreibend) — der Planinhalt (``plan_id``,
         ``last_modified``, alle Felder) bleibt dabei unverändert; es wird kein
         ``save_plan()`` aufgerufen.
 
@@ -320,19 +379,17 @@ class JsonSeatingPlanRepositoryV4:
         if not plan_path.exists():
             raise FileNotFoundError(f"Plandatei nicht gefunden: {plan_path.name}")
 
-        archive_dir = self._archive_dir(plan_path.parent)
-        archive_dir.mkdir(parents=True, exist_ok=True)
-        target_path = archive_dir / plan_path.name
+        target_path = self._archive_dir(plan_path.parent) / plan_path.name
         if target_path.exists():
             raise FileExistsError(f"Im Archiv liegt bereits eine Datei mit diesem Namen: {target_path.name}")
 
-        plan_path.rename(target_path)
+        move(plan_path, target_path)
         return target_path
 
     def restore_plan(self, plan_path: Path) -> Path:
         """Verschiebt den archivierten Plan *plan_path* zurück in den normalen Plan-Ordner.
 
-        Gegenstück zu ``archive_plan()``; ebenfalls ein reines ``Path.rename()``
+        Gegenstück zu ``archive_plan()``; ebenfalls ein reines Verschieben
         ohne Inhaltsänderung.
 
         Args:
@@ -358,7 +415,7 @@ class JsonSeatingPlanRepositoryV4:
         if target_path.exists():
             raise FileExistsError(f"Es existiert bereits ein Plan mit diesem Namen: {target_path.name}")
 
-        plan_path.rename(target_path)
+        move(plan_path, target_path)
         return target_path
 
     def duplicate_plan(
@@ -386,6 +443,31 @@ class JsonSeatingPlanRepositoryV4:
             raise FileExistsError(f"Plandatei existiert bereits: {target_path.name}")
         self.save_plan(clone, target_path)
         return target_path, clone
+
+    def new_plan_name_taken(self, plans_dir: Path, name: str) -> bool:
+        """Prüft, ob ein neuer Plan namens *name* in *plans_dir* eine vorhandene Datei träfe.
+
+        Reine Lesefunktion für die Rückfrage vor ``create_new_plan`` (gleiche
+        Namensregel einschließlich Ersatzname für einen leeren Namen).
+
+        Args:
+            plans_dir: Plan-Ordner, in dem der neue Plan entstünde.
+            name: Gewünschter Anzeigename.
+
+        Returns:
+            True, wenn die Zieldatei bereits existiert.
+        """
+        return self._new_plan_path(plans_dir, name)[0].exists()
+
+    def _new_plan_path(self, plans_dir: Path, plan_name: str) -> tuple[Path, str]:
+        """Zieldatei und bereinigter Anzeigename eines neuen Plans (einzige Namensregel für „Neu“).
+
+        Args:
+            plans_dir: Plan-Ordner.
+            plan_name: Gewünschter Anzeigename; leer ergibt ``"Neuer Sitzplan"``.
+        """
+        clean_name = plan_name.strip() or "Neuer Sitzplan"
+        return plans_dir / f"{self._slugify(clean_name)}.json", clean_name
 
     def plan_name_taken(self, source_path: Path, name: str) -> bool:
         """Prüft, ob *name* bereits eine andere Plandatei neben *source_path* belegt.

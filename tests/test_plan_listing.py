@@ -8,12 +8,12 @@ import pytest
 
 from app.application.plan_listing import build_plan_list
 from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
+from tests.conftest import make_plan_repository
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch) -> JsonSeatingPlanRepositoryV4:
-    instance = JsonSeatingPlanRepositoryV4()
-    monkeypatch.setattr(instance, "_backup_root_dir", lambda: tmp_path / "appdata" / "backups")
+    instance = make_plan_repository(tmp_path / "appdata" / "backups")
     return instance
 
 

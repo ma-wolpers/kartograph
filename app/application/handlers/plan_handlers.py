@@ -76,13 +76,13 @@ def handle_create_plan(intent: CreatePlanIntent, state: AppState, ctx: HandlerCo
     """Legt einen neuen Plan namens *intent.name* an und macht ihn zum aktuellen Plan.
 
     Args:
-        intent: Anzeigename des neuen Plans.
+        intent: Anzeigename des neuen Plans und ob eine vorhandene Datei ersetzt werden darf.
         state: Aktueller AppState.
         ctx: Handler-Kontext (Repository, History, Plan-Verzeichnis).
     """
     try:
         plans_dir = resolve_plans_dir(state.settings.plans_dir, ctx.default_plans_dir)
-        plan_path, plan = ctx.plan_repository.create_new_plan(plans_dir, intent.name)
+        plan_path, plan = ctx.plan_repository.create_new_plan(plans_dir, intent.name, overwrite=intent.overwrite)
     except Exception:
         _log.exception("handle_create_plan: failed for name=%r", intent.name)
         return dataclasses.replace(state, status_message="Fehler beim Erstellen des Plans")
@@ -140,7 +140,7 @@ def handle_rename_plan(intent: RenamePlanIntent, state: AppState, ctx: HandlerCo
             )
         )
     if ctx.history.plan_path == intent.plan_path:
-        ctx.history.rename(new_path)
+        ctx.history.follow_rename(new_path)
 
     plan_list = _refresh_plan_list(state, ctx)
     new_current_path = new_path if state.current_plan_path == intent.plan_path else state.current_plan_path

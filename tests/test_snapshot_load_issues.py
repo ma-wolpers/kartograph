@@ -17,7 +17,7 @@ from app.infrastructure.repositories.v4.deserializer_v4 import (
 )
 from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
-from tests.conftest import make_plan
+from tests.conftest import make_plan, make_plan_repository
 
 
 def _base_payload() -> dict:
@@ -133,8 +133,7 @@ class TestStructuredIssues:
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch) -> JsonSeatingPlanRepositoryV4:
-    instance = JsonSeatingPlanRepositoryV4()
-    monkeypatch.setattr(instance, "_backup_root_dir", lambda: tmp_path / "appdata" / "backups")
+    instance = make_plan_repository(tmp_path / "appdata" / "backups")
     return instance
 
 

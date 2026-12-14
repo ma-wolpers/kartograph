@@ -53,6 +53,7 @@ from app.adapters.gui._mixin_sitzplan_preview_dialog import SitzplanPreviewDialo
 from app.adapters.gui._mixin_snapshots import SnapshotsMixin
 from app.adapters.gui._mixin_submissions import SubmissionsMixin
 from app.adapters.gui._mixin_selection import SelectionMixin
+from app.adapters.gui._mixin_save_errors import SaveErrorsMixin
 from app.adapters.gui._mixin_settings import SettingsMixin
 from app.adapters.gui._mixin_text_font import TextFontMixin
 from app.adapters.gui._mixin_shortcut_handlers import ShortcutHandlersMixin
@@ -102,6 +103,7 @@ class KartographMainWindow(
     SymbolManagementMixin,
     SymbolManagementFormMixin,
     ExportMixin,
+    SaveErrorsMixin,
     SettingsMixin,
     TextFontMixin,
     UndoRedoMixin,

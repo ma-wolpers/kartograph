@@ -91,6 +91,8 @@ def main() -> None:
         controller=dependencies.controller,
         shell_config=dependencies.shell_config,
     )
+    dependencies.settings_save_errors.bind(app.report_settings_save_error)
+    dependencies.backup_errors.bind(app.report_backup_error)
     logger.info("Entering Tk mainloop")
     app.run()
     logger.info("Tk mainloop exited")

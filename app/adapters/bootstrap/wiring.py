@@ -5,9 +5,12 @@ from pathlib import Path
 
 from app.app_info import APP_INFO, AppInfo
 from bw_libs.app_shell import AppShellConfig
+from bw_gui.files import AppPaths, FileServiceError
 
+from app.adapters.bootstrap.error_relay import ErrorRelay
 from app.adapters.gui.main_window_constants import MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH
 from app.application.app_controller import KartographAppController
+from app.infrastructure.repositories.plan_backup import PlanBackupWriter
 from app.infrastructure.repositories.settings_repository import JsonSettingsRepository
 from app.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
 from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
@@ -21,6 +24,8 @@ class AppDependencies:
     shell_config: AppShellConfig
     settings_repository: JsonSettingsRepository
     controller: KartographAppController
+    settings_save_errors: ErrorRelay[FileServiceError]
+    backup_errors: ErrorRelay[FileServiceError]
 
 
 def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
@@ -28,7 +33,12 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
 
     Args:
         workspace_root: Root directory containing the ``config`` and
-            ``plans`` subdirectories.
+            ``plans`` subdirectories (also the start of the portable-marker
+            search for the user data folder).
+
+    Backups go to ``<user data folder>/backups`` (``AppPaths``: Windows
+    ``%APPDATA%/Kartograph``). The error relays are bound to the main window by
+    ``app.py``; until then errors are logged and replayed on binding.
     """
 
     config_path = workspace_root / "config" / "kartograph_settings.json"
@@ -36,8 +46,14 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
     competences_path = workspace_root / "config" / "competences.json"
     default_plans_dir = workspace_root / "plans"
 
-    settings_repository = JsonSettingsRepository(config_path=config_path)
-    plan_repository = JsonSeatingPlanRepositoryV4()
+    settings_save_errors: ErrorRelay[FileServiceError] = ErrorRelay("Einstellungen speichern")
+    backup_errors: ErrorRelay[FileServiceError] = ErrorRelay("Sicherung")
+    data_dir = AppPaths.discover(APP_INFO.appdata_folder, start_dir=workspace_root, ensure=False).data_dir
+
+    settings_repository = JsonSettingsRepository(config_path=config_path, on_save_error=settings_save_errors)
+    plan_repository = JsonSeatingPlanRepositoryV4(
+        PlanBackupWriter(data_dir / "backups"), on_backup_error=backup_errors
+    )
 
     controller = KartographAppController(
         plan_repository=plan_repository,
@@ -57,4 +73,6 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
         ),
         settings_repository=settings_repository,
         controller=controller,
+        settings_save_errors=settings_save_errors,
+        backup_errors=backup_errors,
     )

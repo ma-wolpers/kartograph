@@ -37,7 +37,6 @@ GUARDRAIL_RELEVANT_PATHS = {
     "bw_libs/ui_contract/keybinding.py",
     "bw_libs/ui_contract/hsm.py",
     "bw_libs/ui_contract/laufkern.py",
-    "bw_libs/app_paths.py",
 }
 PROCESS_GUIDANCE_RULES = {
     "feature_commit": "Feature-Aenderungen werden in eigenstaendigen Commits",
@@ -151,7 +150,6 @@ CHANGELOG_CODEV_RELEVANT_PATHS = {
     "bw_libs/ui_contract/keybinding.py",
     "bw_libs/ui_contract/hsm.py",
     "bw_libs/ui_contract/laufkern.py",
-    "bw_libs/app_paths.py",
 }
 LAUFKERN_BRIDGE_PATH = "bw_libs/ui_contract/laufkern.py"
 LAUFKERN_FALLBACK_SCAN_ROOTS = ("app", "bw_libs")

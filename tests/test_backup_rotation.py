@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
-from tests.conftest import make_plan
+from tests.conftest import make_plan, make_plan_repository
 
 
-def test_save_writes_backup_and_rotates_to_limit(tmp_path, monkeypatch) -> None:
-    repo = JsonSeatingPlanRepositoryV4()
-    monkeypatch.setattr(repo, "_backup_root_dir", lambda: tmp_path / "appdata" / "Kartograph" / "backups")
+def test_save_writes_backup_and_rotates_to_limit(tmp_path) -> None:
+    repo = make_plan_repository(tmp_path / "appdata" / "Kartograph" / "backups")
     plan_path = tmp_path / "plans" / "klasse-7a.json"
 
     for index in range(25):

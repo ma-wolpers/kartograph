@@ -9,9 +9,10 @@ geschrieben, weil Symbole auf sie verweisen.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from pathlib import Path
+
+from bw_gui.files import read_json_or_default
 
 from app.core.domain.symbol_catalog import CatalogContents, Competence, SymbolDefinition
 from app.infrastructure.catalog_codec import competence_to_item, symbol_to_item
@@ -55,9 +56,6 @@ class JsonSymbolCatalogRepository:
             spec: Katalogbeschreibung.
             items: Neue Einträge in kanonischer Form.
         """
-        try:
-            previous = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            previous = {}
+        previous = read_json_or_default(path, {}, tolerate={"missing", "unreadable", "invalid"})
         known = previous.get(spec.known_key, []) if isinstance(previous, dict) else []
         write_working_copy(path, {spec.list_key: items, spec.known_key: known}, spec)

@@ -124,7 +124,7 @@ def _apply_list_undo(state: AppState, ctx: HandlerContext) -> AppState:
             _log.exception("handle_undo: reverting rename failed for %s", action.after_path)
             return dataclasses.replace(state, status_message="Fehler beim Rückgängigmachen der Umbenennung")
         if ctx.history.plan_path == action.after_path:
-            ctx.history.rename(action.before_path)
+            ctx.history.follow_rename(action.before_path)
         status = "Umbenennen rückgängig gemacht"
 
     ctx.list_history.confirm_undo()
@@ -185,7 +185,7 @@ def _apply_list_redo(state: AppState, ctx: HandlerContext) -> AppState:
             _log.exception("handle_redo: reapplying rename failed for %s", action.before_path)
             return dataclasses.replace(state, status_message="Fehler beim Wiederholen der Umbenennung")
         if ctx.history.plan_path == action.before_path:
-            ctx.history.rename(action.after_path)
+            ctx.history.follow_rename(action.after_path)
         status = "Umbenennen wiederholt"
 
     ctx.list_history.confirm_redo()

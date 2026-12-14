@@ -56,7 +56,6 @@ def main() -> int:
     _read("bw_libs/ui_contract/keybinding.py")
     _read("bw_libs/ui_contract/hsm.py")
     _read("bw_libs/ui_contract/laufkern.py")
-    _read("bw_libs/app_paths.py")
 
     architecture = _read("docs/ARCHITEKTUR.md")
     _require_substring(architecture, "aktuellen Ist-Zustand", "docs/ARCHITEKTUR.md", errors)

@@ -9,13 +9,13 @@ from __future__ import annotations
 import pytest
 
 from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
+from tests.conftest import make_plan_repository
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch) -> JsonSeatingPlanRepositoryV4:
     """Repository mit Backup-Ziel innerhalb von tmp_path (kein Zugriff auf echtes APPDATA)."""
-    instance = JsonSeatingPlanRepositoryV4()
-    monkeypatch.setattr(instance, "_backup_root_dir", lambda: tmp_path / "appdata" / "backups")
+    instance = make_plan_repository(tmp_path / "appdata" / "backups")
     return instance
 
 

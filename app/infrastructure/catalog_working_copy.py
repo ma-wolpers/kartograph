@@ -29,7 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from bw_libs.app_paths import atomic_write_json
+from bw_gui.files import AssetRoot, atomic_write_json, read_json_or_default
 
 ItemIdentity = Callable[[dict], "str | None"]
 AdmitNew = Callable[[dict, list], "str | None"]
@@ -43,7 +43,8 @@ class WorkingCopySpec:
         label: Name für Warnungen, z. B. „Symbol-Konfiguration“.
         list_key: Schlüssel der Eintragsliste (``"symbols"`` / ``"competences"``).
         known_key: Schlüssel der Liste bekannter Standard-Identitäten.
-        default_path: Versionierte Standarddatei.
+        defaults: Ordner der versionierten Standarddateien (``AssetRoot``, nur lesend).
+        default_name: Dateiname der Standarddatei in *defaults*.
         identity: Identität eines Eintrags (Codepoint bzw. ID), ``None`` bei ungültigen.
         admit_new: Optional; passt einen neuen Standardeintrag an die Arbeitskopie an
             (bekommt Eintrag und vorhandene Liste) und liefert ggf. einen Hinweis.
@@ -56,7 +57,8 @@ class WorkingCopySpec:
     label: str
     list_key: str
     known_key: str
-    default_path: Path
+    defaults: AssetRoot
+    default_name: str
     identity: ItemIdentity
     admit_new: AdmitNew | None = None
     previous_identities: Callable[[dict], "tuple[str, ...]"] | None = None
@@ -86,13 +88,29 @@ class WorkingCopy:
         return self.payload[spec.list_key]
 
 
-def read_default_items(spec: WorkingCopySpec) -> list:
-    """Liest die Standardeinträge aus ``spec.default_path``.
+def default_path(spec: WorkingCopySpec) -> Path:
+    """Pfad der versionierten Standarddatei von *spec* (nur zum Vergleichen, nie zum Schreiben).
 
     Args:
         spec: Katalogbeschreibung.
     """
-    return json.loads(spec.default_path.read_text(encoding="utf-8"))[spec.list_key]
+    return spec.defaults.root / spec.default_name
+
+
+def read_default_items(spec: WorkingCopySpec) -> list:
+    """Liest die Standardeinträge aus der versionierten Standarddatei.
+
+    Gelesen wird über ``AssetRoot`` (prozessweit gecacht, die Datei ändert sich
+    zur Laufzeit nicht); jeder Aufruf parst neu, sodass Aufrufer die Liste
+    verändern dürfen.
+
+    Args:
+        spec: Katalogbeschreibung.
+
+    Raises:
+        FileServiceError: Die Standarddatei fehlt oder ist nicht lesbar (Installationsfehler).
+    """
+    return json.loads(spec.defaults.read_bytes(spec.default_name))[spec.list_key]
 
 
 def _identities(items: list, spec: WorkingCopySpec) -> set[str]:
@@ -143,10 +161,7 @@ def load_working_copy(path: Path, spec: WorkingCopySpec) -> WorkingCopy:
     _reject_default_path(path, spec)
     if not path.exists():
         return _merged(WorkingCopy(reset_working_copy(path, spec), []), spec)
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        payload = None
+    payload = read_json_or_default(path, None, tolerate={"missing", "unreadable", "invalid"})
     if not isinstance(payload, dict) or not isinstance(payload.get(spec.list_key), list):
         warning = f"{spec.label} war ungültig; Standardwerte wurden nach {path} geschrieben."
         return _merged(WorkingCopy(reset_working_copy(path, spec), [warning]), spec)
@@ -225,7 +240,7 @@ def _reject_default_path(path: Path, spec: WorkingCopySpec) -> None:
         spec: Katalogbeschreibung.
 
     Raises:
-        ValueError: *path* ist ``spec.default_path``.
+        ValueError: *path* ist die Standarddatei (:func:`default_path`).
     """
-    if path.resolve() == spec.default_path.resolve():
+    if path.resolve() == default_path(spec).resolve():
         raise ValueError(f"{path} ist die Standarddatei, nicht die Arbeitskopie")

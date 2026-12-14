@@ -252,8 +252,9 @@ class FakeSettingsRepository:
     def load_settings(self) -> dict:
         return dict(self._payload)
 
-    def save_settings(self, payload: dict) -> None:
+    def save_settings(self, payload: dict) -> bool:
         self._payload = dict(payload)
+        return True
 
 
 PLANS_DIR = Path("/fake/plans")
