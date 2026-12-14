@@ -114,7 +114,7 @@ def test_grades_paste_validates_like_the_editor(window):
     _do(app, UiIntent.PASTE)
     pasted = app.current_plan.documentation.grade_of(second.student_id, "col0")
     assert pasted is not None and pasted == app.current_plan.documentation.grade_of(first.student_id, "col0")
-    app._text_clipboard.write_text("abc")
+    app._text_clipboard.set_text("abc")
     _do(app, UiIntent.PASTE)
     assert app.current_plan.documentation.grade_of(second.student_id, "col0") == pasted
     assert app.status_var.get() == scale_for(app.current_plan.documentation.grade_scale).input_hint
@@ -147,7 +147,7 @@ def test_doku_paste_refuses_when_something_else_was_copied_meanwhile(window):
     app.tk_root.update()
     _select(app, first, app._doc_axis.date_key(0))
     _do(app, UiIntent.COPY)
-    app._text_clipboard.write_text("Text aus einem anderen Programm")
+    app._text_clipboard.set_text("Text aus einem anderen Programm")
     _select(app, second, app._doc_axis.date_key(0))
     _do(app, UiIntent.PASTE)
     assert app.current_plan.documentation.session_for_date(date).entry_for(second.student_id) is None

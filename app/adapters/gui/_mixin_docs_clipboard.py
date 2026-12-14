@@ -57,7 +57,7 @@ class DocsClipboardMixin:
             text = self._doc_axis.value_of(self._doc_rows[row_id], key)
             if self._doc_axis.is_date(key):
                 self._docs_copied_entry = CopiedDocEntry(self.current_plan.plan_id, text, self._doc_entry_of(student))
-        self._text_clipboard.write_text(text)
+        self._text_clipboard.set_text(text)
 
     def copy_docs_cell(self) -> None:
         """Kopiert die ausgewählte Zelle in die Zwischenablage (Plan bleibt unverändert)."""
@@ -95,7 +95,7 @@ class DocsClipboardMixin:
         if cell is None:
             return
         student, row_id, key = cell
-        clipboard_text = self._text_clipboard.read_text()
+        clipboard_text = self._text_clipboard.get_text()
         if self._doc_axis.is_date(key):
             if self._report_if_locked(student):
                 return
