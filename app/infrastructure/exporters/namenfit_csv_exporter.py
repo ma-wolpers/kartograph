@@ -2,16 +2,35 @@
 
 Reine I/O-Schicht: die eigentliche Rasterberechnung (Tischgruppen-Spaltenblöcke,
 Namensauflösung, Validierung) liegt vollständig in
-``app/core/domain/namenfit_csv_export.py``.
+``app/core/domain/namenfit_csv_export.py``. Geschrieben wird über den
+Export-Dienst (``export_service.py``): atomar, mit Sperrprüfung vor dem Schreiben.
 """
 
 from __future__ import annotations
 
 import csv
+import io
 from pathlib import Path
+
+from bw_gui.files import ExportResult, ExportService, bytes_writer
 
 from app.core.domain.models_v4 import SeatingPlan
 from app.core.domain.namenfit_csv_export import build_namenfit_rows
+from app.infrastructure.exporters.export_service import export_through_service
+
+
+def namenfit_csv_bytes(rows: list[list[str]]) -> bytes:
+    """Die CSV-Datei zu *rows*: UTF-8 ohne BOM, Standard-CSV-Dialekt (Komma, Zeilenende CRLF).
+
+    Byte-gleich mit dem früheren ``open(path, "w", newline="", encoding="utf-8")``
+    + ``csv.writer``; genau das Format, das Namenfits Import erwartet.
+
+    Args:
+        rows: Zeilen aus ``build_namenfit_rows``.
+    """
+    buffer = io.StringIO(newline="")
+    csv.writer(buffer).writerows(rows)
+    return buffer.getvalue().encode("utf-8")
 
 
 def export_namenfit_csv(
@@ -20,26 +39,27 @@ def export_namenfit_csv(
     *,
     name_format: str,
     disambiguate_colliding_names: bool = True,
-) -> None:
+    service: ExportService | None = None,
+) -> ExportResult:
     """Exportiert *plan* als Namenfit-kompatible CSV-Datei nach *output_path*.
 
-    Schreibt UTF-8 ohne BOM mit dem Standard-CSV-Dialekt (Komma-getrennt) —
-    exakt das Format, das Namenfits eigener Import erwartet
-    (``open(path, newline="", encoding="utf-8")`` + ``csv.reader``-Standard-
-    werte in ``A:\\Code\\namenfit\\app\\core\\layout.py::load_csv_layout``).
+    Die Zeilen werden vollständig berechnet, bevor etwas geschrieben wird; ein
+    Fachfehler (z. B. doppelte Namen) lässt die Zieldatei unberührt.
 
     Args:
         plan: Zu exportierender Sitzplan.
-        output_path: Zieldatei (wird überschrieben, falls vorhanden).
+        output_path: Zieldatei (wird ersetzt, falls vorhanden; der Dateidialog fragt vorher).
         name_format: Eines der ``NAME_FORMAT_OPTIONS`` aus ``settings.py``.
         disambiguate_colliding_names: Siehe ``build_namenfit_rows()``.
+        service: Export-Dienst (Tests); ``None`` nimmt den der App.
+
+    Returns:
+        Ergebnis des Export-Dienstes: geschriebene Datei oder erwarteter Fehler
+        (Datei geöffnet, schreibgeschützt ...).
 
     Raises:
         UngroupedStudentsError: Siehe ``build_namenfit_rows()``.
         DuplicateDisplayNamesError: Siehe ``build_namenfit_rows()``.
-        OSError: Bei Schreibfehlern (z. B. Zielordner nicht beschreibbar).
     """
     rows = build_namenfit_rows(plan, name_format, disambiguate_colliding_names)
-    with open(output_path, "w", newline="", encoding="utf-8") as file_handle:
-        writer = csv.writer(file_handle)
-        writer.writerows(rows)
+    return export_through_service("csv", output_path, bytes_writer(namenfit_csv_bytes(rows)), service=service)

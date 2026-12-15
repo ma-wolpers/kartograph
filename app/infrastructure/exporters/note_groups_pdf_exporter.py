@@ -88,7 +88,8 @@ def export_group_sheet(sheet: GroupSheet, output_path: Path, orientation: str) -
 
     Args:
         sheet: Fertiges Gruppenblatt (``note_groups.build_group_sheet``).
-        output_path: Zieldatei.
+        output_path: Datei, in die genau hier gezeichnet wird (die GUI übergibt die Hilfsdatei
+            des Export-Dienstes, ``export_service.export_through_service``).
         orientation: ``"portrait"`` (Hochformat) oder ``"landscape"`` (Querformat),
             Schlüssel aus ``page_orientation.PAGE_ORIENTATIONS``.
 

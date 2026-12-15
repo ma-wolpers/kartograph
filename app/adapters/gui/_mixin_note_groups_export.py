@@ -18,6 +18,7 @@ from pathlib import Path
 
 from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
 from app.adapters.gui.dialog_services import filedialog, messagebox
+from app.adapters.gui.export_feedback import show_export_result
 from app.core.domain.note_groups import (
     DEFAULT_GROUP_LABEL_MODE,
     GROUP_LABEL_MODES,
@@ -27,6 +28,7 @@ from app.core.domain.note_groups import (
 )
 from app.core.domain.page_orientation import DEFAULT_PAGE_ORIENTATION, PAGE_ORIENTATIONS
 from app.core.intents.view_intents import ExportNoteGroupsPdfIntent
+from app.infrastructure.exporters.export_service import export_through_service
 from app.infrastructure.exporters.note_groups_pdf_exporter import export_group_sheet
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
@@ -87,14 +89,20 @@ class NoteGroupsExportMixin:
             if not output:
                 return
             sheet = self._group_sheet_for(source, column_title, label_var.get(), bool(without) and without_var.get())
+            orientation = orientation_var.get()
             try:
-                export_group_sheet(sheet, Path(output), orientation_var.get())
+                result = export_through_service(
+                    "pdf", Path(output), lambda path: export_group_sheet(sheet, path, orientation)
+                )
             except Exception as exc:
                 messagebox.showerror("Gruppen-Export fehlgeschlagen", str(exc), parent=dialog)
                 return
-            self._controller.dispatch(ExportNoteGroupsPdfIntent())
-            self.status_var.set(f"Gruppen exportiert: {Path(output).name}")
-            dialog.destroy()
+            if show_export_result(
+                result, Path(output), parent=dialog, failure_title="Gruppen-Export fehlgeschlagen",
+                success_status=lambda path: f"Gruppen exportiert: {path.name}", status_var=self.status_var,
+            ):
+                self._controller.dispatch(ExportNoteGroupsPdfIntent())
+                dialog.destroy()
 
         bind_action(dialog_keys(dialog), ENTER, do_export, binding_id="dialog.confirm")
         button_row = tui.Frame(frame)

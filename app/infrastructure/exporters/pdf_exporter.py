@@ -107,7 +107,9 @@ class PdfSeatingPlanExporter:
 
         Args:
             plan: Zu exportierender Sitzplan.
-            output_path: Zieldatei (wird überschrieben).
+            output_path: Datei, in die genau hier gezeichnet wird. Die GUI übergibt den Pfad
+                der Hilfsdatei des Export-Dienstes (``export_service.export_through_service``),
+                der erst danach das eigentliche Ziel ersetzt.
             view_mode: PDF-Ansicht aus ``pdf_view_mode.PDF_VIEW_MODES``.
             grade_mode: Notenmodus für die PDF-Ausgabe.
             visible_symbols: Zu exportierende Symbole; None = alle.

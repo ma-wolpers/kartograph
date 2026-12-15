@@ -10,10 +10,12 @@ from pathlib import Path
 
 from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
 from app.adapters.gui.dialog_services import filedialog, messagebox
+from app.adapters.gui.export_feedback import show_export_result
 from app.core.domain.grade_display_mode import DEFAULT_GRADE_DISPLAY_MODE, GRADE_DISPLAY_MODES
 from app.core.domain.pdf_view_mode import PDF_VIEW_MODES
 from app.core.domain.seat_orientation import ORIENTATION_MODES, TEACHER_BOTTOM
 from app.core.intents.view_intents import ExportPdfIntent
+from app.infrastructure.exporters.export_service import export_through_service
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
 ensure_bw_gui_on_path()
@@ -120,10 +122,11 @@ class PdfMixin:
             )
             if not output:
                 return
+            plan = self.current_plan
             try:
-                self.pdf_exporter.export_plan(
-                    self.current_plan,
-                    Path(output),
+                result = export_through_service("pdf", Path(output), lambda path: self.pdf_exporter.export_plan(
+                    plan,
+                    path,
                     mode_var.get(),
                     grade_mode=grade_mode_var.get(),
                     visible_symbols=selected_symbols,
@@ -131,12 +134,16 @@ class PdfMixin:
                     include_legend_page=include_legend_var.get(),
                     name_format=self.name_format,
                     disambiguate_colliding_names=self.disambiguate_colliding_names,
-                )
-                self._controller.dispatch(ExportPdfIntent())
-                self.status_var.set(f"PDF exportiert: {Path(output).name}")
-                dialog.destroy()
+                ))
             except Exception as exc:
                 messagebox.showerror("PDF-Export fehlgeschlagen", str(exc), parent=dialog)
+                return
+            if show_export_result(
+                result, Path(output), parent=dialog, failure_title="PDF-Export fehlgeschlagen",
+                success_status=lambda path: f"PDF exportiert: {path.name}", status_var=self.status_var,
+            ):
+                self._controller.dispatch(ExportPdfIntent())
+                dialog.destroy()
 
         bind_action(dialog_keys(dialog), ENTER, do_export, binding_id="dialog.confirm")
 

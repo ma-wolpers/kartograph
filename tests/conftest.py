@@ -11,6 +11,12 @@ ensure_bw_gui_on_path()
 # zurück (keine "geklauten" Tastendrücke während eines Testlaufs); mit
 # TK_FOCUS_TESTS=1 deaktiviert. Siehe bw-gui docs/KEYBINDING_CONTRACT.md.
 from bw_gui.testing.background_windows import pytest_configure, pytest_unconfigure  # noqa: E402,F401
+# Kein Test öffnet je einen echten PDF-Betrachter oder Explorer (bw-gui-Sicherheitsnetz).
+from bw_gui.testing.external_open import RecordingOpener, block_real_external_open  # noqa: E402,F401
+from bw_gui.files import configure_app  # noqa: E402
+from bw_gui.files.context import reset_app_context  # noqa: E402
+
+from app.infrastructure.exporters.export_service import EXPORT_KINDS  # noqa: E402
 
 from app.core.domain.models_v4 import (
     Classroom,
@@ -113,3 +119,18 @@ def make_plan_repository(backup_root, on_backup_error=None):
         raise error
 
     return JsonSeatingPlanRepositoryV4(PlanBackupWriter(backup_root), on_backup_error=on_backup_error or _raise)
+
+
+@pytest.fixture(autouse=True)
+def recorded_opener():
+    """Jeder Test: Dateischicht wie in der App (``configure_app``), Öffner nur aufgezeichnet.
+
+    Export-Einstellungen sind danach die bw-gui-Standards (PDF öffnen an, gesperrtes
+    Ziel = Fehler melden); nach dem Test wird alles zurückgesetzt. Ein Test, der ein
+    echtes Hauptfenster baut, konfiguriert dort neu (``wiring``) und muss den Öffner
+    selbst wieder setzen, wenn er exportiert.
+    """
+    opener = RecordingOpener()
+    configure_app("Kartograph", EXPORT_KINDS, external_opener=opener)
+    yield opener
+    reset_app_context()

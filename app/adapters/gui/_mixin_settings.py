@@ -220,6 +220,7 @@ class SettingsMixin:
                     ),
                 ),
                 self._text_font_settings_section(),
+                self._export_settings_section(),
             )
         )
 
@@ -237,6 +238,7 @@ class SettingsMixin:
             "save_delay": self.save_delay,
             "name_clear_delay": self._controller.state.settings.name_clear_delay,
             **self._text_font_dialog_values(),
+            **self._export_settings_dialog_values(),
         }
 
     def _apply_settings_dialog_payload(self, payload: dict[str, object], *, parent=None) -> bool:
@@ -306,6 +308,7 @@ class SettingsMixin:
             sitzplan_popup_delay=self.sitzplan_popup_delay,
             save_delay=self.save_delay,
             name_clear_delay=parse_name_clear_delay(payload.get("name_clear_delay")),
+            **self._export_settings_from_payload(payload),
         )))
         self._update_scroll_region()
         self._set_selection_single(*self.selection.active_cell())

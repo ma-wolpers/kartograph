@@ -86,6 +86,7 @@ class StateApplyMixin:
         self.tablegroup_overlay_position = settings.tablegroup_overlay_position
         self.plans_dir = resolve_plans_dir(settings.plans_dir, self.default_plans_dir)
         self._sync_text_font(settings)  # nur bei Änderung (TextFontMixin)
+        self._sync_export_settings(settings)  # nur bei Änderung (ExportSettingsMixin)
 
         if state.status_message:
             self.status_var.set(state.status_message)

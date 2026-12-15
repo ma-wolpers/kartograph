@@ -60,7 +60,7 @@ def test_png_zip_has_cards_only_for_present_students(class_plan, tmp_path):
 
     plan, *_ = class_plan
     out = tmp_path / "karten.zip"
-    assert export_student_pngs_zip(plan, out) == 1
+    assert export_student_pngs_zip(plan, out).count == 1
     assert zipfile.ZipFile(out).namelist() == ["Anna.png"]
 
 

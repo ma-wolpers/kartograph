@@ -7,6 +7,8 @@ The format is based on Keep a Changelog.
 ## [Unreleased]
 
 ### Added
+- **PDFs öffnen sich nach dem Export.** Plan-PDF und Gruppenblatt gehen nach dem Speichern sofort im PDF-Programm auf. Abschalten kannst du das unter Einstellungen → Export → „PDFs nach dem Export automatisch öffnen“. CSV- und ZIP-Exporte öffnen nichts.
+- **Einstellung „Gesperrte Zieldatei“** (Einstellungen → Export): Ist die Zieldatei noch in einem anderen Programm geöffnet, meldet Kartograph das standardmäßig und schreibt nichts („Fehler melden“). Wählst du „Als ‚Name (neu)‘ speichern“, landet die neue Datei daneben als „Name (neu)“, und eine Meldung sagt dir, unter welchem Namen sie gespeichert wurde.
 - **Schrift der Textfelder einstellbar.** Unter Einstellungen → Anzeige wählst du „Schrift der Textfelder“ (Consolas, Cascadia Mono, Segoe UI, Calibri, Arial, Courier New) und „Schriftgröße der Textfelder (pt)“ (8-20, Standard 10), z. B. für die Notizen im Detailbereich, das Kompetenzformular und die Notizdialoge. Die Wahl wirkt sofort beim Umschalten und bleibt auch nach „Abbrechen“ erhalten. Ohne Einstellung zeigen diese Felder Consolas statt bisher Courier New.
 - **Gruppen exportieren:** Steht in der Datenansicht eine Zelle im Notizenbereich, exportiert der Knopf „Gruppen exportieren“ (▦) ein PDF. Darauf steht je Eintrag dieser Spalte ein Kästchen mit den Namen aller, die genau diesen Eintrag haben, alphabetisch sortiert. Das geht mit den allgemeinen Notizen (jede Zeile zählt einzeln), mit eigenen Text-, Zahl- und Datumsspalten und mit Ja/Nein-Spalten.
   - Im Dialog wählst du, was über den Kästchen steht: die Notiz, eine zufällige Nummer („Gruppe 1“ …) oder gar nichts. Bei den beiden geheimen Varianten sind die Kästchen auch zufällig angeordnet, und die Blattüberschrift nennt nur den Sitzplan, nicht die Spalte.
@@ -68,6 +70,8 @@ The format is based on Keep a Changelog.
 - Schueler-Felder unterstuetzen jetzt einen separaten "Nachname" neben dem Vornamen; PDF-Export, Legenden und Dokumentationsansicht verwenden automatisch beide Felder.
 
 ### Changed
+- **Exporte bei geöffneter Zieldatei:** Ist die Datei noch geöffnet (z. B. das PDF im Betrachter), bricht der Export jetzt vor dem Schreiben ab. Die Meldung nennt die Datei und den Weg über die Einstellung „Gesperrte Zieldatei“, statt eine technische Fehlermeldung zu zeigen. Das gilt für Plan-PDF, Gruppenblatt, Namenfit-CSV und Sitzkärtchen-ZIP.
+- **Exporte schreiben nie eine halbe Datei:** Alle Exporte entstehen erst vollständig in einer Hilfsdatei und ersetzen dann das Ziel. Bricht ein Export ab, bleibt die alte Datei unverändert (bisher nur beim Sitzkärtchen-ZIP so).
 - **Menü „Datei“ endet mit „Einstellungen“ und „Beenden“.** Bisher stand „Einstellungen“ unter „Beenden“. „Beenden“ kommt jetzt aus bw-gui und schließt das Programm auf demselben Weg wie das Kreuz oben rechts, also mit derselben Rückfrage, falls es eine gibt.
 - **Aufgeräumte Werkzeugleiste der Datenansicht:** Statt zwölf Textknöpfen gibt es sechs Symbolknöpfe wie in der Tischansicht – Rasteransicht, Spalte hinzufügen, Spalte umbenennen, Spalte löschen, Heute und Gewichtung.
   - Die drei Spaltenknöpfe richten sich nach der ausgewählten Zelle: In der Doku geht es um das Datum, bei den Noten um die Notenspalte, bei den Notizen um die Notiz- oder Ja/Nein-Spalte. Der Hover-Text sagt jeweils genau, was passiert; ist eine Namenszelle ausgewählt, sind die Knöpfe ausgegraut. Tastenkürzel: Strg+Umschalt+N, Strg+Umschalt+U und Strg+Umschalt+Entf.

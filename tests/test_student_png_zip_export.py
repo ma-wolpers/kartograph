@@ -145,7 +145,7 @@ class TestExportStudentPngsZip:
         plan = make_plan(students=[s1, s2])
         output = tmp_path / "Testklasse.zip"
 
-        count = export_student_pngs_zip(plan, output)
+        count = export_student_pngs_zip(plan, output).count
 
         assert count == 2
         with zipfile.ZipFile(output) as archive:
@@ -171,7 +171,7 @@ class TestExportStudentPngsZip:
         plan = make_plan(students=[named, blank])
         output = tmp_path / "Testklasse.zip"
 
-        count = export_student_pngs_zip(plan, output)
+        count = export_student_pngs_zip(plan, output).count
 
         assert count == 1
         with zipfile.ZipFile(output) as archive:

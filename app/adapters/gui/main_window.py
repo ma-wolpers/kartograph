@@ -56,6 +56,7 @@ from app.adapters.gui._mixin_selection import SelectionMixin
 from app.adapters.gui._mixin_save_errors import SaveErrorsMixin
 from app.adapters.gui._mixin_settings import SettingsMixin
 from app.adapters.gui._mixin_text_font import TextFontMixin
+from app.adapters.gui._mixin_export_settings import ExportSettingsMixin
 from app.adapters.gui._mixin_shortcut_handlers import ShortcutHandlersMixin
 from app.adapters.gui._mixin_shortcut_bindings import ShortcutBindingsMixin
 from app.adapters.gui._mixin_shortcuts import ShortcutMixin
@@ -106,6 +107,7 @@ class KartographMainWindow(
     SaveErrorsMixin,
     SettingsMixin,
     TextFontMixin,
+    ExportSettingsMixin,
     UndoRedoMixin,
     EditMixin,
     DocsEditMixin,
@@ -361,6 +363,7 @@ class KartographMainWindow(
 
         self._apply_kartograph_theme()
         self._sync_text_font(self._controller.state.settings)  # gespeicherte Textfeld-Schrift
+        self._sync_export_settings(self._controller.state.settings)  # Export-Schnappschuss (bw_gui.files)
         self.after_idle(self._initialize_startup_view)
         LOGGER.info("Main window __init__ finished in %.3fs", time.perf_counter() - self._init_start_time)
 

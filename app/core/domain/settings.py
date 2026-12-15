@@ -7,7 +7,10 @@ deshalb als Literale dupliziert statt aus ``main_window_constants.py`` importier
 Ausnahme Textfeld-Schrift (``text_font_family``/``text_font_size``): Auswahl,
 Standard und Grenzen gehören bw-gui (``bw_gui.dialogs.text_font_settings``, eine
 Quelle für alle Programme). Hier stehen nur Rohwerte (``None`` = nicht gesetzt,
-reine Typprüfung); die GUI normalisiert und wendet an.
+reine Typprüfung); die GUI normalisiert und wendet an. Ebenso die beiden
+Export-Einstellungen (``export_open_after``/``export_locked_target_policy``,
+``bw_gui.dialogs.export_settings``, bw-gui-Entscheidung 48): Schlüssel und
+Defaults gehören bw-gui, hier stehen nur Rohwerte.
 """
 
 from __future__ import annotations
@@ -98,6 +101,9 @@ class KartographSettings:
     # Schrift aller Textfelder als Rohwerte (None = nicht gesetzt; Normalisierung in bw-gui).
     text_font_family: str | None = None
     text_font_size: int | None = None
+    # Export-Einstellungen als Rohwerte (None = nicht gesetzt; Normalisierung in bw-gui).
+    export_open_after: bool | None = None
+    export_locked_target_policy: str | None = None
 
     def with_data_view_areas(self, plan_id: str, areas: tuple[DataArea, ...]) -> "KartographSettings":
         """Kopie mit neuer Bereichsauswahl für *plan_id* (übrige Pläne unverändert).
@@ -168,6 +174,8 @@ class KartographSettings:
         grid_hidden_symbols = _symbol_keys(payload.get("grid_hidden_symbols"))
         raw_font_family = payload.get("text_font_family")
         raw_font_size = payload.get("text_font_size")
+        raw_open_after = payload.get("export_open_after")
+        raw_lock_policy = payload.get("export_locked_target_policy")
 
         return cls(
             plans_dir=str(payload.get("plans_dir") or ""),
@@ -203,6 +211,8 @@ class KartographSettings:
             data_view_areas=parse_stored_areas(payload.get("data_view_areas")),
             text_font_family=raw_font_family.strip() if isinstance(raw_font_family, str) and raw_font_family.strip() else None,
             text_font_size=raw_font_size if isinstance(raw_font_size, int) and not isinstance(raw_font_size, bool) else None,
+            export_open_after=raw_open_after if isinstance(raw_open_after, bool) else None,
+            export_locked_target_policy=raw_lock_policy if isinstance(raw_lock_policy, str) else None,
         )
 
     def to_dict(self) -> dict:
@@ -232,6 +242,8 @@ class KartographSettings:
             "data_view_areas": dump_stored_areas(self.data_view_areas),
             "text_font_family": self.text_font_family,
             "text_font_size": self.text_font_size,
+            "export_open_after": self.export_open_after,
+            "export_locked_target_policy": self.export_locked_target_policy,
         }
 
 

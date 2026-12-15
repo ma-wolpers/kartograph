@@ -8,6 +8,7 @@ durch einen festen Pfad ersetzt).
 from __future__ import annotations
 
 import pytest
+from bw_gui.files import configure_app
 
 from app.adapters.gui import _mixin_note_groups_export
 from app.adapters.gui.docs_table_model import NOTES_KEY, NACHNAME_KEY
@@ -15,14 +16,16 @@ from app.adapters.gui.ui_intents import UiIntent
 from app.core.domain.data_view_areas import DataArea
 from app.core.intents.note_intents import SetNotesIntent
 from app.core.intents.view_intents import SetEditorSurfaceIntent
+from app.infrastructure.exporters.export_service import EXPORT_KINDS
 from app.tools.isolated_window import open_isolated_window
 from app.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 @pytest.fixture
-def window(tmp_path):
-    """Datenansicht mit eingeblendetem Notizenbereich (Notizen + Noten)."""
+def window(tmp_path, recorded_opener):
+    """Datenansicht mit eingeblendetem Notizenbereich (Notizen + Noten); Öffner nur aufgezeichnet."""
     app, close = open_isolated_window(tmp_path, build_synthetic_plan(4, 2, 2))
+    configure_app("Kartograph", EXPORT_KINDS, external_opener=recorded_opener)  # wiring hat neu konfiguriert
     app._controller.dispatch(SetEditorSurfaceIntent(surface="documentation"))
     app.tk_root.update()
     app._data_area_switches[DataArea.DOKU].invoke()
@@ -57,7 +60,7 @@ def test_button_is_only_enabled_in_the_notes_area(window):
     assert "Notizenbereich" in app._docs_column_action_label("groups")
 
 
-def test_export_writes_the_pdf_and_asks_for_people_without_entry(window, tmp_path, monkeypatch):
+def test_export_writes_the_pdf_and_asks_for_people_without_entry(window, tmp_path, monkeypatch, recorded_opener):
     pytest.importorskip("reportlab")
     app = window
     first, second = app.current_plan.classroom.students[:2]
@@ -78,6 +81,7 @@ def test_export_writes_the_pdf_and_asks_for_people_without_entry(window, tmp_pat
     app.tk_root.update()
     assert out.read_bytes().startswith(b"%PDF")
     assert "Gruppen exportiert" in app.status_var.get()
+    assert recorded_opener.calls == [("open_document", out)]  # Standard: PDF nach dem Export öffnen
 
 
 def _all_widgets(widget):

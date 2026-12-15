@@ -10,6 +10,7 @@ from pathlib import Path
 
 from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
 from app.adapters.gui.dialog_services import filedialog, messagebox
+from app.adapters.gui.export_feedback import show_export_result
 from app.core.domain.namenfit_csv_export import NamenfitExportError
 from app.core.domain.settings import NAME_FORMAT_OPTIONS
 from app.core.intents.view_intents import ExportNamenfitCsvIntent
@@ -73,19 +74,24 @@ class NamenfitExportMixin:
             if not output:
                 return
             try:
-                export_namenfit_csv(
+                result = export_namenfit_csv(
                     self.current_plan,
                     Path(output),
                     name_format=format_var.get(),
                     disambiguate_colliding_names=True,
                 )
-                self._controller.dispatch(ExportNamenfitCsvIntent())
-                self.status_var.set(f"Namenfit-CSV exportiert: {Path(output).name}")
-                dialog.destroy()
             except NamenfitExportError as exc:
                 messagebox.showerror("Namenfit-Export nicht möglich", str(exc), parent=dialog)
+                return
             except Exception as exc:
                 messagebox.showerror("Namenfit-Export fehlgeschlagen", str(exc), parent=dialog)
+                return
+            if show_export_result(
+                result, Path(output), parent=dialog, failure_title="Namenfit-Export fehlgeschlagen",
+                success_status=lambda path: f"Namenfit-CSV exportiert: {path.name}", status_var=self.status_var,
+            ):
+                self._controller.dispatch(ExportNamenfitCsvIntent())
+                dialog.destroy()
 
         bind_action(dialog_keys(dialog), ENTER, do_export, binding_id="dialog.confirm")
 

@@ -5,11 +5,12 @@ from pathlib import Path
 
 from app.app_info import APP_INFO, AppInfo
 from bw_libs.app_shell import AppShellConfig
-from bw_gui.files import AppPaths, FileServiceError
+from bw_gui.files import AppPaths, FileServiceError, configure_app
 
 from app.adapters.bootstrap.error_relay import ErrorRelay
 from app.adapters.gui.main_window_constants import MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH
 from app.application.app_controller import KartographAppController
+from app.infrastructure.exporters.export_service import EXPORT_KINDS
 from app.infrastructure.repositories.plan_backup import PlanBackupWriter
 from app.infrastructure.repositories.settings_repository import JsonSettingsRepository
 from app.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
@@ -36,8 +37,10 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
             ``plans`` subdirectories (also the start of the portable-marker
             search for the user data folder).
 
-    Backups go to ``<user data folder>/backups`` (``AppPaths``: Windows
-    ``%APPDATA%/Kartograph``). The error relays are bound to the main window by
+    Configures the file layer first (``bw_gui.files.configure_app``: export kinds
+    PDF, CSV and PNG; the export settings snapshot is applied by the main window
+    at start and after every settings change). Backups go to
+    ``<user data folder>/backups`` (``AppPaths``: Windows ``%APPDATA%/Kartograph``). The error relays are bound to the main window by
     ``app.py``; until then errors are logged and replayed on binding.
     """
 
@@ -46,6 +49,7 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
     competences_path = workspace_root / "config" / "competences.json"
     default_plans_dir = workspace_root / "plans"
 
+    configure_app(APP_INFO.name, EXPORT_KINDS)
     settings_save_errors: ErrorRelay[FileServiceError] = ErrorRelay("Einstellungen speichern")
     backup_errors: ErrorRelay[FileServiceError] = ErrorRelay("Sicherung")
     data_dir = AppPaths.discover(APP_INFO.appdata_folder, start_dir=workspace_root, ensure=False).data_dir
