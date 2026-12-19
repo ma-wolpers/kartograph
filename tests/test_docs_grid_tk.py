@@ -15,6 +15,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from bw_gui.testing.tk_root import create_tk_root
+
 from app.adapters.gui._mixin_data_areas import DataAreasMixin
 from app.adapters.gui._mixin_docs_column_actions import DocsColumnActionsMixin
 from app.adapters.gui._mixin_docs_edit import DocsEditMixin
@@ -94,7 +96,8 @@ class _DocsHost(
 
 @pytest.fixture(scope="module")
 def tk_root():
-    root = tk.Tk()
+    """Tk-Root des Moduls; `create_tk_root` wiederholt nur das bekannte Tcl-Init-Rennen."""
+    root = create_tk_root(tk.Tk)
     root.geometry("1000x420+0+0")
     yield root
     root.destroy()

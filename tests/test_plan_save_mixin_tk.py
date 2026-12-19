@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from bw_gui.testing.tk_root import create_tk_root
+
 from app.adapters.gui._mixin_plan_save import PlanSaveMixin
 from tests.conftest import make_plan
 
@@ -63,7 +65,8 @@ class _PlanSaveTestWindow(tk.Frame, PlanSaveMixin):
 
 @pytest.fixture(scope="module")
 def tk_root():
-    root = tk.Tk()
+    """Tk-Root des Moduls; `create_tk_root` wiederholt nur das bekannte Tcl-Init-Rennen."""
+    root = create_tk_root(tk.Tk)
     root.withdraw()
     yield root
     root.destroy()

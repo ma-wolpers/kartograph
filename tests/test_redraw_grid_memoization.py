@@ -23,6 +23,8 @@ from datetime import date
 
 import pytest
 
+from bw_gui.testing.tk_root import create_tk_root
+
 from app.adapters.gui._mixin_grid_helpers import GridHelpersMixin
 from app.adapters.gui._mixin_grid_render import GridRenderMixin
 from app.core.domain.plan_selection import RectSelection
@@ -95,7 +97,8 @@ class _GridTestWindow(tk.Frame, GridRenderMixin, GridHelpersMixin):
 
 @pytest.fixture(scope="module")
 def tk_root():
-    root = tk.Tk()
+    """Tk-Root des Moduls; `create_tk_root` wiederholt nur das bekannte Tcl-Init-Rennen."""
+    root = create_tk_root(tk.Tk)
     # Bewusst nicht withdraw(): das haelt winfo_width()/winfo_height() bei 1
     # haengen (nie real gemappt), wodurch redraw_grid() einen leeren Viewport
     # saehe. Weit ausserhalb des Bildschirms platziert, damit nichts aufblitzt.
