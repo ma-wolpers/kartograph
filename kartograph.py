@@ -25,7 +25,7 @@ if __name__ == "__main__":
     try:
         from app.app import main
 
-        main()
+        main(Path(__file__).resolve().parent)
     except BaseException as exc:
         _log_bootstrap_exception(exc)
         raise

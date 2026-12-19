@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import logging
 import sys
-from pathlib import Path
 from typing import Literal
+
+from bw_gui.files import AssetRoot, FileServiceError
 
 from app.adapters.gui.docs_column_actions import ColumnAction
 from app.adapters.gui.ui_intents import UiIntent
@@ -65,7 +66,8 @@ COLOR_MARKER_PALETTE: list[tuple[str, str, str, str]] = [
 ]
 
 APP_USER_MODEL_ID = "7thCloud.Kartograph"
-ICON_PATH = Path(__file__).resolve().parents[3] / "assets" / "kartograph.ico"
+ASSETS = AssetRoot(__file__, "../../../assets")
+WINDOW_ICON_NAME = "kartograph.ico"
 LOGGER = logging.getLogger("kartograph.ui")
 
 GRID_ONLY_INTENTS = {
@@ -147,9 +149,13 @@ def apply_window_icon(window) -> None:
     Args:
         window: Das Tk-Root-Fenster.
     """
-    if not sys.platform.startswith("win") or not ICON_PATH.exists():
+    if not sys.platform.startswith("win"):
         return
     try:
-        window.iconbitmap(default=str(ICON_PATH))
+        icon_path = ASSETS.path_for_library(WINDOW_ICON_NAME)
+    except FileServiceError:
+        return
+    try:
+        window.iconbitmap(default=str(icon_path))
     except Exception:
         return

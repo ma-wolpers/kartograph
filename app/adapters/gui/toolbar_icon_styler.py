@@ -8,11 +8,12 @@ Neueinfaerbung bei Theme-Wechseln passiert vollstaendig in bw_gui's
 
 from __future__ import annotations
 
-from pathlib import Path
+import base64
 
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
 ensure_bw_gui_on_path()
+from bw_gui.files import AssetRoot, FileServiceError
 from bw_gui.runtime import ui
 from bw_gui.theming import icon_button
 
@@ -45,9 +46,8 @@ _ICON_FILE_BY_KEY: dict[str, str] = {
 }
 
 
-def _icon_dir() -> Path:
-    """Gibt den absoluten Pfad zum Toolbar-Assets-Ordner zurueck."""
-    return Path(__file__).resolve().parents[3] / "assets" / "toolbar"
+# Die gebündelten Toolbar-Icons (Ausnahmeklasse 4 von Prinzip F: nur lesend über AssetRoot).
+_TOOLBAR_ICONS = AssetRoot(__file__, "../../../assets/toolbar")
 
 
 class ToolbarIconStyler:
@@ -63,17 +63,24 @@ class ToolbarIconStyler:
         self._loaded = False
 
     def _ensure_base_icons(self) -> None:
-        """Laedt beim ersten Aufruf alle vorhandenen PNG-Icons von der Platte."""
+        """Laedt beim ersten Aufruf alle vorhandenen PNG-Icons.
+
+        Die PNG-Bytes kommen aus ``AssetRoot.read_bytes`` (prozessweit gecacht)
+        und gehen base64-kodiert als ``data=`` an Tk, wie bei bw-gui's eigenen
+        Icons; Tk bekommt keinen Pfad. Ein fehlendes Icon (``FileMissingError``)
+        oder ein unlesbares PNG (``TclError``) wird übersprungen, der Button
+        fällt dann auf Text zurück.
+        """
         if self._loaded:
             return
         self._loaded = True
-        icon_dir = _icon_dir()
         for icon_key, filename in _ICON_FILE_BY_KEY.items():
-            icon_path = icon_dir / filename
-            if not icon_path.exists() or not icon_path.is_file():
+            try:
+                png = _TOOLBAR_ICONS.read_bytes(filename)
+            except FileServiceError:
                 continue
             try:
-                self._base_icons[icon_key] = ui.PhotoImage(file=str(icon_path))
+                self._base_icons[icon_key] = ui.PhotoImage(format="png", data=base64.b64encode(png))
             except ui.TclError:
                 continue
 
