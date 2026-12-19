@@ -10,19 +10,16 @@ gemessen wird, was auch getestet wird.
 from __future__ import annotations
 
 import os
-import tkinter
 from pathlib import Path
 from typing import Callable
 
 from bw_gui.files import FileServiceError, atomic_write_json, ensure_dir
+from bw_gui.testing.tk_root import create_tk_root
 
 from app.adapters.bootstrap.wiring import build_gui_dependencies
 from app.adapters.gui.main_window import KartographMainWindow
 from app.infrastructure.repositories.plan_backup import PlanBackupWriter
 from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
-
-_TCL_INIT_RACE_MARKERS = ("usable", "tcl_findLibrary", "init.tcl", "auto.tcl")
-
 
 def _raise(error: FileServiceError) -> None:
     """Fehlerweg für Tests und Benchmarks: ein Sicherungsfehler bricht laut ab."""
@@ -80,22 +77,24 @@ def _create_window_with_retry(workspace: Path, attempts: int = 3) -> KartographM
     """Baut das Hauptfenster; wiederholt nur bei der bekannten Tcl-Init-Race unter Windows.
 
     Mehrere nacheinander erzeugte Tk-Interpreter in einem Prozess scheitern auf
-    diesem Windows-Setup sporadisch beim Lesen der Tcl-Bibliotheksdateien
-    (s. bw-gui ``tests/conftest.py``) -- kein Fehler im getesteten Code. Andere
-    ``TclError`` werden sofort weitergereicht.
+    diesem Windows-Setup sporadisch beim Lesen der Tcl-Bibliotheksdateien -- kein
+    Fehler im getesteten Code. Erkennen, Wiederholen und Überspringen regelt allein
+    bw-guis ``testing.tk_root.create_tk_root`` (eine Markerliste für alle Apps);
+    andere ``TclError`` werden sofort weitergereicht. Bleibt das Rennen bestehen
+    oder fehlt ein Display, wird der Test übersprungen (``pytest.skip``; im
+    Benchmark ``perf_bench_gui_nav`` bricht das den Lauf ab).
 
     Args:
         workspace: Workspace mit ``config/``.
         attempts: Höchstzahl der Versuche.
     """
-    for attempt in range(attempts):
-        try:
-            deps = build_gui_dependencies(workspace)
-            window = KartographMainWindow(controller=deps.controller, shell_config=deps.shell_config)
-            deps.settings_save_errors.bind(window.report_settings_save_error)
-            deps.backup_errors.bind(window.report_backup_error)
-            return window
-        except tkinter.TclError as exc:
-            if not any(m in str(exc) for m in _TCL_INIT_RACE_MARKERS) or attempt == attempts - 1:
-                raise
-    raise AssertionError("unreachable")
+
+    def build() -> KartographMainWindow:
+        """Ein Versuch: frische Abhängigkeiten, Fenster, Fehler-Relais gebunden."""
+        deps = build_gui_dependencies(workspace)
+        window = KartographMainWindow(controller=deps.controller, shell_config=deps.shell_config)
+        deps.settings_save_errors.bind(window.report_settings_save_error)
+        deps.backup_errors.bind(window.report_backup_error)
+        return window
+
+    return create_tk_root(build, attempts=attempts)
