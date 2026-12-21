@@ -75,3 +75,17 @@ def test_groups_only_in_the_notes_area(axis, key, enabled):
     target = column_target(axis, key)
     assert can_run("groups", target) is enabled
     assert ("Notizenbereich" in action_label("groups", target)) is not enabled
+
+
+@pytest.mark.parametrize("key", ["date_0", NOTES_KEY, "mark_rot", _NOTE])
+def test_csv_export_works_in_every_area_column(axis, key):
+    target = column_target(axis, key)
+    assert can_run("csv", target)
+    assert action_label("csv", target).startswith("Spalte als CSV exportieren (")
+
+
+def test_csv_export_also_for_grades_and_overall_but_not_names():
+    axis = DocColumnAxis([], [SUMMARY_KEY, _GRADE, OVERALL_KEY], (), (DataArea.NOTEN,))
+    assert can_run("csv", column_target(axis, _GRADE)) and can_run("csv", column_target(axis, OVERALL_KEY))
+    assert not can_run("csv", column_target(axis, NACHNAME_KEY))
+    assert "wähle eine Zelle in Doku, Notizen oder Noten" in action_label("csv", None)

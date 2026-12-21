@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from app.adapters.gui.docs_cell_editing import CellEditTarget, cell_text, commit_cell_text
+from app.adapters.gui.docs_cell_editing import commit_cell_text
 from app.adapters.gui.docs_clipboard import CopiedDocEntry, entry_to_paste
 from app.core.domain.models_v4 import SessionEntry, Student
 from app.core.intents.session_intents import ClearDocEntryIntent, SetDocEntryIntent
@@ -48,15 +48,12 @@ class DocsClipboardMixin:
         entry = session.entry_for(student.student_id) if session is not None else None
         return deepcopy(entry) if entry is not None else SessionEntry()
 
-    def _copy_docs_cell_to_clipboard(self, student: Student, row_id: str, key: str) -> None:
+    def _copy_docs_cell_to_clipboard(self, student: Student, key: str) -> None:
         """Legt den Wert der Zelle in die Zwischenablage (Doku-Zelle: auch den Eintrag merken)."""
         self._docs_copied_entry = None
-        if self._doc_axis.holds_text(key):
-            text = cell_text(self.current_plan, CellEditTarget(student.student_id, key))
-        else:
-            text = self._doc_axis.value_of(self._doc_rows[row_id], key)
-            if self._doc_axis.is_date(key):
-                self._docs_copied_entry = CopiedDocEntry(self.current_plan.plan_id, text, self._doc_entry_of(student))
+        text = self._docs_cell_value_text(student, key)
+        if self._doc_axis.is_date(key):
+            self._docs_copied_entry = CopiedDocEntry(self.current_plan.plan_id, text, self._doc_entry_of(student))
         self._text_clipboard.set_text(text)
 
     def copy_docs_cell(self) -> None:
@@ -64,7 +61,8 @@ class DocsClipboardMixin:
         cell = self._docs_clipboard_cell()
         if cell is None:
             return
-        self._copy_docs_cell_to_clipboard(*cell)
+        student, _row_id, key = cell
+        self._copy_docs_cell_to_clipboard(student, key)
         self.status_var.set("Kopiert")
 
     def cut_docs_cell(self) -> None:
@@ -85,7 +83,7 @@ class DocsClipboardMixin:
         else:
             self.status_var.set(_NOT_WRITABLE)
             return
-        self._copy_docs_cell_to_clipboard(student, row_id, key)
+        self._copy_docs_cell_to_clipboard(student, key)
         self._controller.dispatch(intent)
         self.status_var.set("Ausgeschnitten")
 

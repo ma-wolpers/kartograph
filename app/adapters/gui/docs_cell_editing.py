@@ -75,7 +75,7 @@ def cell_text(plan: SeatingPlan, target: CellEditTarget) -> str:
         target: Zelle.
 
     Returns:
-        z. B. ``"2,3"`` für eine Note, ``"03.11.2026"`` für ein Datum oder die
+        z. B. ``"2.3"`` für eine Note, ``"03.11.2026"`` für ein Datum oder die
         allgemeinen Notizen mit einer Notiz je Zeile.
     """
     grade_id = grade_column_id(target.column_key)

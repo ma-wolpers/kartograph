@@ -12,6 +12,7 @@ rename     Datum ändern                 ``RenameGradeColumn``     Notiz: ``Rena
                                                                   Ja/Nein: ``SetPaletteMeaning``
 delete     Datum löschen                Notenspalte löschen       ``delete_note_column``
 groups     --                           --                        ``export_note_groups_dialog``
+csv        ``export_docs_column_csv``   ``export_docs_column_csv`` ``export_docs_column_csv``
 ========== ============================ ========================= =========================
 
 Knöpfe, die für die Auswahl nichts tun können, sind ausgegraut
@@ -49,7 +50,7 @@ class DocsColumnActionsMixin:
         """Hover-Text des Knopfs *action* für die aktuelle Auswahl.
 
         Args:
-            action: ``"add"``, ``"rename"``, ``"delete"`` oder ``"groups"``.
+            action: ``"add"``, ``"rename"``, ``"delete"``, ``"groups"`` oder ``"csv"``.
         """
         return action_label(action, self._docs_column_target())
 
@@ -63,7 +64,7 @@ class DocsColumnActionsMixin:
         """Führt *action* für die Spalte der ausgewählten Zelle aus (Knopf und Tastenkürzel).
 
         Args:
-            action: ``"add"``, ``"rename"``, ``"delete"`` oder ``"groups"``.
+            action: ``"add"``, ``"rename"``, ``"delete"``, ``"groups"`` oder ``"csv"``.
         """
         target = self._docs_column_target()
         if not self.current_plan or not can_run(action, target):
@@ -80,6 +81,8 @@ class DocsColumnActionsMixin:
             self._rename_docs_column(target)
         elif action == "groups":
             self.export_note_groups_dialog(target.key)
+        elif action == "csv":
+            self.export_docs_column_csv(target.key)
         else:
             self._delete_docs_column(target)
 

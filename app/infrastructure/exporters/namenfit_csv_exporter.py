@@ -8,14 +8,13 @@ Export-Dienst (``export_service.py``): atomar, mit Sperrprüfung vor dem Schreib
 
 from __future__ import annotations
 
-import csv
-import io
 from pathlib import Path
 
 from bw_gui.files import ExportResult, ExportService, bytes_writer
 
 from app.core.domain.models_v4 import SeatingPlan
 from app.core.domain.namenfit_csv_export import build_namenfit_rows
+from app.infrastructure.exporters.csv_bytes import csv_file_bytes
 from app.infrastructure.exporters.export_service import export_through_service
 
 
@@ -23,14 +22,13 @@ def namenfit_csv_bytes(rows: list[list[str]]) -> bytes:
     """Die CSV-Datei zu *rows*: UTF-8 ohne BOM, Standard-CSV-Dialekt (Komma, Zeilenende CRLF).
 
     Byte-gleich mit dem früheren ``open(path, "w", newline="", encoding="utf-8")``
-    + ``csv.writer``; genau das Format, das Namenfits Import erwartet.
+    + ``csv.writer``; genau das Format, das Namenfits Import erwartet
+    (Erzeugung über das gemeinsame ``csv_file_bytes``).
 
     Args:
         rows: Zeilen aus ``build_namenfit_rows``.
     """
-    buffer = io.StringIO(newline="")
-    csv.writer(buffer).writerows(rows)
-    return buffer.getvalue().encode("utf-8")
+    return csv_file_bytes(rows)
 
 
 def export_namenfit_csv(

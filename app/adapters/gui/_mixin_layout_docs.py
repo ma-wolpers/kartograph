@@ -56,6 +56,7 @@ _DOCS_TOOLBAR: tuple[tuple[str, str, str | None, str], ...] = (
     ("docs_column_rename", "✎", None, UiIntent.DOCS_COLUMN_RENAME),
     ("docs_column_delete", "⌫", None, UiIntent.DOCS_COLUMN_DELETE),
     ("docs_column_groups", "▦", None, UiIntent.DOCS_COLUMN_GROUPS),
+    ("docs_column_csv", "▤", None, UiIntent.DOCS_COLUMN_CSV),
     ("docs_today", "◷", "Auf heutiges Datum springen", UiIntent.DOCS_TODAY),
     ("docs_weighting", "⚖", "Gewichtung der Noten einstellen", UiIntent.DOCS_WEIGHTING),
 )

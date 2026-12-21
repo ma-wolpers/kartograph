@@ -7,6 +7,10 @@ The format is based on Keep a Changelog.
 ## [Unreleased]
 
 ### Added
+- **Spalte als CSV exportieren (für den Korrektor):** In der Datenansicht schreibt der neue Spaltenknopf eine CSV-Datei mit zwei Spalten: Name und der Inhalt der ausgewählten Spalte, je eine Zeile pro Person. Das geht mit jeder Spalte aus Doku, Notizen und Noten, also auch mit Teil- und Gesamtnoten.
+  - Als Name steht der Vorname bzw. Spitzname. Nur wenn zwei Personen gleich heißen, kommen so viele Buchstaben des Nachnamens dazu, bis die Namen verschieden sind („Anna M“, „Anna S“). So kann der Korrektor die Namen mit seinen Klausurnamen abgleichen.
+  - In der Datei stehen alle Personen außer den dauerhaft Abwesenden, auch die mit leerer Zelle, alphabetisch sortiert. Die Kopfzeile trägt den Spaltentitel. Noten stehen so in der Datei, wie du sie eintippst (z. B. „2.3“), Notizen mit einer Notiz je Zeile.
+  - Format: Semikolon als Trenner, UTF-8. Excel öffnet die Datei direkt mit Umlauten in Spalten.
 - **PDFs öffnen sich nach dem Export.** Plan-PDF und Gruppenblatt gehen nach dem Speichern sofort im PDF-Programm auf. Abschalten kannst du das unter Einstellungen → Export → „PDFs nach dem Export automatisch öffnen“. CSV- und ZIP-Exporte öffnen nichts.
 - **Einstellung „Gesperrte Zieldatei“** (Einstellungen → Export): Ist die Zieldatei noch in einem anderen Programm geöffnet, meldet Kartograph das standardmäßig und schreibt nichts („Fehler melden“). Wählst du „Als ‚Name (neu)‘ speichern“, landet die neue Datei daneben als „Name (neu)“, und eine Meldung sagt dir, unter welchem Namen sie gespeichert wurde.
 - **Schrift der Textfelder einstellbar.** Unter Einstellungen → Anzeige wählst du „Schrift der Textfelder“ (Consolas, Cascadia Mono, Segoe UI, Calibri, Arial, Courier New) und „Schriftgröße der Textfelder (pt)“ (8-20, Standard 10), z. B. für die Notizen im Detailbereich, das Kompetenzformular und die Notizdialoge. Die Wahl wirkt sofort beim Umschalten und bleibt auch nach „Abbrechen“ erhalten. Ohne Einstellung zeigen diese Felder Consolas statt bisher Courier New.

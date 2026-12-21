@@ -35,6 +35,7 @@ class UiIntent:
     DOCS_COLUMN_RENAME = "docs.column.rename"
     DOCS_COLUMN_DELETE = "docs.column.delete"
     DOCS_COLUMN_GROUPS = "docs.column.groups"
+    DOCS_COLUMN_CSV = "docs.column.csv"
     DOCS_WEIGHTING = "docs.weighting"
     TOGGLE_THEME = "theme.toggle"
     EXPORT_PDF = "export.pdf"

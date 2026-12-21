@@ -10,6 +10,8 @@ ausgewählte Zelle entscheidet. Einzige Regel dafür ist ``column_target``:
   Datum, Notenspalte, Notizspalte oder Ja/Nein-Spalte.
 - **Gruppen exportieren** geht in jeder Spalte des Notizenbereichs (auch
   allgemeine Notizen und Ja/Nein; Entscheidung der Nutzerin 2026-11-22).
+- **Als CSV exportieren** geht in jeder Spalte von Doku, Notizen und Noten
+  (Name + Zellwert je Person, für den Korrektor; Wunsch der Nutzerin 2026-12-21).
 - Eine Namenszelle gehört zu keinem Bereich: alle Spaltenknöpfe sind ausgegraut.
 
 ``action_label`` liefert den Hover-Text, der genau sagt, was passieren wird.
@@ -23,7 +25,7 @@ from typing import Literal
 from app.adapters.gui.docs_table_model import DocColumnAxis
 from app.core.domain.data_view_areas import DataArea
 
-ColumnAction = Literal["add", "rename", "delete", "groups"]
+ColumnAction = Literal["add", "rename", "delete", "groups", "csv"]
 ColumnKind = Literal["date", "grade", "note", "flag"]
 
 _KIND_BY_AXIS_KIND: dict[str, ColumnKind] = {
@@ -54,6 +56,7 @@ _GENERIC: dict[ColumnAction, str] = {
     "rename": "Spalte umbenennen",
     "delete": "Spalte löschen",
     "groups": "Gruppen exportieren",
+    "csv": "Spalte als CSV exportieren",
 }
 
 
@@ -91,21 +94,21 @@ def can_run(action: ColumnAction, target: ColumnTarget | None) -> bool:
     """Lässt sich *action* für *target* ausführen? (Grundlage fürs Ausgrauen.)
 
     Args:
-        action: ``"add"``, ``"rename"``, ``"delete"`` oder ``"groups"``.
+        action: ``"add"``, ``"rename"``, ``"delete"``, ``"groups"`` oder ``"csv"``.
         target: Ergebnis von ``column_target``.
     """
     if target is None:
         return False
     if action == "groups":
         return target.area is DataArea.NOTIZEN
-    return action == "add" or target.kind is not None
+    return action in ("add", "csv") or target.kind is not None
 
 
 def action_label(action: ColumnAction, target: ColumnTarget | None) -> str:
     """Hover-Text: was der Knopf für *target* tut, oder warum er ausgegraut ist.
 
     Args:
-        action: ``"add"``, ``"rename"``, ``"delete"`` oder ``"groups"``.
+        action: ``"add"``, ``"rename"``, ``"delete"``, ``"groups"`` oder ``"csv"``.
         target: Ergebnis von ``column_target``.
 
     Returns:
@@ -118,6 +121,8 @@ def action_label(action: ColumnAction, target: ColumnTarget | None) -> str:
         return f"{_GENERIC[action]} – wähle eine Zelle im Notizenbereich"
     if target is None:
         return f"{_GENERIC[action]} – wähle eine Zelle in Doku, Notizen oder Noten"
+    if action == "csv":
+        return "Spalte als CSV exportieren (Vorname und Wert je Person, z. B. für den Korrektor)"
     if action == "add":
         return _ADD_LABELS[target.area]
     if target.kind is None:

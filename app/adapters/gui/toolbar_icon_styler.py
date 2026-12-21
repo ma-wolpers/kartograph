@@ -41,6 +41,7 @@ _ICON_FILE_BY_KEY: dict[str, str] = {
     "docs_column_add": "tb_add_column.png",
     "docs_column_rename": "tb_rename_plan.png",
     "docs_column_delete": "tb_delete.png",
+    "docs_column_csv": "tb_export_namenfit_csv.png",
     "docs_today": "tb_today.png",
     "docs_weighting": "tb_weighting.png",
 }

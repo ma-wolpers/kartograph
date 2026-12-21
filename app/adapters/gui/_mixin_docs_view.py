@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Mapping
 
+from app.adapters.gui.docs_cell_editing import CellEditTarget, cell_text
 from app.adapters.gui.docs_table_model import (
     CATEGORY_TOTAL_KEYS,
     NACHNAME_KEY,
@@ -286,6 +287,26 @@ class DocsViewMixin:
                 return column.title
             return f"{column.title} ×{format_factor(column.weight)}"
         return column_id
+
+    def _docs_cell_value_text(self, student: Student, key: str) -> str:
+        """Wert der Zelle (*student*, *key*) als Text: die eine Regel für Kopieren und Spalten-CSV.
+
+        Zellen mit Textwert (Noten, Notizen, ``DocColumnAxis.holds_text``)
+        liefern ihre Eingabeform (``docs_cell_editing.cell_text``, z. B.
+        ``"2.3"`` oder die allgemeinen Notizen mit einer Notiz je Zeile), alle
+        übrigen (Doku-Tage, Ja/Nein, Teil- und Gesamtnoten) den angezeigten Text.
+
+        Args:
+            student: Person der Zeile.
+            key: Spaltenschlüssel (muss zur aktuellen Achse gehören).
+
+        Returns:
+            Der Zellwert, ``""`` ohne Wert oder ohne Tabellenzeile.
+        """
+        if self._doc_axis.holds_text(key):
+            return cell_text(self.current_plan, CellEditTarget(student.student_id, key))
+        row = self._doc_rows.get(str(student.student_id))
+        return self._doc_axis.value_of(row, key) if row is not None else ""
 
     def select_today_documentation_date(self) -> None:
         """Springt in der Dokumentationstabelle auf das heutige Datum (v4: GoToTodayIntent).
