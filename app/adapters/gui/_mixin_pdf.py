@@ -14,7 +14,7 @@ from app.adapters.gui.export_feedback import show_export_result
 from app.core.domain.grade_display_mode import DEFAULT_GRADE_DISPLAY_MODE, GRADE_DISPLAY_MODES
 from app.core.domain.pdf_view_mode import PDF_VIEW_MODES
 from app.core.domain.seat_orientation import ORIENTATION_MODES, TEACHER_BOTTOM
-from app.core.intents.view_intents import ExportPdfIntent
+from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.export_service import export_through_service
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
@@ -142,7 +142,7 @@ class PdfMixin:
                 result, Path(output), parent=dialog, failure_title="PDF-Export fehlgeschlagen",
                 success_status=lambda path: f"PDF exportiert: {path.name}", status_var=self.status_var,
             ):
-                self._controller.dispatch(ExportPdfIntent())
+                self._controller.dispatch(ExportCompletedIntent(kind="pdf"))
                 dialog.destroy()
 
         bind_action(dialog_keys(dialog), ENTER, do_export, binding_id="dialog.confirm")

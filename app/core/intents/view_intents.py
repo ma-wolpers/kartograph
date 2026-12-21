@@ -34,42 +34,22 @@ class ResetViewIntent(Intent):
     """Setzt die Zellgröße auf den Standardwert zurück (Auswahl/Viewport-Zentrierung sind GUI-seitig)."""
 
 
-@dataclass(frozen=True)
-class ExportPdfIntent(Intent):
-    """Markiert einen abgeschlossenen PDF-Export.
-
-    Reiner No-Op-Marker: Dateidialog und PDF-Schreiben sind Tk-/IO-
-    Seiteneffekte ohne AppState-Wirkung; Dispatch dient nur der Konsistenz
-    mit dem Intent-System (z. B. künftiges Makro-Recording).
-    """
+ExportKind = Literal["pdf", "namenfit_csv", "student_pngs_zip", "note_groups_pdf", "column_csv"]
+"""Welche Art Export abgeschlossen wurde (Sitzplan-PDF, Namenfit-CSV, PNG-ZIP, Gruppenblatt, Spalten-CSV)."""
 
 
 @dataclass(frozen=True)
-class ExportNamenfitCsvIntent(Intent):
-    """Markiert einen abgeschlossenen Namenfit-CSV-Export.
+class ExportCompletedIntent(Intent):
+    """Markiert einen abgeschlossenen Export der Art *kind*.
 
-    Reiner No-Op-Marker, analog zu ``ExportPdfIntent``: Dateidialog und
-    CSV-Schreiben sind Tk-/IO-Seiteneffekte ohne AppState-Wirkung.
+    Reiner No-Op-Marker fuer alle Exporte: Dateidialog und Schreiben sind
+    Tk-/IO-Seiteneffekte ohne AppState-Wirkung; Dispatch dient nur der
+    Konsistenz mit dem Intent-System (z. B. kuenftiges Makro-Recording).
+    Ein Intent mit Art statt je Export ein eigener (vorher vier gleiche
+    Klassen samt vier gleichen Handlern).
     """
 
-
-@dataclass(frozen=True)
-class ExportStudentPngsZipIntent(Intent):
-    """Markiert einen abgeschlossenen PNG-ZIP-Export (ein Sitzkärtchen je Schüler).
-
-    Reiner No-Op-Marker, analog zu ``ExportPdfIntent``/``ExportNamenfitCsvIntent``:
-    Dateidialog, PNG-Rendering und ZIP-Schreiben sind Tk-/IO-Seiteneffekte
-    ohne AppState-Wirkung.
-    """
-
-
-@dataclass(frozen=True)
-class ExportNoteGroupsPdfIntent(Intent):
-    """Markiert einen abgeschlossenen Gruppen-Export (PDF aus einer Spalte des Notizenbereichs).
-
-    Reiner No-Op-Marker wie ``ExportPdfIntent``: Dialog und Datei sind Tk-/IO-Seiteneffekte
-    ohne AppState-Wirkung.
-    """
+    kind: ExportKind
 
 
 @dataclass(frozen=True)

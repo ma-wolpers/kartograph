@@ -116,10 +116,7 @@ from app.application.handlers.symbol_handlers import (
     handle_toggle_diagnostic_symbol,
 )
 from app.application.handlers.view_handlers import (
-    handle_export_namenfit_csv,
-    handle_export_note_groups_pdf,
-    handle_export_pdf,
-    handle_export_student_pngs_zip,
+    handle_export_completed,
     handle_open_settings,
     handle_open_tablegroup_settings,
     handle_reset_view,
@@ -213,10 +210,7 @@ from app.core.intents.symbol_intents import (
     ToggleDiagnosticSymbolIntent,
 )
 from app.core.intents.view_intents import (
-    ExportNamenfitCsvIntent,
-    ExportNoteGroupsPdfIntent,
-    ExportPdfIntent,
-    ExportStudentPngsZipIntent,
+    ExportCompletedIntent,
     OpenSettingsIntent,
     OpenTablegroupSettingsIntent,
     ResetViewIntent,
@@ -505,10 +499,7 @@ class KartographAppController:
         r.register(ZoomInIntent,                 lambda i, s: handle_zoom_in(i, s, ctx))
         r.register(ZoomOutIntent,                lambda i, s: handle_zoom_out(i, s, ctx))
         r.register(ResetViewIntent,              lambda i, s: handle_reset_view(i, s, ctx))
-        r.register(ExportPdfIntent,              lambda i, s: handle_export_pdf(i, s, ctx))
-        r.register(ExportNamenfitCsvIntent,      lambda i, s: handle_export_namenfit_csv(i, s, ctx))
-        r.register(ExportStudentPngsZipIntent,   lambda i, s: handle_export_student_pngs_zip(i, s, ctx))
-        r.register(ExportNoteGroupsPdfIntent,    lambda i, s: handle_export_note_groups_pdf(i, s, ctx))
+        r.register(ExportCompletedIntent,      lambda i, s: handle_export_completed(i, s, ctx))
         r.register(OpenSettingsIntent,           lambda i, s: handle_open_settings(i, s, ctx))
         r.register(UpdateSettingsIntent,         lambda i, s: handle_update_settings(i, s, ctx))
         r.register(OpenTablegroupSettingsIntent, lambda i, s: handle_open_tablegroup_settings(i, s, ctx))

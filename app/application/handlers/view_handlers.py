@@ -6,10 +6,7 @@ from app.application.app_state import AppState, EditorSurface
 from app.application.handler_context import HandlerContext
 from app.core.domain.settings import KartographSettings
 from app.core.intents.view_intents import (
-    ExportNamenfitCsvIntent,
-    ExportNoteGroupsPdfIntent,
-    ExportPdfIntent,
-    ExportStudentPngsZipIntent,
+    ExportCompletedIntent,
     OpenSettingsIntent,
     OpenTablegroupSettingsIntent,
     ResetViewIntent,
@@ -110,57 +107,20 @@ def handle_reset_view(intent: ResetViewIntent, state: AppState, ctx: HandlerCont
     return dataclasses.replace(state, cell_size=DEFAULT_CELL_SIZE)
 
 
-# ExportPdfIntent/ExportNamenfitCsvIntent/OpenTablegroupSettingsIntent sind
-# bewusste No-Ops: PDF-/CSV-Export (Dateidialog + Dateischreiben) und das
-# Tischgruppen-Overlay (Toplevel-Fenster) sind reine Tk-/IO-Seiteneffekte ohne
-# AppState-Wirkung. Dispatch dient hier nur der Konsistenz mit dem
-# Intent-System (z. B. künftiges Makro-Recording, s. Architekturplan v2
-# Abschnitt 4.2) -- die GUI führt die eigentliche Aktion weiterhin selbst aus.
+# ExportCompletedIntent/OpenTablegroupSettingsIntent sind bewusste No-Ops:
+# Exporte (Dateidialog + Dateischreiben) und das Tischgruppen-Overlay
+# (Toplevel-Fenster) sind reine Tk-/IO-Seiteneffekte ohne AppState-Wirkung.
+# Dispatch dient hier nur der Konsistenz mit dem Intent-System (z. B.
+# kuenftiges Makro-Recording, s. Architekturplan v2 Abschnitt 4.2) -- die
+# GUI fuehrt die eigentliche Aktion weiterhin selbst aus.
 
-def handle_export_pdf(intent: ExportPdfIntent, state: AppState, ctx: HandlerContext) -> AppState:
-    """No-Op: PDF-Export hat keine AppState-Wirkung (s. Kommentar oben).
-
-    Args:
-        intent: Trägt keine Felder.
-        state: Aktueller AppState (wird unverändert zurückgegeben).
-        ctx: Handler-Kontext (von diesem Handler nicht benötigt).
-    """
-    return state
-
-
-def handle_export_namenfit_csv(intent: ExportNamenfitCsvIntent, state: AppState, ctx: HandlerContext) -> AppState:
-    """No-Op: Namenfit-CSV-Export hat keine AppState-Wirkung (s. Kommentar oben).
+def handle_export_completed(intent: ExportCompletedIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """No-Op: ein abgeschlossener Export hat keine AppState-Wirkung (s. Kommentar oben).
 
     Args:
-        intent: Trägt keine Felder.
-        state: Aktueller AppState (wird unverändert zurückgegeben).
-        ctx: Handler-Kontext (von diesem Handler nicht benötigt).
-    """
-    return state
-
-
-def handle_export_student_pngs_zip(
-    intent: ExportStudentPngsZipIntent, state: AppState, ctx: HandlerContext
-) -> AppState:
-    """No-Op: PNG-ZIP-Export hat keine AppState-Wirkung (s. Kommentar oben).
-
-    Args:
-        intent: Trägt keine Felder.
-        state: Aktueller AppState (wird unverändert zurückgegeben).
-        ctx: Handler-Kontext (von diesem Handler nicht benötigt).
-    """
-    return state
-
-
-def handle_export_note_groups_pdf(
-    intent: ExportNoteGroupsPdfIntent, state: AppState, ctx: HandlerContext
-) -> AppState:
-    """No-Op: Gruppen-Export hat keine AppState-Wirkung.
-
-    Args:
-        intent: Trägt keine Felder.
-        state: Aktueller AppState (wird unverändert zurückgegeben).
-        ctx: Handler-Kontext (von diesem Handler nicht benötigt).
+        intent: Traegt nur die Exportart (``kind``).
+        state: Aktueller AppState (wird unveraendert zurueckgegeben).
+        ctx: Handler-Kontext (von diesem Handler nicht benoetigt).
     """
     return state
 

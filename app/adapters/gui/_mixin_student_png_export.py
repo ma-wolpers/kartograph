@@ -14,7 +14,7 @@ from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
 from app.adapters.gui.dialog_services import filedialog, messagebox
 from app.adapters.gui.export_feedback import show_export_result
 from app.core.domain.student_png_export import StudentPngExportError
-from app.core.intents.view_intents import ExportStudentPngsZipIntent
+from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
@@ -80,7 +80,7 @@ class StudentPngExportMixin:
                 success_status=lambda path: f"{outcome.count} Sitzkärtchen exportiert: {path.name}",
                 status_var=self.status_var,
             ):
-                self._controller.dispatch(ExportStudentPngsZipIntent())
+                self._controller.dispatch(ExportCompletedIntent(kind="student_pngs_zip"))
                 dialog.destroy()
 
         bind_action(dialog_keys(dialog), ENTER, do_export, binding_id="dialog.confirm")

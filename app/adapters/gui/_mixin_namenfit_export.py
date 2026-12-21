@@ -13,7 +13,7 @@ from app.adapters.gui.dialog_services import filedialog, messagebox
 from app.adapters.gui.export_feedback import show_export_result
 from app.core.domain.namenfit_csv_export import NamenfitExportError
 from app.core.domain.settings import NAME_FORMAT_OPTIONS
-from app.core.intents.view_intents import ExportNamenfitCsvIntent
+from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.namenfit_csv_exporter import export_namenfit_csv
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
@@ -90,7 +90,7 @@ class NamenfitExportMixin:
                 result, Path(output), parent=dialog, failure_title="Namenfit-Export fehlgeschlagen",
                 success_status=lambda path: f"Namenfit-CSV exportiert: {path.name}", status_var=self.status_var,
             ):
-                self._controller.dispatch(ExportNamenfitCsvIntent())
+                self._controller.dispatch(ExportCompletedIntent(kind="namenfit_csv"))
                 dialog.destroy()
 
         bind_action(dialog_keys(dialog), ENTER, do_export, binding_id="dialog.confirm")

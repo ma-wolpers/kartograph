@@ -27,7 +27,7 @@ from app.core.domain.note_groups import (
     count_without_entry,
 )
 from app.core.domain.page_orientation import DEFAULT_PAGE_ORIENTATION, PAGE_ORIENTATIONS
-from app.core.intents.view_intents import ExportNoteGroupsPdfIntent
+from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.export_service import export_through_service
 from app.infrastructure.exporters.note_groups_pdf_exporter import export_group_sheet
 from bw_libs.shared_gui_core import ensure_bw_gui_on_path
@@ -101,7 +101,7 @@ class NoteGroupsExportMixin:
                 result, Path(output), parent=dialog, failure_title="Gruppen-Export fehlgeschlagen",
                 success_status=lambda path: f"Gruppen exportiert: {path.name}", status_var=self.status_var,
             ):
-                self._controller.dispatch(ExportNoteGroupsPdfIntent())
+                self._controller.dispatch(ExportCompletedIntent(kind="note_groups_pdf"))
                 dialog.destroy()
 
         bind_action(dialog_keys(dialog), ENTER, do_export, binding_id="dialog.confirm")
