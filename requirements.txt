@@ -1,7 +1,8 @@
-# Tkinter is part of the Python standard library.
-reportlab>=4.4,<5.0
-Pillow>=10.0,<13.0
-# Mappenblick (Abgaben-Viewer) als Bibliothek aus dem Nachbar-Checkout; bringt PyMuPDF und pillow-heif mit.
+# Laufzeit-Abhängigkeiten stehen ausschließlich in pyproject.toml (eine Quelle,
+# wie bei Mappenblick); diese Datei installiert nur Nachbar-Checkouts und das
+# Programm selbst, jeweils bearbeitbar. Tkinter gehört zur Standardbibliothek.
+# Mappenblick (Abgaben-Viewer) als Bibliothek; bringt PyMuPDF und pillow-heif mit.
 -e ../../mappenblick
-# bw-gui (gemeinsames GUI-Toolkit) als bearbeitbares Paket aus dem Nachbar-Checkout.
+# bw-gui (gemeinsames GUI-Toolkit).
 -e ../../bw-gui
+-e .

@@ -1,6 +1,9 @@
-# Paketbeschreibung für `pip install -e ../tools4school/kartograph` (z. B. aus Schulpilot).
-# Abhängigkeiten stehen ausschließlich in requirements.txt (eine Quelle);
-# die Version kommt aus kartograph/app_info.py (VERSION).
+# Einzige Quelle für Paketdaten und Laufzeit-Abhängigkeiten (wie bei Mappenblick).
+# requirements.txt installiert nur Mappenblick, bw-gui und dieses Programm
+# bearbeitbar (-e .); Schulpilot bindet es per `-e ../tools4school/kartograph` ein.
+# Nachbar-Repos (Mappenblick, bw-gui) stehen bewusst nicht hier: pip würde sie
+# sonst auf PyPI suchen.
+# Die Version kommt aus kartograph/app_info.py (VERSION).
 # GRENZE: Fenster- und Toolbar-Icons liegen in assets/ neben dem Paket
 # (AssetRoot relativ zu __file__); das funktioniert nur bearbeitbar installiert.
 [build-system]
@@ -11,6 +14,10 @@ build-backend = "setuptools.build_meta"
 name = "kartograph"
 description = "Kartograph: Sitzpläne, Beobachtungen und Noten je Lerngruppe"
 requires-python = ">=3.11"
+dependencies = [
+    "reportlab>=4.4,<5.0",
+    "Pillow>=10.0,<13.0",
+]
 dynamic = ["version"]
 
 [tool.setuptools.dynamic]
