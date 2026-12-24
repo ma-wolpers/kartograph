@@ -8,6 +8,7 @@ Dieses Dokument beschreibt den aktuellen Ist-Zustand.
   - `kartograph/core`: Domainmodell und Use-Cases.
   - `kartograph/infrastructure`: Dateisystem-/Persistenzzugriffe.
   - `kartograph/adapters/gui`: GUI-Adapter und Fensterlogik.
+- Oeffentlicher, Tk-freier Eingang fuer andere Programme (Schulpilot) ist nur `kartograph/api/` (ab Schulpilot-Stufe 1 dazu `kartograph/gui_module.py`); alles andere ist intern. `tests/test_public_api.py` sichert ueber `bw_gui.testing.hub_guards`: `kartograph.api` laedt kein Tk, und nichts im Kartograph importiert `schulpilot` (Hub-Modell: Schulpilot importiert die Programme, nie umgekehrt).
 - Paketname `kartograph` (eindeutig, damit mehrere Programme in Schulpilot einen Prozess teilen koennen; frueher hiessen Blattwerk, Korrektor und Kartograph alle `app`). Das Startskript `kartograph.py` daneben bleibt: Ein Paket mit `__init__.py` gewinnt gegen das gleichnamige Modul, `tests/test_package_name.py` sichert das. `pyproject.toml` veroeffentlicht nur dieses Paket (plus die zwei Standard-JSONs) fuer `pip install -e`; Version aus `kartograph/app_info.py: VERSION`, Abhaengigkeiten nur in `requirements.txt`.
 - Tischgruppen werden im Domain-Layer als Zusammenhangskomponenten (4er-Nachbarschaft) aus Schuelertischen berechnet; Lehrertische sind ausgeschlossen. Leere Schuelertische koennen Teil einer benannten Tischgruppe sein, duerfen aber keine eigene Tischgruppe bilden.
 - Pro Tischgruppe werden Metadaten (TG-Nummer, x/y-Shift, Rotation) pro Schuelertisch persistiert und bei allen Planmutationen normalisiert.
