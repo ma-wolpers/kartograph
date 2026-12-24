@@ -14,9 +14,6 @@ from app.adapters.gui.main_window_constants import DOCS_COLUMN_ACTIONS, DOCS_INT
 from app.adapters.gui.ui_intents import UiIntent
 from app.core.domain.data_view_areas import DataArea
 from app.core.domain.grade_scale import GRADE_INPUT_START_CHARACTERS
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import KeySpec
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets.data_grid import DataGrid, Region

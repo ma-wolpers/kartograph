@@ -10,9 +10,6 @@ from __future__ import annotations
 from app.adapters.gui.main_window_constants import LIST_ACTIVE
 from app.adapters.gui.ui_intents import UiIntent
 from app.core.intents.session_intents import NavigateSessionIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult
 
 

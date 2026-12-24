@@ -18,11 +18,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from app.core.domain.settings import KartographSettings
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
-from bw_gui.dialogs import SettingsSectionSpec as SharedSettingsSectionSpec  # noqa: E402
-from bw_gui.dialogs.export_settings import (  # noqa: E402
+from bw_gui.dialogs import SettingsSectionSpec as SharedSettingsSectionSpec
+from bw_gui.dialogs.export_settings import (
     LOCKED_TARGET_POLICY_KEY,
     OPEN_AFTER_EXPORT_KEY,
     apply_export_settings,

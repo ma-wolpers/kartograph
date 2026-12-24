@@ -9,9 +9,6 @@ from __future__ import annotations
 from app.core.domain.table_groups import TG_ROTATION_LIMIT, TG_SHIFT_LIMIT
 from app.core.intents.view_intents import OpenTablegroupSettingsIntent
 from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import on_focus_change, ui, widgets as tui
 
 

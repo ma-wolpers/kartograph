@@ -9,9 +9,6 @@ from __future__ import annotations
 
 from app.adapters.gui.docs_cell_editing import commit_cell_text
 from app.adapters.gui.docs_table_model import NACHNAME_KEY, VORNAME_KEY, flag_key_of
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult
 from bw_gui.runtime import ui
 

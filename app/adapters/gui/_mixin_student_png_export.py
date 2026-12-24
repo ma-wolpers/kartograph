@@ -16,9 +16,6 @@ from app.adapters.gui.export_feedback import show_export_result
 from app.core.domain.student_png_export import StudentPngExportError
 from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import widgets as tui
 
 

@@ -14,9 +14,6 @@ from app.adapters.gui.dialog_services import messagebox
 from app.adapters.gui.main_window_constants import SPACE_SHORTCUT
 from app.core.domain.symbol_legend import symbol_summary
 from app.core.intents.custom_symbol_intents import DeleteCustomSymbolIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import bind_click, on_treeview_select, ui, widgets as tui
 
 _ROLE_LABELS = {"diagnostic": "Diagnose", "documentation_only": "Doku"}

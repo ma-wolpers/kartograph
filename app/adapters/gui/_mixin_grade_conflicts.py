@@ -11,9 +11,6 @@ from __future__ import annotations
 from app.core.domain.grade_scale import scale_for
 from app.core.domain.student_id import StudentId
 from app.core.intents.grade_intents import ResolveGradeConflictsIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import ScrollableFrame

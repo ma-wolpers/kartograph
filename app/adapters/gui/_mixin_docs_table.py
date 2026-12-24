@@ -30,9 +30,6 @@ from app.core.domain.grade_scale import scale_for
 from app.core.domain.models_v4 import GRADE_CATEGORIES
 from app.core.domain.permanent_absence import is_active
 from app.core.domain.submission_status import CatalogSymbolMissing, submission_symbol_names
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.widgets.data_grid import GridColumn, GridRow
 
 

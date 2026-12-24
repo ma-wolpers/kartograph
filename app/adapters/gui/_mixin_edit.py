@@ -24,10 +24,8 @@ from app.core.intents.symbol_intents import (
     ToggleDiagnosticSymbolIntent,
 )
 from app.core.usecases.v4.color_usecases import palette_meaning, set_palette_meaning
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-from bw_libs.ui_contract.hsm import ESCAPE_CLOSE_POPUP, ESCAPE_EXIT_INLINE_EDITOR, ESCAPE_POP_PARENT
+from bw_gui.contracts.hsm import ESCAPE_CLOSE_POPUP, ESCAPE_EXIT_INLINE_EDITOR, ESCAPE_POP_PARENT
 
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult
 from bw_gui.runtime import listbox_selection, topmost_window, ui
 from bw_gui.runtime import widgets as tui

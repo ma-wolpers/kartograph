@@ -14,9 +14,6 @@ from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
 from app.core.domain.color_order import palette_shortcut_by_key
 from app.core.domain.preview_color_frames import PreviewOptions, selectable_color_keys
 from app.core.usecases.v4.color_usecases import used_color_tags
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import Checkbox

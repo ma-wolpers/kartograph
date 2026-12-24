@@ -17,9 +17,6 @@ from __future__ import annotations
 
 from app.adapters.gui.main_window_constants import NAME_EDITING
 from app.core.intents.view_intents import ResetViewIntent, ZoomInIntent, ZoomOutIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult, KeyModifiers
 from bw_gui.contracts.pointer import Axis, WheelEvent, wheel_axis
 from bw_gui.runtime import bind_click, bind_drag, bind_wheel, on_resize

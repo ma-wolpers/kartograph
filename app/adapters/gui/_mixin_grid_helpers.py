@@ -13,9 +13,6 @@ from app.core.domain.models_v4 import ParticipationRating, SeatingPlan, Student
 from app.core.domain.permanent_absence import is_permanently_absent
 from app.core.domain.symbol_legend import build_legend, ordered_symbol_counts
 from app.core.usecases.v4.color_usecases import palette_meaning
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import fonts
 
 # Legendentext für einen gesetzten Farbpunkt ohne hinterlegte Bedeutung: erklärt,

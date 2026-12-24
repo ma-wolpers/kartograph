@@ -29,10 +29,8 @@ import string
 
 from app.adapters.gui.ui_intents import UiIntent
 from app.core.domain.custom_symbol_validation import RESERVED_SYMBOL_LETTERS
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-from bw_libs.ui_contract.keybinding import UI_MODE_DIALOG, UI_MODE_GLOBAL, UI_MODE_PREVIEW
+from bw_gui.contracts.keybinding import UI_MODE_DIALOG, UI_MODE_GLOBAL, UI_MODE_PREVIEW
 
-ensure_bw_gui_on_path()
 from bw_gui.contracts import KeySpec
 from bw_gui.runtime import WidgetShortcutBinder
 

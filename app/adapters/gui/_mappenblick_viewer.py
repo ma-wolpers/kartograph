@@ -22,10 +22,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Mapping
 
 from app.core.domain.submission_status import SubmissionStatus
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
 
-# Vor den Mappenblick-Importen: dessen GUI-Module importieren bw_gui schon beim Laden.
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from mappenblick.adapters.bootstrap.wiring import build_gui_dependencies

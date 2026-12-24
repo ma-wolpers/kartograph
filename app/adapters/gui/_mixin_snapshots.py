@@ -22,9 +22,6 @@ from app.core.intents.snapshot_intents import (
     RestoreSnapshotIntent,
 )
 from app.core.intents.view_intents import UpdateSettingsIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import bind_click, on_treeview_select, ui, widgets as tui
 from bw_gui.widgets import Checkbox
 

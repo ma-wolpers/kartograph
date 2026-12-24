@@ -19,9 +19,6 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult, KeySpec
 from bw_gui.runtime import WidgetShortcutBinder, WindowShortcutBinder
 

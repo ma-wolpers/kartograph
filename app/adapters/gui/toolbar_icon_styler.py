@@ -10,9 +10,6 @@ from __future__ import annotations
 
 import base64
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.files import AssetRoot, FileServiceError
 from bw_gui.runtime import ui
 from bw_gui.theming import icon_button

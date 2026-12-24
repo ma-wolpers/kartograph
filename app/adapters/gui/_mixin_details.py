@@ -22,9 +22,6 @@ from app.core.domain.student_notes import normalize_note_lines
 from app.core.intents.note_intents import SetNotesIntent
 from app.core.intents.student_intents import CreateStudentIntent, RenameStudentIntent, SetNicknameIntent
 from app.core.usecases.v4.student_usecases import has_person_data
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import reset_text_modified, ui
 
 

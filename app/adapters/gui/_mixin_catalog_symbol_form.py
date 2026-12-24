@@ -19,9 +19,6 @@ from app.core.domain.submission_status import is_required_symbol
 from app.core.domain.symbol_glyph_palette import GLYPH_PALETTE
 from app.core.intents.catalog_intents import AddCatalogSymbolIntent, UpdateCatalogSymbolIntent
 from app.core.usecases.catalog_usecases import add_symbol, update_symbol
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui, widgets as tui
 from bw_gui.widgets import Checkbox, RadioGroup, ScrollableFrame
 

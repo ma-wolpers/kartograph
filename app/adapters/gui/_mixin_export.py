@@ -15,9 +15,6 @@ from app.core.domain.models_v4 import SeatingPlan
 from app.core.domain.permanent_absence import is_active
 from app.core.intents.view_intents import UpdateSettingsIntent
 from app.core.usecases.v4.symbol_usecases import summarize_latest_symbols
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import Checkbox

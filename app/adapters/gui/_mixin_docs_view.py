@@ -33,9 +33,6 @@ from app.core.domain.submission_status import SubmissionStatus
 from app.core.domain.symbol_catalog import symbol_level
 from app.core.intents.navigation_intents import ClearSelectionIntent
 from app.core.intents.session_intents import GoToTodayIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import listbox_selection
 
 

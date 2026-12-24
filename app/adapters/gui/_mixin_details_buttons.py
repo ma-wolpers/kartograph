@@ -14,9 +14,6 @@ from typing import Any
 
 from app.adapters.gui.main_window_constants import DETAILS_LEGEND_MARGIN, DETAILS_LEGEND_MIN_WRAP, DETAILS_SYMBOL_LEGEND_GAP
 from app.core.domain.permanent_absence import accepts_entries
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui, widgets as tui
 
 

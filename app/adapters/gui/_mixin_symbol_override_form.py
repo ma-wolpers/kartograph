@@ -15,9 +15,6 @@ from app.adapters.gui._symbol_form_widgets import FORM_HINT_WRAP, build_competen
 from app.core.domain.catalog_validation import CatalogValidationError
 from app.core.intents.custom_symbol_intents import SetSymbolOverrideIntent
 from app.core.usecases.v4.symbol_override_usecases import set_symbol_override
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui, widgets as tui
 
 

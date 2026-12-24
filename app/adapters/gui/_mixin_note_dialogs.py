@@ -20,9 +20,6 @@ from app.core.domain.note_column_kinds import NOTE_VALUE_KINDS
 from app.core.domain.student_notes import NOTES_LABEL
 from app.core.intents.color_intents import AddFlagColumnIntent, DeleteFlagColumnIntent
 from app.core.intents.note_intents import AddNoteColumnIntent, DeleteNoteColumnIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import RadioGroup, WrappedTextField

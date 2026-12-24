@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.app_info import APP_INFO, AppInfo
-from bw_libs.app_shell import AppShellConfig
+from bw_gui.runtime.app_shell import AppShellConfig
 from bw_gui.files import AppPaths, FileServiceError, configure_app
 
 from app.adapters.bootstrap.error_relay import ErrorRelay

@@ -14,9 +14,6 @@ from app.adapters.gui._pending_field_save import PendingFieldSave
 from app.core.domain.permanent_absence import PERMANENT_ABSENCE_LABEL
 from app.core.domain.student_notes import NOTES_LABEL
 from app.core.domain.symbol_legend import symbol_summary
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import on_focus_change, on_resize, on_text_modified, ui, widgets as tui
 from bw_gui.widgets import FlowFrame, ScrollableFrame, Switch, WrappedTextField
 

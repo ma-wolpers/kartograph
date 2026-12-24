@@ -42,7 +42,7 @@ from app.tools.perf_bench_docs_table import build_synthetic_plan
 from bw_gui.contracts import EventResult, TkBackend, build_ui_hsm_contract
 from bw_gui.runtime import create_root, ui
 from bw_gui.testing.keys import press_key
-from bw_libs.ui_contract.keybinding import KeybindingRegistry
+from bw_gui.contracts.keybinding import KeybindingRegistry
 
 SHIFT, CAPSLOCK, CONTROL, NUMLOCK, ALT_WIN32 = 0x0001, 0x0002, 0x0004, 0x0008, 0x20000
 

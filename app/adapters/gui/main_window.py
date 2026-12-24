@@ -80,12 +80,10 @@ from app.core.domain.color_order import palette_by_key, palette_order
 from app.core.domain.models_v4 import SeatingPlan
 from app.core.domain.plan_selection import RectSelection
 from app.core.domain.settings import resolve_plans_dir
-from bw_libs.app_shell import AppShellConfig
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-from bw_libs.ui_contract.hsm import build_ui_hsm_contract
-from bw_libs.ui_contract.keybinding import KeybindingRegistry
+from bw_gui.runtime.app_shell import AppShellConfig
+from bw_gui.contracts.hsm import build_ui_hsm_contract
+from bw_gui.contracts.keybinding import KeybindingRegistry
 
-ensure_bw_gui_on_path()
 from bw_gui.contracts.screen_geometry import Size
 from bw_gui.runtime.screen_placement import place_on_pointer_monitor
 from bw_gui.runtime import BwBaseWindow, TextClipboard, TkTextClipboard, on_destroy, on_resize, ui, widgets as tui

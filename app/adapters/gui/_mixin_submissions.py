@@ -31,9 +31,6 @@ from app.core.domain.submission_status import (
 from app.core.intents.submission_intents import ApplyMissingSubmissionsIntent, SetSubmissionStatusIntent
 from app.core.intents.view_intents import UpdateSettingsIntent
 from app.core.usecases.v4.submission_usecases import rated_statuses
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.menu import MenuItem as SharedMenuItem
 from bw_gui.runtime import on_combobox_select, ui
 from bw_gui.runtime import widgets as tui

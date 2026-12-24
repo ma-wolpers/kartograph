@@ -22,10 +22,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
-from bw_gui.files import OnExisting, atomic_write_json, copy_file, read_json  # noqa: E402
+from bw_gui.files import OnExisting, atomic_write_json, copy_file, read_json
 
 
 def migrate_plan(v3: dict) -> dict:

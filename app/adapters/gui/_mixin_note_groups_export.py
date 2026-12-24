@@ -30,9 +30,6 @@ from app.core.domain.page_orientation import DEFAULT_PAGE_ORIENTATION, PAGE_ORIE
 from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.export_service import export_through_service
 from app.infrastructure.exporters.note_groups_pdf_exporter import export_group_sheet
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import Checkbox, RadioGroup

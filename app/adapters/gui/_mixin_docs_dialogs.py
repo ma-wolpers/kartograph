@@ -18,9 +18,6 @@ from app.core.intents.grade_intents import DeleteGradeColumnIntent
 from app.core.domain.note_column_kinds import format_date_value, parse_date_input
 from app.core.intents.session_intents import AddSessionIntent, DeleteSessionIntent, RenameSessionIntent
 from app.core.intents.symbol_intents import RecordDocumentationSymbolIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import KeySpec
 from bw_gui.runtime import bind_click, listbox_selection, ui
 from bw_gui.runtime import widgets as tui

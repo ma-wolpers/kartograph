@@ -15,9 +15,6 @@ from app.adapters.gui._symbol_form_widgets import FORM_HINT_WRAP
 from app.core.domain.catalog_validation import CatalogValidationError
 from app.core.intents.catalog_intents import AddCompetenceIntent, UpdateCompetenceIntent
 from app.core.usecases.catalog_usecases import add_competence, update_competence
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui, widgets as tui
 from bw_gui.widgets import WrappedTextField
 

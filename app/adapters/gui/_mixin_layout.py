@@ -12,9 +12,6 @@ from collections.abc import Callable
 from app.adapters.gui._local_keys import ENTER, bind_action, widget_keys
 from app.adapters.gui.toolbar_icon_styler import ToolbarIconStyler
 from app.adapters.gui.ui_intents import UiIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import bind_click, on_listbox_select, ui, widgets as tui
 from bw_gui.contracts import KeySpec
 from bw_gui.shortcuts import compose_hover_text as compose_shared_hover_text, compose_hover_text_for_intent

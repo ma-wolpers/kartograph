@@ -15,9 +15,6 @@ from app.adapters.gui.grade_weighting_form import complement_percent, evaluate_w
 from app.core.domain.grade_weighting import format_factor, parse_factor
 from app.core.domain.models_v4 import DEFAULT_COLUMN_WEIGHT, GRADE_CATEGORIES, GRADE_CATEGORY_LABELS
 from app.core.intents.grade_intents import AddGradeColumnIntent, UpdateGradeWeightingIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import RadioGroup, ScrollableFrame

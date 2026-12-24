@@ -13,9 +13,6 @@ from app.adapters.gui.ui_theme import normalize_theme_key
 from app.application.app_state import AppState, EditorSurface, InteractionMode, PlanListEntry
 from app.core.domain.data_view_areas import shown_areas
 from app.core.domain.settings import resolve_plans_dir
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import BwBaseWindow
 
 

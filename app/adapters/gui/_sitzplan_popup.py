@@ -17,9 +17,6 @@ from app.core.domain.preview_color_frames import PreviewOptions, frame_colors_ou
 from app.core.domain.seat_orientation import orient_geometries, world_bounds
 from app.core.domain.student_naming import compute_display_name_parts, fit_name_to_width
 from app.core.domain.table_groups import build_seat_geometries_v4
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import fonts, on_resize, ui
 
 _PADDING = 24

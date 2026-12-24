@@ -17,9 +17,6 @@ from app.core.domain.models_v4 import SeatingPlan, Student
 from app.core.domain.permanent_absence import LOCKED_MESSAGE, accepts_entries
 from app.core.intents.navigation_intents import MoveSelectionIntent, SelectCellIntent
 from app.adapters.gui._local_keys import ENTER, widget_keys
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult
 
 

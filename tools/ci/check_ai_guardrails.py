@@ -30,7 +30,7 @@ from guardrail_checks import (
     _check_repo_wide_gui_contracts,
     _check_runtime_shortcut_integration,
     _check_shared_ui_contracts,
-    _check_ui_contract_bridge_decommission,
+    _check_shared_contracts_come_from_bw_gui,
     _is_ci_environment,
 )
 
@@ -53,9 +53,6 @@ def main() -> int:
     _read("docs/ARCHITEKTUR.md")
     _read(DEVLOG_PATH)
     _read("CHANGELOG.md")
-    _read("bw_libs/ui_contract/keybinding.py")
-    _read("bw_libs/ui_contract/hsm.py")
-    _read("bw_libs/ui_contract/laufkern.py")
 
     architecture = _read("docs/ARCHITEKTUR.md")
     _require_substring(architecture, "aktuellen Ist-Zustand", "docs/ARCHITEKTUR.md", errors)
@@ -72,7 +69,7 @@ def main() -> int:
     _check_no_raw_tk_state_bitmasks(errors)
     _check_shared_ui_contracts(errors)
     _check_laufkern_fallback_sunset(errors)
-    _check_ui_contract_bridge_decommission(errors)
+    _check_shared_contracts_come_from_bw_gui(errors)
     _check_future_gui_entry_contracts(errors)
     _check_repo_wide_gui_contracts(errors)
     _check_gui_migration_backlog(errors)

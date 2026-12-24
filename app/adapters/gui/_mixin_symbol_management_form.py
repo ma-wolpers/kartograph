@@ -17,9 +17,6 @@ from app.core.domain.custom_symbol_validation import (
 from app.core.intents.custom_symbol_intents import AddCustomSymbolIntent, UpdateCustomSymbolIntent
 from app.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
 from app.adapters.gui.dialog_services import messagebox
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui, widgets as tui
 
 

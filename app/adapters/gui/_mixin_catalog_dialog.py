@@ -10,9 +10,6 @@ nichts; Symbole lassen sich deaktivieren.
 from __future__ import annotations
 
 from app.adapters.gui.main_window_constants import SPACE_SHORTCUT
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import bind_click, on_treeview_select, ui, widgets as tui
 
 CATALOG_HINT = "Gilt für alle Pläne · wird sofort gespeichert · nicht rückgängig zu machen"

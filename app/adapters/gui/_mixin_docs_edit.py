@@ -12,9 +12,6 @@ from app.core.intents.symbol_intents import RecordDocumentationSymbolIntent
 from app.adapters.gui._local_keys import ENTER, ESCAPE, widget_keys
 from app.adapters.gui.doc_action_target import DocActionTarget
 from app.adapters.gui.docs_cell_editing import CellEditTarget, cell_text, commit_cell_text
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import on_focus_change, ui
 from bw_gui.runtime import widgets as tui
 

@@ -20,9 +20,6 @@ from collections.abc import Mapping
 
 from app.core.domain.settings import KartographSettings
 from app.core.intents.view_intents import UpdateSettingsIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.dialogs import SettingsSectionSpec as SharedSettingsSectionSpec
 from bw_gui.dialogs import (
     TEXT_FONT_FAMILY_KEY,

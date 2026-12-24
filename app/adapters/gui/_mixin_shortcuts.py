@@ -24,10 +24,8 @@ from app.adapters.gui.main_window_constants import (
 from app.adapters.gui.ui_intents import UiIntent
 from app.application.shortcut_scope import is_preview_shortcut_scope
 from app.core.intents.view_intents import SetEditorSurfaceIntent, ToggleEditorSurfaceIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-from bw_libs.ui_contract.keybinding import UI_MODE_GLOBAL, UI_MODE_PREVIEW, KeyBindingDefinition
+from bw_gui.contracts.keybinding import UI_MODE_GLOBAL, UI_MODE_PREVIEW, KeyBindingDefinition
 
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult, KeySpec
 from bw_gui.runtime import WindowShortcutBinder
 from bw_gui.runtime.overlay_stack import blocking

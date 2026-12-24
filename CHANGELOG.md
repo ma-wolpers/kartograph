@@ -75,6 +75,7 @@ The format is based on Keep a Changelog.
 - Schueler-Felder unterstuetzen jetzt einen separaten "Nachname" neben dem Vornamen; PDF-Export, Legenden und Dokumentationsansicht verwenden automatisch beide Felder.
 
 ### Changed
+- **Für Mitentwickler: bw-gui wird jetzt installiert statt gesucht.** Nach dem Aktualisieren einmal `pip install -r requirements.txt` in der `.venv` ausführen (oder `venv-update.bat`); das installiert bw-gui bearbeitbar aus `../../bw-gui`. Die lokale `bw_libs`-Kopie ist entfallen. Für die Nutzung ändert sich nichts.
 - **Exporte bei geöffneter Zieldatei:** Ist die Datei noch geöffnet (z. B. das PDF im Betrachter), bricht der Export jetzt vor dem Schreiben ab. Die Meldung nennt die Datei und den Weg über die Einstellung „Gesperrte Zieldatei“, statt eine technische Fehlermeldung zu zeigen. Das gilt für Plan-PDF, Gruppenblatt, Namenfit-CSV und Sitzkärtchen-ZIP.
 - **Exporte schreiben nie eine halbe Datei:** Alle Exporte entstehen erst vollständig in einer Hilfsdatei und ersetzen dann das Ziel. Bricht ein Export ab, bleibt die alte Datei unverändert (bisher nur beim Sitzkärtchen-ZIP so).
 - **Menü „Datei“ endet mit „Einstellungen“ und „Beenden“.** Bisher stand „Einstellungen“ unter „Beenden“. „Beenden“ kommt jetzt aus bw-gui und schließt das Programm auf demselben Weg wie das Kreuz oben rechts, also mit derselben Rückfrage, falls es eine gibt.

@@ -6,7 +6,7 @@
 - [ ] `docs/DEVELOPMENT_LOG.md` updated for feature/architecture changes
 - [ ] `CHANGELOG.md` updated for user-facing changes
 - [ ] Purely internal change: development-log entry starts with `- [intern]` (no `CHANGELOG.md` entry)
-- [ ] New shortcuts are registered centrally in `bw_libs/ui_contract/keybinding.py`
+- [ ] New shortcuts are registered centrally in `app/adapters/gui/_mixin_shortcuts.py` (bw-gui keybinding contract)
 - [ ] New popups register with the bw-gui overlay stack
 - [ ] Feature work is grouped in dedicated commit(s)
 - [ ] No auto-push required; push stays manual

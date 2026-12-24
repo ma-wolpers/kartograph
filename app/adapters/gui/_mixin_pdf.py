@@ -16,9 +16,6 @@ from app.core.domain.pdf_view_mode import PDF_VIEW_MODES
 from app.core.domain.seat_orientation import ORIENTATION_MODES, TEACHER_BOTTOM
 from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.export_service import export_through_service
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import Checkbox, RadioGroup

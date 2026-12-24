@@ -34,9 +34,6 @@ from app.core.domain.settings import (
     resolve_plans_dir,
 )
 from app.core.intents.view_intents import OpenSettingsIntent, UpdateSettingsIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.dialogs import SettingsDialogSpec as SharedSettingsDialogSpec
 from bw_gui.dialogs import SettingsFieldSpec as SharedSettingsFieldSpec
 from bw_gui.dialogs import SettingsSectionSpec as SharedSettingsSectionSpec

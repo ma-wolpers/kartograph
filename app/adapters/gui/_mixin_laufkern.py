@@ -13,17 +13,14 @@ from app.adapters.gui.laufkern_manifest_provider import build_runtime_shortcut_m
 from app.adapters.gui.main_window_constants import DETAILS_BOTTOM_MAX_SHARE, DETAILS_BOTTOM_MIN_HEIGHT
 from app.adapters.gui.ui_intents import UiIntent
 from app.core.intents.view_intents import UpdateSettingsIntent
-from bw_libs.ui_contract.keybinding import (
+from bw_gui.contracts.keybinding import (
     UI_MODE_DIALOG,
     UI_MODE_EDITOR,
     UI_MODE_GLOBAL,
     UI_MODE_OFFLINE,
     UI_MODE_PREVIEW,
 )
-from bw_libs.ui_contract.laufkern import aggregate_completion, emit_tracking_artifact, verify_manifest, verify_reachability
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
+from bw_gui.laufkern import aggregate_completion, emit_tracking_artifact, verify_manifest, verify_reachability
 from bw_gui.runtime import ui, widgets as tui
 from bw_gui.widgets import Switch
 

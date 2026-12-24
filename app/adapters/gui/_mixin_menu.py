@@ -21,9 +21,6 @@ from app.core.domain.permanent_absence import (
 from app.core.intents.grade_intents import SetGradeScaleIntent
 from app.core.intents.view_intents import UpdateSettingsIntent
 from app.core.usecases.v4.grade_scale_usecases import count_grades
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.menu import MenuItem as SharedMenuItem
 from bw_gui.shortcuts import compose_menu_label
 

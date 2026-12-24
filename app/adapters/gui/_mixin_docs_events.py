@@ -18,9 +18,6 @@ from __future__ import annotations
 
 from app.adapters.gui.docs_table_rules import resolve_horizontal_target
 from app.core.domain.data_view_areas import DataArea
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.contracts import EventResult
 
 

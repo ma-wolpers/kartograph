@@ -9,7 +9,7 @@ auch die uebrigen Runtime-Shortcuts getestet werden
 (test_keybinding_registry_runtime.py).
 """
 
-from bw_libs.ui_contract.keybinding import (
+from bw_gui.contracts.keybinding import (
     UI_MODE_DIALOG,
     UI_MODE_EDITOR,
     UI_MODE_PREVIEW,

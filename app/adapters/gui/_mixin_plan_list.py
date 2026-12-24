@@ -13,9 +13,6 @@ from app.adapters.gui.dialog_services import messagebox, simpledialog
 from app.adapters.gui.main_window_constants import LOGGER
 from app.application.plan_listing import build_plan_list
 from app.core.intents.plan_intents import CreatePlanIntent, OpenPlanIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 
 
 class PlanListMixin:

@@ -26,9 +26,6 @@ from app.core.domain.data_view_areas import (
     with_area,
 )
 from app.core.intents import UpdateSettingsIntent
-from bw_libs.shared_gui_core import ensure_bw_gui_on_path
-
-ensure_bw_gui_on_path()
 from bw_gui.runtime import ui, widgets as tui
 from bw_gui.widgets import Switch
 from bw_gui.widgets.data_grid import Region
