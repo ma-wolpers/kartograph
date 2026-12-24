@@ -1,8 +1,8 @@
 """Tests für app.core.domain.snapshot_matching."""
 
-from app.core.domain.models_v4 import Seat, TeacherSeat
-from app.core.domain.snapshot_matching import is_full_match, positions_match
-from app.core.domain.student_id import StudentId
+from kartograph.core.domain.models_v4 import Seat, TeacherSeat
+from kartograph.core.domain.snapshot_matching import is_full_match, positions_match
+from kartograph.core.domain.student_id import StudentId
 from tests.conftest import make_plan, make_snapshot, make_student
 
 

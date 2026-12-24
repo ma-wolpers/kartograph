@@ -5,12 +5,12 @@ Synthetische Pläne aus ``tests/conftest.py`` (erfundene Namen).
 
 from __future__ import annotations
 
-from app.application.app_state import AppState
-from app.application.handlers.edit_handlers import handle_undo
-from app.application.handlers.plan_handlers import handle_open_plan
-from app.application.handlers.student_handlers import handle_rename_student, handle_set_permanently_absent
-from app.core.domain.models_v4 import DiagnosticProfile
-from app.core.domain.permanent_absence import (
+from kartograph.application.app_state import AppState
+from kartograph.application.handlers.edit_handlers import handle_undo
+from kartograph.application.handlers.plan_handlers import handle_open_plan
+from kartograph.application.handlers.student_handlers import handle_rename_student, handle_set_permanently_absent
+from kartograph.core.domain.models_v4 import DiagnosticProfile
+from kartograph.core.domain.permanent_absence import (
     absent_student_ids,
     accepts_entries,
     accepts_notes,
@@ -18,15 +18,15 @@ from app.core.domain.permanent_absence import (
     export_seat_visibility,
     is_active,
 )
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.plan_intents import OpenPlanIntent
-from app.core.intents.student_intents import RenameStudentIntent, SetPermanentlyAbsentIntent
-from app.core.usecases.v4.grade_usecases import add_grade_column
-from app.core.usecases.v4.student_usecases import drop_unnamed_desk_data, set_permanently_absent
-from app.core.usecases.v4.symbol_usecases import record_symbol
-from app.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.plan_intents import OpenPlanIntent
+from kartograph.core.intents.student_intents import RenameStudentIntent, SetPermanentlyAbsentIntent
+from kartograph.core.usecases.v4.grade_usecases import add_grade_column
+from kartograph.core.usecases.v4.student_usecases import drop_unnamed_desk_data, set_permanently_absent
+from kartograph.core.usecases.v4.symbol_usecases import record_symbol
+from kartograph.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx
 

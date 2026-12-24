@@ -7,26 +7,26 @@ from pathlib import Path
 
 import pytest
 
-from app.application.app_state import AppState
-from app.application.handler_context import HandlerContext
-from app.application.handlers.catalog_handlers import (
+from kartograph.application.app_state import AppState
+from kartograph.application.handler_context import HandlerContext
+from kartograph.application.handlers.catalog_handlers import (
     handle_add_catalog_symbol,
     handle_add_competence,
     handle_update_catalog_symbol,
 )
-from app.core.domain.catalog_validation import (
+from kartograph.core.domain.catalog_validation import (
     CatalogValidationError,
     custom_shortcut_conflicts,
     validate_catalog_shortcut,
 )
-from app.core.domain.models_v4 import CustomSymbolDefinition
-from app.core.domain.plan_history import PlanHistory
-from app.core.domain.symbol_catalog import Competence, SymbolDefinition
-from app.core.domain.symbol_glyph_palette import GLYPH_PALETTE
-from app.core.intents.catalog_intents import AddCatalogSymbolIntent, AddCompetenceIntent, UpdateCatalogSymbolIntent
-from app.core.usecases.catalog_usecases import add_competence, add_symbol, new_symbol_key, update_symbol
-from app.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
-from app.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
+from kartograph.core.domain.models_v4 import CustomSymbolDefinition
+from kartograph.core.domain.plan_history import PlanHistory
+from kartograph.core.domain.symbol_catalog import Competence, SymbolDefinition
+from kartograph.core.domain.symbol_glyph_palette import GLYPH_PALETTE
+from kartograph.core.intents.catalog_intents import AddCatalogSymbolIntent, AddCompetenceIntent, UpdateCatalogSymbolIntent
+from kartograph.core.usecases.catalog_usecases import add_competence, add_symbol, new_symbol_key, update_symbol
+from kartograph.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
+from kartograph.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
 
 LEVELS = ("eins", "zwei", "drei")
 COMPETENCES = (Competence("k.a", "A", "K", LEVELS), Competence("k.b", "B", "K", LEVELS))

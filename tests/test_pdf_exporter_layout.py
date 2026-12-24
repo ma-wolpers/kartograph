@@ -11,9 +11,9 @@ import re
 
 import pytest
 
-from app.core.domain.pdf_view_mode import BOTH_ON_ONE_PAGE
-from app.core.domain.seat_orientation import TEACHER_BOTTOM
-from app.infrastructure.exporters.pdf_exporter import PdfSeatingPlanExporter
+from kartograph.core.domain.pdf_view_mode import BOTH_ON_ONE_PAGE
+from kartograph.core.domain.seat_orientation import TEACHER_BOTTOM
+from kartograph.infrastructure.exporters.pdf_exporter import PdfSeatingPlanExporter
 from tests.conftest import make_plan, make_student
 
 pytest.importorskip("reportlab")

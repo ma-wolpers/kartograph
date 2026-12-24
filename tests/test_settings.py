@@ -1,6 +1,6 @@
 """Tests für KartographSettings (Phase D1)."""
 
-from app.core.domain.settings import DEFAULT_THEME_KEY, KartographSettings
+from kartograph.core.domain.settings import DEFAULT_THEME_KEY, KartographSettings
 
 
 class TestFromDict:
@@ -135,14 +135,14 @@ class TestNameClearDelay:
     """Frist, bevor ein geleerter Name einer Person mit Daten wirklich gespeichert wird."""
 
     def test_default_and_roundtrip(self):
-        from app.core.domain.settings import DEFAULT_NAME_CLEAR_DELAY
+        from kartograph.core.domain.settings import DEFAULT_NAME_CLEAR_DELAY
 
         assert KartographSettings().name_clear_delay == DEFAULT_NAME_CLEAR_DELAY == 30.0
         restored = KartographSettings.from_dict(KartographSettings(name_clear_delay=45.0).to_dict())
         assert restored.name_clear_delay == 45.0
 
     def test_values_are_clamped_and_invalid_falls_back(self):
-        from app.core.domain.settings import (
+        from kartograph.core.domain.settings import (
             DEFAULT_NAME_CLEAR_DELAY,
             MAX_NAME_CLEAR_DELAY,
             MIN_NAME_CLEAR_DELAY,

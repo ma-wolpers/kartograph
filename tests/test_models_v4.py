@@ -1,12 +1,12 @@
 """Tests für v4-Domänenmodelle (Verhalten, keine Serialisierung)."""
 
-from app.core.domain.models_v4 import (
+from kartograph.core.domain.models_v4 import (
     Classroom,
     DocumentationBlock,
     Session,
     TeacherSeat,
 )
-from app.core.domain.student_id import StudentId
+from kartograph.core.domain.student_id import StudentId
 from tests.conftest import make_plan, make_student
 
 
@@ -140,7 +140,7 @@ class TestDocumentationBlock:
         assert doc.all_dates() == ["2025-09-01", "2025-09-03"]
 
     def test_column_by_id_finds_column(self):
-        from app.core.domain.models_v4 import GradeColumn
+        from kartograph.core.domain.models_v4 import GradeColumn
         col = GradeColumn(column_id="abc12345", category="schriftlich", title="Test")
         doc = DocumentationBlock(grade_columns=[col])
         assert doc.column_by_id("abc12345") is col
@@ -161,7 +161,7 @@ class TestSeatingPlanHelpers:
         assert plan.student_at(1, 2) is s
 
     def test_tablegroup_for_seat_finds_group(self):
-        from app.core.domain.models_v4 import GroupSeat, TableGroup
+        from kartograph.core.domain.models_v4 import GroupSeat, TableGroup
         plan = make_plan()
         plan.tablegroups = [
             TableGroup(group_id=1, seats=[GroupSeat(x=1, y=0), GroupSeat(x=2, y=0)])

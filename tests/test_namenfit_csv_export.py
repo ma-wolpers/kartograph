@@ -4,15 +4,15 @@ import csv
 
 import pytest
 
-from app.core.domain.models_v4 import GroupSeat, TableGroup
-from app.core.domain.namenfit_csv_export import (
+from kartograph.core.domain.models_v4 import GroupSeat, TableGroup
+from kartograph.core.domain.namenfit_csv_export import (
     DuplicateDisplayNamesError,
     UngroupedStudent,
     UngroupedStudentsError,
     _resolve_group_numbers,
     build_namenfit_rows,
 )
-from app.infrastructure.exporters.namenfit_csv_exporter import export_namenfit_csv
+from kartograph.infrastructure.exporters.namenfit_csv_exporter import export_namenfit_csv
 from tests.conftest import make_plan, make_student
 
 

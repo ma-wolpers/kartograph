@@ -10,20 +10,20 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from app.application.app_state import AppState
-from app.application.handlers.color_handlers import handle_add_flag_column, handle_delete_flag_column, handle_toggle_color
-from app.application.handlers.plan_handlers import handle_open_plan
-from app.core.domain.models_v4 import PaletteEntry
-from app.core.intents.color_intents import AddFlagColumnIntent, DeleteFlagColumnIntent, ToggleColorIntent
-from app.core.intents.plan_intents import OpenPlanIntent
-from app.core.usecases.v4.color_usecases import (
+from kartograph.application.app_state import AppState
+from kartograph.application.handlers.color_handlers import handle_add_flag_column, handle_delete_flag_column, handle_toggle_color
+from kartograph.application.handlers.plan_handlers import handle_open_plan
+from kartograph.core.domain.models_v4 import PaletteEntry
+from kartograph.core.intents.color_intents import AddFlagColumnIntent, DeleteFlagColumnIntent, ToggleColorIntent
+from kartograph.core.intents.plan_intents import OpenPlanIntent
+from kartograph.core.usecases.v4.color_usecases import (
     add_flag_column,
     drop_abandoned_palette_entries,
     palette_meaning,
     set_palette_meaning,
 )
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, FakePlanRepository
 from tests.test_plan_save_debounce import _make_ctx

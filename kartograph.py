@@ -23,7 +23,7 @@ def _log_bootstrap_exception(exc: BaseException) -> None:
 
 if __name__ == "__main__":
     try:
-        from app.app import main
+        from kartograph.app import main
 
         main(Path(__file__).resolve().parent)
     except BaseException as exc:

@@ -5,17 +5,17 @@ from __future__ import annotations
 import dataclasses
 from types import SimpleNamespace
 
-from app.application.app_state import AppState
-from app.application.handlers.edit_handlers import handle_undo
-from app.application.handlers.plan_handlers import handle_open_plan
-from app.application.handlers.submission_handlers import (
+from kartograph.application.app_state import AppState
+from kartograph.application.handlers.edit_handlers import handle_undo
+from kartograph.application.handlers.plan_handlers import handle_open_plan
+from kartograph.application.handlers.submission_handlers import (
     handle_apply_missing_submissions,
     handle_set_submission_status,
 )
-from app.core.domain.submission_status import SubmissionStatus
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.plan_intents import OpenPlanIntent
-from app.core.intents.submission_intents import ApplyMissingSubmissionsIntent, SetSubmissionStatusIntent
+from kartograph.core.domain.submission_status import SubmissionStatus
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.plan_intents import OpenPlanIntent
+from kartograph.core.intents.submission_intents import ApplyMissingSubmissionsIntent, SetSubmissionStatusIntent
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx
 

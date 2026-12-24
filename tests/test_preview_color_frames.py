@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from app.core.domain.preview_color_frames import (
+from kartograph.core.domain.preview_color_frames import (
     MAX_FRAME_FRACTION,
     PreviewOptions,
     frame_colors_outer_to_inner,
@@ -15,8 +15,8 @@ from app.core.domain.preview_color_frames import (
     inset_convex_polygon,
     selectable_color_keys,
 )
-from app.core.domain.seat_orientation import TEACHER_TOP
-from app.core.usecases.v4.color_usecases import used_color_tags
+from kartograph.core.domain.seat_orientation import TEACHER_TOP
+from kartograph.core.usecases.v4.color_usecases import used_color_tags
 from tests.conftest import make_plan, make_student
 
 ORDER = ["gelb", "orange", "rot"]

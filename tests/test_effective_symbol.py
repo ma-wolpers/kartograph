@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.core.domain.effective_symbol import build_effective_documentation_symbols, resolve_symbol_display
-from app.core.domain.models_v4 import CustomSymbolDefinition
-from app.core.domain.symbol_catalog import SymbolDefinition
+from kartograph.core.domain.effective_symbol import build_effective_documentation_symbols, resolve_symbol_display
+from kartograph.core.domain.models_v4 import CustomSymbolDefinition
+from kartograph.core.domain.symbol_catalog import SymbolDefinition
 
 
 def _FakeSymbolDefinition(meaning: str, glyph: str, role: str, shortcut: str | None = None) -> SymbolDefinition:

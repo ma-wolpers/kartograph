@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui import dialog_services
-from app.adapters.gui.docs_table_model import NACHNAME_KEY, grade_column_key
-from app.adapters.gui.ui_intents import UiIntent
-from app.core.domain.data_view_areas import DataArea
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui import dialog_services
+from kartograph.adapters.gui.docs_table_model import NACHNAME_KEY, grade_column_key
+from kartograph.adapters.gui.ui_intents import UiIntent
+from kartograph.core.domain.data_view_areas import DataArea
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 @pytest.fixture

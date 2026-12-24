@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.domain.column_csv_export import column_csv_value_of
-from app.core.domain.grade_scale import POINTS_TO_GRADE, SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
-from app.core.domain.grade_trend import trend_label, trend_text
+from kartograph.core.domain.column_csv_export import column_csv_value_of
+from kartograph.core.domain.grade_scale import POINTS_TO_GRADE, SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
+from kartograph.core.domain.grade_trend import trend_label, trend_text
 
 
 @pytest.mark.parametrize(

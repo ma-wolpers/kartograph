@@ -10,12 +10,12 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui.docs_table_rules import SortKey
-from app.core.domain.permanent_absence import LOCKED_MESSAGE, MARK_ABSENT_LABEL, UNMARK_ABSENT_LABEL
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui.docs_table_rules import SortKey
+from kartograph.core.domain.permanent_absence import LOCKED_MESSAGE, MARK_ABSENT_LABEL, UNMARK_ABSENT_LABEL
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 @pytest.fixture

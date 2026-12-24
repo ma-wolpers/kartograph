@@ -6,8 +6,8 @@ from pathlib import Path
 
 from bw_gui.files import FileAccessError
 
-from app.adapters.gui import _mixin_save_errors as module
-from app.adapters.gui._mixin_save_errors import SETTINGS_NOT_SAVED_STATUS, SaveErrorsMixin, backup_failed_status
+from kartograph.adapters.gui import _mixin_save_errors as module
+from kartograph.adapters.gui._mixin_save_errors import SETTINGS_NOT_SAVED_STATUS, SaveErrorsMixin, backup_failed_status
 
 
 class _Var:

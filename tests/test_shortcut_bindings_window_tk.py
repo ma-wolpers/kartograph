@@ -31,10 +31,10 @@ if os.environ.get("TK_FOCUS_TESTS") != "1":
     # fensterlose Abdeckung liegt in test_shortcut_bindings_headless.py.
     pytest.skip("öffnet Fenster und übernimmt den Fokus; mit TK_FOCUS_TESTS=1 ausführen", allow_module_level=True)
 
-from app.adapters.gui import _mixin_edit
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui import _mixin_edit
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 NUMLOCK, CONTROL, ALT = 0x0008, 0x0004, 0x20000
 

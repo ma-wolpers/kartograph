@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.application.plan_listing import build_plan_list
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
+from kartograph.application.plan_listing import build_plan_list
+from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 from tests.conftest import make_plan_repository
 
 

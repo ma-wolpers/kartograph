@@ -1,9 +1,9 @@
 """Tests für v4 grade_scale_usecases (Skalenwechsel inkl. Umrechnung)."""
 
-from app.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.grade_scale_usecases import count_grades, set_grade_scale
-from app.core.usecases.v4.grade_usecases import add_grade_column, record_grade
+from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.grade_scale_usecases import count_grades, set_grade_scale
+from kartograph.core.usecases.v4.grade_usecases import add_grade_column, record_grade
 from tests.conftest import make_plan, make_student
 
 

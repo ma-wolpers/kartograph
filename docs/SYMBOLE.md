@@ -1,7 +1,7 @@
 # Symbole: Formulierungsregeln und Checkliste
 
 Leitfaden für neue oder geänderte **eingebaute Symbole** in
-`app/infrastructure/default_symbols.json` (einzige Quelle; die lokale
+`kartograph/infrastructure/default_symbols.json` (einzige Quelle; die lokale
 Arbeitskopie `config/symbols.json` wird daraus erzeugt und ergänzt).
 
 Die Regeln sind aus den bestehenden Diagnosesymbolen abgeleitet
@@ -81,7 +81,7 @@ Ein deutsches Substantiv oder eine kurze Substantivgruppe
 
 Seit 2026-11-18 stehen die Stufentexte der Diagnosesymbole nicht mehr im
 Symbol, sondern in atomaren Kompetenzen:
-`app/infrastructure/default_competences.json` (einzige Quelle, Felder `id`,
+`kartograph/infrastructure/default_competences.json` (einzige Quelle, Felder `id`,
 `name`, `group`, `levels` mit `one`/`two`/`three`). Ein Diagnosesymbol
 verknüpft eine oder mehrere Kompetenzen; die Legende zeigt deren Text zur
 gesetzten Stufe.
@@ -108,7 +108,7 @@ Kurz und zählend, gestuft nach Häufigkeit:
 
 ## Technische Checkliste für ein neues eingebautes Symbol
 
-1. Eintrag in `app/infrastructure/default_symbols.json`: `codepoint`, `key`
+1. Eintrag in `kartograph/infrastructure/default_symbols.json`: `codepoint`, `key`
    (stabiler Speicherschlüssel), `shortcut`; Diagnosesymbole mit `competences`
    (IDs aus `default_competences.json`, fehlende Kompetenzen dort zuerst
    anlegen), Doku-Symbole mit `role: documentation_only` und `legend`
@@ -142,7 +142,7 @@ Kurz und zählend, gestuft nach Häufigkeit:
   gilt als neues Symbol.
 - **`key` nie ändern.** Pläne und Einstellungen speichern Symbole unter ihrem
   `key`; ohne Eintrag in `LEGACY_SYMBOL_RENAMES`
-  (`app/core/domain/symbol_renames.py`) verwaisen erfasste Beobachtungen. Zum
+  (`kartograph/core/domain/symbol_renames.py`) verwaisen erfasste Beobachtungen. Zum
   Umbenennen in der Anzeige genügt `name`.
 - Kompetenztexte und Verknüpfungen dürfen frei überarbeitet werden. Bestehende
   lokale Arbeitskopien übernehmen solche Änderungen allerdings nicht

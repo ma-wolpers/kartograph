@@ -33,7 +33,7 @@ GUARDRAIL_RELEVANT_PATHS = {
     "tools/ci/guardrail_config.py",
     "tools/ci/guardrail_process.py",
     "tools/ci/guardrail_support.py",
-    "app/adapters/gui/main_window.py",
+    "kartograph/adapters/gui/main_window.py",
 }
 PROCESS_GUIDANCE_RULES = {
     "feature_commit": "Feature-Aenderungen werden in eigenstaendigen Commits",
@@ -43,8 +43,8 @@ SHORTCUT_COVERAGE_SOFT_CHECKS = (
     {
         "label": "open-settings",
         "intent_paths": (
-            "app/adapters/gui/ui_intents.py",
-            "app/adapters/gui/main_window.py",
+            "kartograph/adapters/gui/ui_intents.py",
+            "kartograph/adapters/gui/main_window.py",
         ),
         "intent_markers": (
             "OPEN_SETTINGS",
@@ -52,8 +52,8 @@ SHORTCUT_COVERAGE_SOFT_CHECKS = (
             "command=lambda: self._handle_intent(UiIntent.OPEN_SETTINGS)",
         ),
         "shortcut_paths": (
-            "app/adapters/gui/main_window.py",
-            "app/adapters/gui/_mixin_shortcut_bindings.py",
+            "kartograph/adapters/gui/main_window.py",
+            "kartograph/adapters/gui/_mixin_shortcut_bindings.py",
         ),
         "shortcut_markers": (
             '_k("Ctrl+,")',
@@ -62,79 +62,79 @@ SHORTCUT_COVERAGE_SOFT_CHECKS = (
     },
     {
         "label": "new-plan",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("NEW_PLAN", "plan.new"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.NEW_PLAN",),
     },
     {
         "label": "rename-selected-plan",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("RENAME_SELECTED_PLAN", "plan.rename_selected"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.RENAME_SELECTED_PLAN",),
     },
     {
         "label": "duplicate-selected-plan",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("DUPLICATE_SELECTED_PLAN", "plan.duplicate_selected"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.DUPLICATE_SELECTED_PLAN",),
     },
     {
         "label": "undo",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("UNDO", "edit.undo"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.UNDO",),
     },
     {
         "label": "redo",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("REDO", "edit.redo"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.REDO",),
     },
     {
         "label": "copy",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("COPY", "edit.copy"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.COPY",),
     },
     {
         "label": "cut",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("CUT", "edit.cut"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.CUT",),
     },
     {
         "label": "paste",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("PASTE", "edit.paste"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.PASTE",),
     },
     {
         "label": "escape",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("ESCAPE", "selection.clear"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.ESCAPE",),
     },
     {
         "label": "debug-runtime-overlay",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("OPEN_SHORTCUT_RUNTIME_DEBUG", "debug.shortcut.runtime.open"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.OPEN_SHORTCUT_RUNTIME_DEBUG",),
     },
     {
         "label": "debug-runtime-offline",
-        "intent_paths": ("app/adapters/gui/ui_intents.py",),
+        "intent_paths": ("kartograph/adapters/gui/ui_intents.py",),
         "intent_markers": ("TOGGLE_SHORTCUT_RUNTIME_OFFLINE", "debug.shortcut.runtime.offline.toggle"),
-        "shortcut_paths": ("app/adapters/gui/main_window.py", "app/adapters/gui/_mixin_shortcut_bindings.py"),
+        "shortcut_paths": ("kartograph/adapters/gui/main_window.py", "kartograph/adapters/gui/_mixin_shortcut_bindings.py"),
         "shortcut_markers": ("intent=UiIntent.TOGGLE_SHORTCUT_RUNTIME_OFFLINE",),
     },
 )
@@ -145,10 +145,10 @@ CHANGELOG_CODEV_RELEVANT_PATHS = {
     "tools/ci/check_ai_guardrails.py",
     "docs/GUI_MIGRATION_BACKLOG.md",
 }
-LAUFKERN_FALLBACK_SCAN_ROOTS = ("app",)
+LAUFKERN_FALLBACK_SCAN_ROOTS = ("kartograph",)
 FUTURE_GUI_SEARCH_ROOTS = (
-    "app/adapters/gui",
-    "app/ui",
+    "kartograph/adapters/gui",
+    "kartograph/ui",
 )
 FUTURE_GUI_ENTRY_FILE_NAMES = {
     "main_window.py",

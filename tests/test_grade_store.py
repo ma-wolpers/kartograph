@@ -4,17 +4,17 @@ import json
 
 import pytest
 
-from app.core.domain.grade_scale import SCALE_POINTS_0_15
-from app.core.domain.models_v4 import GradeConflict, Session, SessionEntry
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.grade_scale_usecases import count_grades, set_grade_scale
-from app.core.usecases.v4.grade_usecases import add_grade_column, record_grade, resolve_grade_conflicts
-from app.core.usecases.v4.session_usecases import rename_session_date
-from app.core.usecases.v4.student_usecases import delete_student
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from app.infrastructure.repositories.v4.grade_store_codec import has_legacy_session_grades
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import LEGACY_GRADES_BACKUP_LABEL
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15
+from kartograph.core.domain.models_v4 import GradeConflict, Session, SessionEntry
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.grade_scale_usecases import count_grades, set_grade_scale
+from kartograph.core.usecases.v4.grade_usecases import add_grade_column, record_grade, resolve_grade_conflicts
+from kartograph.core.usecases.v4.session_usecases import rename_session_date
+from kartograph.core.usecases.v4.student_usecases import delete_student
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.infrastructure.repositories.v4.grade_store_codec import has_legacy_session_grades
+from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import LEGACY_GRADES_BACKUP_LABEL
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from tests.conftest import make_plan, make_plan_repository, make_student
 
 

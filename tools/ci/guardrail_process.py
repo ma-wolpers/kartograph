@@ -67,7 +67,7 @@ def _check_development_log_updated(staged: set[str], errors: list[str]) -> None:
         return
 
     requires_log = any(
-        path.startswith("app/")
+        path.startswith("kartograph/")
         or path == "kartograph.py"
         or path == "docs/ARCHITEKTUR.md"
         for path in normalized
@@ -98,8 +98,8 @@ def _check_changelog_updated(staged: set[str], errors: list[str]) -> None:
         return
 
     requires_changelog = any(
-        path.startswith("app/adapters/gui/")
-        or path.startswith("app/core/usecases/")
+        path.startswith("kartograph/adapters/gui/")
+        or path.startswith("kartograph/core/usecases/")
         or path == "kartograph.py"
         for path in normalized
     ) or any(path in CHANGELOG_CODEV_RELEVANT_PATHS for path in normalized)

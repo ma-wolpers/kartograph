@@ -17,25 +17,25 @@ import pytest
 
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.adapters.gui._mixin_data_areas import DataAreasMixin
-from app.adapters.gui._mixin_docs_column_actions import DocsColumnActionsMixin
-from app.adapters.gui._mixin_docs_edit import DocsEditMixin
-from app.adapters.gui._mixin_docs_events import DocsEventsMixin
-from app.adapters.gui._mixin_docs_nav import DocsNavMixin
-from app.adapters.gui._mixin_docs_table import DocsTableMixin
-from app.adapters.gui._mixin_docs_view import DocsViewMixin
-from app.adapters.gui._mixin_layout_docs import LayoutDocsMixin
-from app.adapters.gui._mixin_notes_area import NotesAreaMixin
-from app.adapters.gui._mixin_selection import SelectionMixin
-from app.adapters.gui.docs_table_model import DocColumnAxis
-from app.adapters.gui.docs_table_rules import SortKey, sort_iids
-from app.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
-from app.core.domain.color_order import palette_by_key, palette_order
-from app.application.plan_derived_data import PlanDerivedData
-from app.core.domain.data_view_areas import DataArea
-from app.core.domain.settings import KartographSettings
-from app.core.domain.models_v4 import Seat, Student, StudentId
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui._mixin_data_areas import DataAreasMixin
+from kartograph.adapters.gui._mixin_docs_column_actions import DocsColumnActionsMixin
+from kartograph.adapters.gui._mixin_docs_edit import DocsEditMixin
+from kartograph.adapters.gui._mixin_docs_events import DocsEventsMixin
+from kartograph.adapters.gui._mixin_docs_nav import DocsNavMixin
+from kartograph.adapters.gui._mixin_docs_table import DocsTableMixin
+from kartograph.adapters.gui._mixin_docs_view import DocsViewMixin
+from kartograph.adapters.gui._mixin_layout_docs import LayoutDocsMixin
+from kartograph.adapters.gui._mixin_notes_area import NotesAreaMixin
+from kartograph.adapters.gui._mixin_selection import SelectionMixin
+from kartograph.adapters.gui.docs_table_model import DocColumnAxis
+from kartograph.adapters.gui.docs_table_rules import SortKey, sort_iids
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
+from kartograph.core.domain.color_order import palette_by_key, palette_order
+from kartograph.application.plan_derived_data import PlanDerivedData
+from kartograph.core.domain.data_view_areas import DataArea
+from kartograph.core.domain.settings import KartographSettings
+from kartograph.core.domain.models_v4 import Seat, Student, StudentId
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 from bw_gui.widgets.data_grid import Region
 
 TODAY = "2026-01-01"

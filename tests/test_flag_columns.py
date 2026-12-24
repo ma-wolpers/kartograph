@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from app.core.domain.color_order import order_color_keys
-from app.core.domain.flag_columns import (
+from kartograph.core.domain.color_order import order_color_keys
+from kartograph.core.domain.flag_columns import (
     flag_column_keys,
     free_color_keys,
     is_colorless_flag,

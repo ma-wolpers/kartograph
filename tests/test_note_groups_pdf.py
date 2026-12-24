@@ -6,9 +6,9 @@ import re
 
 import pytest
 
-from app.core.domain.note_groups import GroupBox, GroupSheet
-from app.infrastructure.exporters.note_groups_layout import layout_group_boxes
-from app.infrastructure.exporters.reportlab_loader import MISSING_REPORTLAB_MESSAGE
+from kartograph.core.domain.note_groups import GroupBox, GroupSheet
+from kartograph.infrastructure.exporters.note_groups_layout import layout_group_boxes
+from kartograph.infrastructure.exporters.reportlab_loader import MISSING_REPORTLAB_MESSAGE
 
 A4 = (595.0, 842.0)
 
@@ -70,7 +70,7 @@ class _FakeCanvas:
 
 def test_draw_writes_heading_titles_and_names_but_no_title_when_secret():
     pdfmetrics = pytest.importorskip("reportlab.pdfbase.pdfmetrics")
-    from app.infrastructure.exporters.note_groups_pdf_exporter import draw_group_sheet
+    from kartograph.infrastructure.exporters.note_groups_pdf_exporter import draw_group_sheet
 
     sheet = GroupSheet("Klasse 7b – Gruppe", (GroupBox("A", ("Ben", "Cem")), GroupBox(None, ("Ida",))))
     c = _FakeCanvas()
@@ -80,7 +80,7 @@ def test_draw_writes_heading_titles_and_names_but_no_title_when_secret():
 
 def test_export_writes_a_pdf_in_the_chosen_orientation(tmp_path):
     pytest.importorskip("reportlab")
-    from app.infrastructure.exporters.note_groups_pdf_exporter import export_group_sheet
+    from kartograph.infrastructure.exporters.note_groups_pdf_exporter import export_group_sheet
 
     sheet = GroupSheet("Klasse 7b", tuple(GroupBox(f"Gruppe {i}", ("Ada", "Ben", "Cem")) for i in range(1, 30)))
     for orientation, wider in (("portrait", False), ("landscape", True)):

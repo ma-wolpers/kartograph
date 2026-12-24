@@ -8,29 +8,29 @@ from __future__ import annotations
 
 import pytest
 
-from app.application.app_state import AppState
-from app.application.handlers.color_handlers import handle_set_palette_meaning
-from app.application.handlers.note_handlers import handle_add_note_column, handle_rename_note_column, handle_set_notes
-from app.application.handlers.edit_handlers import handle_redo, handle_undo
-from app.application.handlers.grade_handlers import handle_record_grade, handle_rename_grade_column
-from app.application.handlers.session_handlers import handle_rename_session
-from app.application.handlers.student_handlers import (
+from kartograph.application.app_state import AppState
+from kartograph.application.handlers.color_handlers import handle_set_palette_meaning
+from kartograph.application.handlers.note_handlers import handle_add_note_column, handle_rename_note_column, handle_set_notes
+from kartograph.application.handlers.edit_handlers import handle_redo, handle_undo
+from kartograph.application.handlers.grade_handlers import handle_record_grade, handle_rename_grade_column
+from kartograph.application.handlers.session_handlers import handle_rename_session
+from kartograph.application.handlers.student_handlers import (
     handle_delete_students,
     handle_rename_student,
     handle_set_nickname,
 )
-from app.application.handlers.symbol_handlers import (
+from kartograph.application.handlers.symbol_handlers import (
     handle_record_documentation_symbol,
     handle_toggle_diagnostic_symbol,
 )
-from app.core.intents.color_intents import SetPaletteMeaningIntent
-from app.core.intents.note_intents import AddNoteColumnIntent, RenameNoteColumnIntent, SetNotesIntent
-from app.core.intents.edit_intents import RedoIntent, UndoIntent
-from app.core.intents.grade_intents import RecordGradeIntent, RenameGradeColumnIntent
-from app.core.intents.session_intents import RenameSessionIntent
-from app.core.intents.student_intents import DeleteStudentsIntent, RenameStudentIntent, SetNicknameIntent
-from app.core.intents.symbol_intents import RecordDocumentationSymbolIntent, ToggleDiagnosticSymbolIntent
-from app.core.usecases.v4.grade_usecases import add_grade_column
+from kartograph.core.intents.color_intents import SetPaletteMeaningIntent
+from kartograph.core.intents.note_intents import AddNoteColumnIntent, RenameNoteColumnIntent, SetNotesIntent
+from kartograph.core.intents.edit_intents import RedoIntent, UndoIntent
+from kartograph.core.intents.grade_intents import RecordGradeIntent, RenameGradeColumnIntent
+from kartograph.core.intents.session_intents import RenameSessionIntent
+from kartograph.core.intents.student_intents import DeleteStudentsIntent, RenameStudentIntent, SetNicknameIntent
+from kartograph.core.intents.symbol_intents import RecordDocumentationSymbolIntent, ToggleDiagnosticSymbolIntent
+from kartograph.core.usecases.v4.grade_usecases import add_grade_column
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx, make_state_with_plan
 

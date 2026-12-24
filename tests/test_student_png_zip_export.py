@@ -12,17 +12,17 @@ import zipfile
 import pytest
 from PIL import Image
 
-from app.core.domain.student_id import StudentId
-from app.core.domain.student_png_export import StudentPngExportError
-from app.core.domain.table_groups import SeatGeometryV4
-from app.infrastructure.exporters.student_png_renderer import (
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.domain.student_png_export import StudentPngExportError
+from kartograph.core.domain.table_groups import SeatGeometryV4
+from kartograph.infrastructure.exporters.student_png_renderer import (
     OWN_TABLE_FILL_COLOR,
     TABLE_FILL_COLOR,
     TEACHER_FILL_COLOR,
     build_geometry_transform,
     render_student_png,
 )
-from app.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
+from kartograph.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
 from tests.conftest import make_plan, make_student
 
 

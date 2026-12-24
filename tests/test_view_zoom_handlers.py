@@ -2,8 +2,8 @@
 
 import dataclasses
 
-from app.application.app_state import AppState, EditorSurface
-from app.application.handlers.view_handlers import (
+from kartograph.application.app_state import AppState, EditorSurface
+from kartograph.application.handlers.view_handlers import (
     DEFAULT_CELL_SIZE,
     MAX_DOCS_WIDTH_SCALE,
     MIN_DOCS_WIDTH_SCALE,
@@ -11,7 +11,7 @@ from app.application.handlers.view_handlers import (
     handle_zoom_in,
     handle_zoom_out,
 )
-from app.core.intents.view_intents import ResetViewIntent, ZoomInIntent, ZoomOutIntent
+from kartograph.core.intents.view_intents import ResetViewIntent, ZoomInIntent, ZoomOutIntent
 
 DOCS = dataclasses.replace(AppState(), editor_surface=EditorSurface.DOCUMENTATION)
 

@@ -1,6 +1,6 @@
 """Tests für den Abgleich ZIP-Unterordner ↔ Schüler:innen (nur erfundene Namen)."""
 
-from app.core.domain.submission_matching import match_submission_folders, normalize_name
+from kartograph.core.domain.submission_matching import match_submission_folders, normalize_name
 from tests.conftest import make_student
 
 

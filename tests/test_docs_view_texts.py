@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui._mixin_docs_view import DocsViewMixin
-from app.adapters.gui._mixin_notes_area import NotesAreaMixin
-from app.adapters.gui.docs_table_model import DocColumnAxis, grade_column_key
-from app.core.domain.models_v4 import GradeColumn
-from app.core.domain.submission_status import SubmissionStatus
+from kartograph.adapters.gui._mixin_docs_view import DocsViewMixin
+from kartograph.adapters.gui._mixin_notes_area import NotesAreaMixin
+from kartograph.adapters.gui.docs_table_model import DocColumnAxis, grade_column_key
+from kartograph.core.domain.models_v4 import GradeColumn
+from kartograph.core.domain.submission_status import SubmissionStatus
 from tests.conftest import make_plan
 
 NAMES = {

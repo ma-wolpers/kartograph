@@ -6,8 +6,8 @@ Testet die reine Permutations-Logik isoliert von ``StudentClipboard`` und
 
 from __future__ import annotations
 
-from app.core.domain.models_v4 import Classroom, TeacherSeat
-from app.core.domain.seat_permutation import SeatMove, resolve_cut_paste_moves
+from kartograph.core.domain.models_v4 import Classroom, TeacherSeat
+from kartograph.core.domain.seat_permutation import SeatMove, resolve_cut_paste_moves
 from tests.conftest import make_student
 
 

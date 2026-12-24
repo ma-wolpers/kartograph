@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import random
 
-from app.core.domain.flag_columns import FLAG_MARK
-from app.core.domain.note_groups import (
+from kartograph.core.domain.flag_columns import FLAG_MARK
+from kartograph.core.domain.note_groups import (
     WITHOUT_ENTRY_TITLE,
     GroupBox,
     NoteSource,
@@ -13,7 +13,7 @@ from app.core.domain.note_groups import (
     count_without_entry,
     note_entries,
 )
-from app.core.usecases.v4.note_usecases import add_note_column, set_note_value
+from kartograph.core.usecases.v4.note_usecases import add_note_column, set_note_value
 from tests.conftest import make_plan, make_student
 
 FIRST_NAMES = ("Ida", "Ben", "Cem", "Ada", "Emil", "Fynn", "Gül")

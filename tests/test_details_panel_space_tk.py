@@ -18,12 +18,12 @@ import json
 
 import pytest
 
-from app.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
-from app.core.domain.models_v4 import PaletteEntry
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
+from kartograph.core.domain.models_v4 import PaletteEntry
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 def _plan_with_crowded_student():

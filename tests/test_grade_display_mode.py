@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.core.domain.grade_display_mode import (
+from kartograph.core.domain.grade_display_mode import (
     DEFAULT_GRADE_DISPLAY_MODE,
     GRADE_DISPLAY_MODES,
     GRADE_MODE_FINAL_ONLY,

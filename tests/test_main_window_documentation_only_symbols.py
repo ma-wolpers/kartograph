@@ -1,8 +1,8 @@
 """Tests für _documentation_only_symbols als reine Ableitung aus der Symbolsicht (kein eigener Cache)."""
 
-from app.adapters.gui.main_window import KartographMainWindow
-from app.core.domain.effective_symbol import EffectiveSymbol
-from app.core.domain.symbol_view import SymbolView
+from kartograph.adapters.gui.main_window import KartographMainWindow
+from kartograph.core.domain.effective_symbol import EffectiveSymbol
+from kartograph.core.domain.symbol_view import SymbolView
 
 BUILTIN = EffectiveSymbol(
     key="Nicht abgegeben / verweigert", glyph="X", display_name="Nicht abgegeben / verweigert",

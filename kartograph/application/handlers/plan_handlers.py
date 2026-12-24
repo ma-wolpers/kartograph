@@ -1,0 +1,270 @@
+from __future__ import annotations
+
+import dataclasses
+import logging
+
+from kartograph.application.app_state import AppState, InteractionMode
+from kartograph.application.handler_context import HandlerContext
+from kartograph.application.handlers._shared import _apply_plan_invariants, _refresh_plan_list
+from kartograph.core.domain.list_action_history import DeletePlanAction, DuplicatePlanAction, RenamePlanAction
+from kartograph.core.domain.plan_selection import RectSelection
+from kartograph.core.domain.settings import resolve_plans_dir
+from kartograph.core.intents.plan_intents import (
+    ArchivePlanIntent,
+    CreatePlanIntent,
+    DeletePlanIntent,
+    DuplicatePlanIntent,
+    OpenPlanIntent,
+    RenamePlanIntent,
+    RestorePlanIntent,
+)
+
+_log = logging.getLogger("kartograph.handlers.plan")
+
+
+def handle_open_plan(intent: OpenPlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """Lädt den Plan aus *intent* und macht ihn zum aktuellen Plan.
+
+    Wird derselbe Plan erneut geöffnet, dessen Verlauf noch im Speicher steht
+    (z. B. weil der Kurs nur kurz verlassen und wieder betreten wurde), bleibt
+    dessen Undo/Redo-Verlauf erhalten statt verworfen zu werden. Bei einem
+    Wechsel auf einen anderen Plan wird der Verlauf wie bisher zurückgesetzt.
+
+    Der geladene Plan durchläuft alle Plan-Invarianten (``_apply_plan_invariants``:
+    keine Personendaten an leeren Tischen, Tischgruppen passend zur
+    Sitznachbarschaft; die Palette bleibt beim Öffnen unverändert, weil leere
+    Ja/Nein-Spalten bestehen bleiben dürfen), damit auch ältere
+    Dateien sofort konsistent angezeigt werden. Das
+    Repository bleibt bewusst ein treuer Speichern/Laden-Spiegel. Die
+    korrigierte Fassung landet mit der nächsten Änderung in der Datei.
+
+    Args:
+        intent: Pfad der zu öffnenden Plandatei.
+        state: Aktueller AppState.
+        ctx: Handler-Kontext (Repository, History, Plan-Verzeichnis).
+    """
+    try:
+        plan = ctx.plan_repository.load_plan(intent.plan_path)
+    except Exception:
+        _log.exception("handle_open_plan: load failed for %s", intent.plan_path)
+        return dataclasses.replace(state, status_message=f"Fehler beim Öffnen: {intent.plan_path.name}")
+    _apply_plan_invariants(plan)
+
+    if ctx.history.plan_path == intent.plan_path:
+        can_undo = ctx.history.can_undo
+        can_redo = ctx.history.can_redo
+    else:
+        ctx.history.reset(plan, intent.plan_path)
+        can_undo = False
+        can_redo = False
+
+    plan_list = _refresh_plan_list(state, ctx)
+    return dataclasses.replace(
+        state,
+        current_plan=plan,
+        current_plan_path=intent.plan_path,
+        plan_list=plan_list,
+        selection=RectSelection(0, 0),
+        interaction_mode=InteractionMode.GRID,
+        can_undo=can_undo,
+        can_redo=can_redo,
+        status_message="",
+    )
+
+
+def handle_create_plan(intent: CreatePlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """Legt einen neuen Plan namens *intent.name* an und macht ihn zum aktuellen Plan.
+
+    Args:
+        intent: Anzeigename des neuen Plans und ob eine vorhandene Datei ersetzt werden darf.
+        state: Aktueller AppState.
+        ctx: Handler-Kontext (Repository, History, Plan-Verzeichnis).
+    """
+    try:
+        plans_dir = resolve_plans_dir(state.settings.plans_dir, ctx.default_plans_dir)
+        plan_path, plan = ctx.plan_repository.create_new_plan(plans_dir, intent.name, overwrite=intent.overwrite)
+    except Exception:
+        _log.exception("handle_create_plan: failed for name=%r", intent.name)
+        return dataclasses.replace(state, status_message="Fehler beim Erstellen des Plans")
+
+    ctx.history.reset(plan, plan_path)
+    plan_list = _refresh_plan_list(state, ctx)
+    return dataclasses.replace(
+        state,
+        current_plan=plan,
+        current_plan_path=plan_path,
+        plan_list=plan_list,
+        selection=RectSelection(0, 0),
+        interaction_mode=InteractionMode.GRID,
+        can_undo=False,
+        can_redo=False,
+        status_message="",
+    )
+
+
+def handle_rename_plan(intent: RenamePlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """Benennt den Plan aus *intent* um; aktualisiert ``current_plan_path``, falls er gerade offen ist.
+
+    Merkt sich die Umbenennung in ``ctx.list_history``, damit sie per Undo
+    rückgängig gemacht werden kann. Gehört der umbenannte Plan zur aktuell
+    im Speicher gehaltenen ``PlanHistory`` (z. B. weil der Kurs zuvor nur
+    verlassen wurde), wandert deren getrackter Pfad mit — der Raster-Undo-
+    Verlauf bleibt dabei erhalten (anders als beim Löschen).
+
+    Args:
+        intent: Pfad des umzubenennenden Plans, neuer Anzeigename und ob eine
+            vorhandene Zieldatei überschrieben werden soll.
+        state: Aktueller AppState.
+        ctx: Handler-Kontext (Repository, History).
+    """
+    try:
+        before_name = ctx.plan_repository.load_plan(intent.plan_path).meta.name
+    except Exception:
+        before_name = None
+
+    try:
+        new_path, plan = ctx.plan_repository.rename_plan(
+            intent.plan_path, intent.new_name, overwrite=intent.overwrite
+        )
+    except Exception:
+        _log.exception("handle_rename_plan: failed")
+        return dataclasses.replace(state, status_message="Fehler beim Umbenennen")
+
+    if before_name is not None and new_path != intent.plan_path:
+        ctx.list_history.record(
+            RenamePlanAction(
+                before_path=intent.plan_path,
+                after_path=new_path,
+                before_name=before_name,
+                after_name=plan.meta.name,
+            )
+        )
+    if ctx.history.plan_path == intent.plan_path:
+        ctx.history.follow_rename(new_path)
+
+    plan_list = _refresh_plan_list(state, ctx)
+    new_current_path = new_path if state.current_plan_path == intent.plan_path else state.current_plan_path
+    return dataclasses.replace(state, plan_list=plan_list, current_plan_path=new_current_path)
+
+
+def handle_delete_plan(intent: DeletePlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """Löscht den Plan aus *intent*; schließt ihn im Editor, falls er gerade offen ist.
+
+    Merkt sich den gelöschten Plan in ``ctx.list_history``, damit ein
+    nachfolgendes Undo (siehe ``handle_undo``) die Datei wiederherstellen kann.
+    Gehört der gelöschte Plan zur aktuell im Speicher gehaltenen ``PlanHistory``
+    (z. B. weil der Kurs zuvor nur verlassen, nicht neu geöffnet wurde), wird
+    diese History verworfen — sonst würde ein später unter demselben Pfad neu
+    angelegter Plan versehentlich ihren Verlauf erben.
+
+    Args:
+        intent: Pfad des zu löschenden Plans.
+        state: Aktueller AppState.
+        ctx: Handler-Kontext (Repository, History).
+    """
+    try:
+        loaded_plan = ctx.plan_repository.load_plan(intent.plan_path)
+    except Exception:
+        loaded_plan = None
+
+    try:
+        ctx.plan_repository.delete_plan(intent.plan_path)
+    except Exception:
+        _log.exception("handle_delete_plan: failed for %s", intent.plan_path)
+        return dataclasses.replace(state, status_message="Fehler beim Löschen")
+
+    if loaded_plan is not None:
+        ctx.list_history.record(DeletePlanAction(path=intent.plan_path, plan=loaded_plan))
+    if ctx.history.plan_path == intent.plan_path:
+        ctx.history.discard()
+
+    plan_list = _refresh_plan_list(state, ctx)
+    was_open = state.current_plan_path == intent.plan_path
+    if was_open:
+        return dataclasses.replace(
+            state,
+            current_plan=None,
+            current_plan_path=None,
+            plan_list=plan_list,
+            interaction_mode=InteractionMode.LIST,
+            can_undo=False,
+            can_redo=False,
+        )
+    return dataclasses.replace(state, plan_list=plan_list)
+
+
+def handle_archive_plan(intent: ArchivePlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """Verschiebt den Plan aus *intent* ins Archiv; schließt ihn im Editor, falls er gerade offen ist.
+
+    Args:
+        intent: Pfad des zu archivierenden Plans.
+        state: Aktueller AppState.
+        ctx: Handler-Kontext (Repository).
+    """
+    try:
+        ctx.plan_repository.archive_plan(intent.plan_path)
+    except Exception:
+        _log.exception("handle_archive_plan: failed for %s", intent.plan_path)
+        return dataclasses.replace(state, status_message="Fehler beim Archivieren")
+
+    plan_list = _refresh_plan_list(state, ctx)
+    was_open = state.current_plan_path == intent.plan_path
+    if was_open:
+        return dataclasses.replace(
+            state,
+            current_plan=None,
+            current_plan_path=None,
+            plan_list=plan_list,
+            interaction_mode=InteractionMode.LIST,
+            can_undo=False,
+            can_redo=False,
+            status_message="Plan archiviert",
+        )
+    return dataclasses.replace(state, plan_list=plan_list, status_message="Plan archiviert")
+
+
+def handle_restore_plan(intent: RestorePlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """Verschiebt den archivierten Plan aus *intent* zurück in den Plan-Ordner.
+
+    Fasst den Editor-Zustand bewusst nicht an: ein archivierter Plan kann
+    strukturell nicht gerade im Editor offen sein, da ``handle_archive_plan``
+    ihn beim Archivieren bereits schließt — dieser Handler ist deshalb kein
+    symmetrisches Gegenstück zu ``handle_archive_plan``.
+
+    Args:
+        intent: Pfad des wiederherzustellenden Plans (im Archiv-Unterordner).
+        state: Aktueller AppState.
+        ctx: Handler-Kontext (Repository).
+    """
+    try:
+        ctx.plan_repository.restore_plan(intent.plan_path)
+    except Exception:
+        _log.exception("handle_restore_plan: failed for %s", intent.plan_path)
+        return dataclasses.replace(state, status_message="Fehler beim Wiederherstellen")
+
+    plan_list = _refresh_plan_list(state, ctx)
+    return dataclasses.replace(state, plan_list=plan_list, status_message="Plan wiederhergestellt")
+
+
+def handle_duplicate_plan(intent: DuplicatePlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
+    """Dupliziert den Plan aus *intent* unter dem neuen Namen; öffnet das Duplikat nicht automatisch.
+
+    Merkt sich das Duplikat in ``ctx.list_history``, damit es per Undo wieder
+    entfernt (und per Redo mit demselben Snapshot erneut angelegt) werden kann.
+
+    Args:
+        intent: Quellpfad, neuer Anzeigename und ob eine vorhandene Zieldatei überschrieben werden soll.
+        state: Aktueller AppState.
+        ctx: Handler-Kontext (Repository, History).
+    """
+    try:
+        new_path, plan = ctx.plan_repository.duplicate_plan(
+            intent.plan_path, intent.new_name, overwrite=intent.overwrite
+        )
+    except Exception:
+        _log.exception("handle_duplicate_plan: failed for %s", intent.plan_path)
+        return dataclasses.replace(state, status_message="Fehler beim Duplizieren")
+
+    ctx.list_history.record(DuplicatePlanAction(path=new_path, plan=plan))
+    plan_list = _refresh_plan_list(state, ctx)
+    return dataclasses.replace(state, plan_list=plan_list, status_message=f"Plan dupliziert: {intent.new_name}")

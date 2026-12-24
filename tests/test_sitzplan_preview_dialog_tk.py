@@ -1,7 +1,7 @@
 """Tk-Test: Sitzplan-Vorschau-Dialog öffnet bzw. aktualisiert genau eine Vorschau mit Farbrahmen.
 
 Echtes Hauptfenster mit synthetischem Plan (erfundene Namen, isoliertes
-``APPDATA``, siehe ``app.tools.isolated_window``). Abgesichert:
+``APPDATA``, siehe ``kartograph.tools.isolated_window``). Abgesichert:
 - Erstes Öffnen: Dialog mit Standardvorbelegung, Enter öffnet die Vorschau.
 - Erneutes Öffnen: Dialog ist mit den Einstellungen der offenen Vorschau
   vorbelegt, Enter aktualisiert dieselbe Vorschau (kein zweites Fenster);
@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
-from app.core.domain.color_order import palette_by_key
-from app.core.domain.preview_color_frames import PreviewOptions
-from app.core.domain.seat_orientation import TEACHER_BOTTOM, TEACHER_TOP
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
+from kartograph.core.domain.color_order import palette_by_key
+from kartograph.core.domain.preview_color_frames import PreviewOptions
+from kartograph.core.domain.seat_orientation import TEACHER_BOTTOM, TEACHER_TOP
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 from bw_gui.testing.keys import press_key
-from app.tools.isolated_window import open_isolated_window
+from kartograph.tools.isolated_window import open_isolated_window
 
 HEX = {key: hex_color for key, (_label, hex_color) in palette_by_key(COLOR_MARKER_PALETTE).items()}
 

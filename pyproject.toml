@@ -1,0 +1,25 @@
+# Paketbeschreibung für `pip install -e ../tools4school/kartograph` (z. B. aus Schulpilot).
+# Abhängigkeiten stehen ausschließlich in requirements.txt (eine Quelle);
+# die Version kommt aus kartograph/app_info.py (VERSION).
+# GRENZE: Fenster- und Toolbar-Icons liegen in assets/ neben dem Paket
+# (AssetRoot relativ zu __file__); das funktioniert nur bearbeitbar installiert.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kartograph"
+description = "Kartograph: Sitzpläne, Beobachtungen und Noten je Lerngruppe"
+requires-python = ">=3.11"
+dynamic = ["version"]
+
+[tool.setuptools.dynamic]
+version = { attr = "kartograph.app_info.VERSION" }
+
+# Nur das Paket, nie tests/, tools/ oder das Startskript kartograph.py: Mehrere
+# Programme teilen sich in Schulpilot eine Umgebung.
+[tool.setuptools.packages.find]
+include = ["kartograph", "kartograph.*"]
+
+[tool.setuptools.package-data]
+"kartograph.infrastructure" = ["default_symbols.json", "default_competences.json"]

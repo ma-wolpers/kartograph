@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.core.domain.student_id import StudentId
+from kartograph.core.domain.student_id import StudentId
 
 
 def test_new_returns_32_hex_chars():

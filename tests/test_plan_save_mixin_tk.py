@@ -17,7 +17,7 @@ import pytest
 
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.adapters.gui._mixin_plan_save import PlanSaveMixin
+from kartograph.adapters.gui._mixin_plan_save import PlanSaveMixin
 from tests.conftest import make_plan
 
 # Kurz gehalten, um den echten-Timer-Test schnell zu halten -- die eigentliche

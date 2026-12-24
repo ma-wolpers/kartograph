@@ -1,16 +1,16 @@
-"""Tests für den fachlichen Shortcut-Scope (app/application/shortcut_scope.py)."""
+"""Tests für den fachlichen Shortcut-Scope (kartograph/application/shortcut_scope.py)."""
 
 from __future__ import annotations
 
 import dataclasses
 
-from app.application.app_state import AppState, InteractionMode
-from app.application.shortcut_scope import (
+from kartograph.application.app_state import AppState, InteractionMode
+from kartograph.application.shortcut_scope import (
     NON_PREVIEW_SHORTCUT_MODES,
     PREVIEW_SHORTCUT_MODES,
     is_preview_shortcut_scope,
 )
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 def test_every_interaction_mode_is_assigned_to_exactly_one_scope():

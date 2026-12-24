@@ -8,15 +8,15 @@ einer Plandatei (``handle_open_plan``). Nur synthetische Daten.
 
 from __future__ import annotations
 
-from app.application.app_state import AppState
-from app.application.handlers.plan_handlers import handle_open_plan
-from app.application.handlers.student_handlers import handle_move_student
-from app.core.domain.models_v4 import GroupSeat, TableGroup
-from app.core.intents.plan_intents import OpenPlanIntent
-from app.core.intents.student_intents import MoveStudentIntent
-from app.core.usecases.v4.tablegroup_usecases import compute_normalized_tablegroups
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.application.app_state import AppState
+from kartograph.application.handlers.plan_handlers import handle_open_plan
+from kartograph.application.handlers.student_handlers import handle_move_student
+from kartograph.core.domain.models_v4 import GroupSeat, TableGroup
+from kartograph.core.intents.plan_intents import OpenPlanIntent
+from kartograph.core.intents.student_intents import MoveStudentIntent
+from kartograph.core.usecases.v4.tablegroup_usecases import compute_normalized_tablegroups
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, FakePlanRepository
 from tests.test_plan_save_debounce import _make_ctx

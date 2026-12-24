@@ -1,7 +1,7 @@
 """Tests für v4 symbol_usecases."""
 
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.symbol_usecases import (
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.symbol_usecases import (
     record_symbol,
     summarize_latest_symbols,
     summarize_latest_symbols_by_student,

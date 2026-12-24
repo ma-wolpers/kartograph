@@ -9,19 +9,19 @@ import zipfile
 
 import pytest
 
-from app.core.domain.namenfit_csv_export import build_namenfit_rows
-from app.core.domain.permanent_absence import apply_export_visibility
-from app.core.domain.seat_orientation import TEACHER_BOTTOM
-from app.core.domain.submission_matching import match_submission_folders
-from app.core.domain.table_groups import build_seat_geometries_v4
-from app.core.usecases.v4.color_usecases import toggle_color_tag
-from app.core.usecases.v4.grade_usecases import add_grade_column, record_grade
-from app.core.usecases.v4.note_usecases import set_notes
-from app.core.usecases.v4.participation_usecases import set_participation_rating
-from app.core.usecases.v4.submission_usecases import apply_missing_submissions
-from app.core.usecases.v4.symbol_usecases import record_symbol, toggle_diagnostic_symbol
-from app.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
-from app.infrastructure.exporters.pdf_exporter import PdfSeatingPlanExporter
+from kartograph.core.domain.namenfit_csv_export import build_namenfit_rows
+from kartograph.core.domain.permanent_absence import apply_export_visibility
+from kartograph.core.domain.seat_orientation import TEACHER_BOTTOM
+from kartograph.core.domain.submission_matching import match_submission_folders
+from kartograph.core.domain.table_groups import build_seat_geometries_v4
+from kartograph.core.usecases.v4.color_usecases import toggle_color_tag
+from kartograph.core.usecases.v4.grade_usecases import add_grade_column, record_grade
+from kartograph.core.usecases.v4.note_usecases import set_notes
+from kartograph.core.usecases.v4.participation_usecases import set_participation_rating
+from kartograph.core.usecases.v4.submission_usecases import apply_missing_submissions
+from kartograph.core.usecases.v4.symbol_usecases import record_symbol, toggle_diagnostic_symbol
+from kartograph.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
+from kartograph.infrastructure.exporters.pdf_exporter import PdfSeatingPlanExporter
 from tests.conftest import make_plan, make_student
 from tests.test_submission_usecases import ABSENT, DATE, NAMES
 
@@ -56,7 +56,7 @@ def test_namenfit_csv_lists_only_present_students(class_plan):
 
 def test_png_zip_has_cards_only_for_present_students(class_plan, tmp_path):
     pytest.importorskip("PIL")
-    from app.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
+    from kartograph.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
 
     plan, *_ = class_plan
     out = tmp_path / "karten.zip"

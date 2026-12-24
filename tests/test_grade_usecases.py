@@ -1,8 +1,8 @@
 """Tests für v4 grade_usecases."""
 
-from app.core.domain.grade_scale import SCALE_POINTS_0_15
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.grade_usecases import (
+from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.grade_usecases import (
     add_grade_column,
     collect_grade_value_lists_by_student,
     compute_grade_display,

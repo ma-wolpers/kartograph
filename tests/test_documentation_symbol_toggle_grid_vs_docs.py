@@ -18,11 +18,11 @@ from __future__ import annotations
 from datetime import date
 from types import SimpleNamespace
 
-from app.adapters.gui.doc_action_target import DocActionTarget
-from app.core.domain.settings import KartographSettings
-from app.adapters.gui.main_window import KartographMainWindow
-from app.core.domain.plan_selection import RectSelection
-from app.core.usecases.v4.symbol_usecases import record_symbol
+from kartograph.adapters.gui.doc_action_target import DocActionTarget
+from kartograph.core.domain.settings import KartographSettings
+from kartograph.adapters.gui.main_window import KartographMainWindow
+from kartograph.core.domain.plan_selection import RectSelection
+from kartograph.core.usecases.v4.symbol_usecases import record_symbol
 from tests.conftest import make_plan, make_student
 
 DOC_SYMBOL = "Nicht abgegeben / verweigert"
@@ -220,8 +220,8 @@ class TestParticipationRatingPerSurface:
 
 def _view_with_shortcut(key: str, shortcut: str):
     """Symbolsicht mit genau einem Doku-Symbol *key* auf *shortcut*."""
-    from app.core.domain.symbol_catalog import SymbolDefinition
-    from app.core.domain.symbol_view import build_symbol_view
+    from kartograph.core.domain.symbol_catalog import SymbolDefinition
+    from kartograph.core.domain.symbol_view import build_symbol_view
 
     definition = SymbolDefinition(key=key, name=key, glyph="∅", shortcut=shortcut, role="documentation_only",
                                   frequency_legend=("a", "b", "c"))

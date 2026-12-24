@@ -1,11 +1,11 @@
-"""Tests für die PDF-Ansichten (``app/core/domain/pdf_view_mode.py``)."""
+"""Tests für die PDF-Ansichten (``kartograph/core/domain/pdf_view_mode.py``)."""
 
 from __future__ import annotations
 
 import pytest
 
-from app.core.domain.pdf_view_mode import BOTH_ON_ONE_PAGE, PDF_VIEW_MODES, is_pdf_view_mode, orientations_for
-from app.core.domain.seat_orientation import ORIENTATION_MODES, TEACHER_BOTTOM, TEACHER_TOP, orientation_label
+from kartograph.core.domain.pdf_view_mode import BOTH_ON_ONE_PAGE, PDF_VIEW_MODES, is_pdf_view_mode, orientations_for
+from kartograph.core.domain.seat_orientation import ORIENTATION_MODES, TEACHER_BOTTOM, TEACHER_TOP, orientation_label
 
 
 def test_pdf_view_modes_extend_the_orientation_modes() -> None:

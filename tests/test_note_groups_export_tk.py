@@ -10,15 +10,15 @@ from __future__ import annotations
 import pytest
 from bw_gui.files import configure_app
 
-from app.adapters.gui import _mixin_note_groups_export
-from app.adapters.gui.docs_table_model import NOTES_KEY, NACHNAME_KEY
-from app.adapters.gui.ui_intents import UiIntent
-from app.core.domain.data_view_areas import DataArea
-from app.core.intents.note_intents import SetNotesIntent
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.infrastructure.exporters.export_service import EXPORT_KINDS
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui import _mixin_note_groups_export
+from kartograph.adapters.gui.docs_table_model import NOTES_KEY, NACHNAME_KEY
+from kartograph.adapters.gui.ui_intents import UiIntent
+from kartograph.core.domain.data_view_areas import DataArea
+from kartograph.core.intents.note_intents import SetNotesIntent
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.infrastructure.exporters.export_service import EXPORT_KINDS
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 @pytest.fixture

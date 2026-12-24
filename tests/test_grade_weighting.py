@@ -1,10 +1,10 @@
-"""Tests für die Gewichtungsregeln (``app/core/domain/grade_weighting.py``)."""
+"""Tests für die Gewichtungsregeln (``kartograph/core/domain/grade_weighting.py``)."""
 
 import math
 
 import pytest
 
-from app.core.domain.grade_weighting import (
+from kartograph.core.domain.grade_weighting import (
     category_percents,
     effective_column_shares,
     format_factor,
@@ -14,7 +14,7 @@ from app.core.domain.grade_weighting import (
     parse_percent,
     weighted_mean,
 )
-from app.core.domain.models_v4 import GradeColumn, GradeWeighting
+from kartograph.core.domain.models_v4 import GradeColumn, GradeWeighting
 
 
 class TestFactors:

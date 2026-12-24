@@ -26,8 +26,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.adapters.gui._mixin_popup import PopupMixin
-from app.adapters.gui._mixin_shortcuts import ShortcutMixin
+from kartograph.adapters.gui._mixin_popup import PopupMixin
+from kartograph.adapters.gui._mixin_shortcuts import ShortcutMixin
 from bw_gui.menu.custom_menu_bar import CustomMenuBar
 from bw_gui.menu.menu_types import MenuItem
 from bw_gui.runtime import create_root, topmost_window, ui

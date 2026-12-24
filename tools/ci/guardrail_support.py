@@ -112,7 +112,7 @@ def _read_entry_candidate_group(rel_path: str) -> str:
 
 def _read_main_window_module_group() -> str:
     """Concatenate main_window.py with its sibling `_mixin_*.py` modules."""
-    return _read_entry_candidate_group("app/adapters/gui/main_window.py")
+    return _read_entry_candidate_group("kartograph/adapters/gui/main_window.py")
 
 
 def _require_substring(text: str, needle: str, source: str, errors: list[str]) -> None:

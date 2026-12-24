@@ -30,15 +30,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.adapters.gui._mixin_shortcut_bindings import ShortcutBindingsMixin
-from app.adapters.gui._mixin_shortcuts import ShortcutMixin
-from app.adapters.gui.laufkern_manifest_provider import build_runtime_shortcut_manifest
-from app.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, _known_ui_intents
-from app.adapters.gui.ui_intents import UiIntent
-from app.application.app_state import AppState, InteractionMode
-from app.core.domain.symbol_view import build_symbol_view
-from app.infrastructure.symbol_config_loader import load_catalog
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui._mixin_shortcut_bindings import ShortcutBindingsMixin
+from kartograph.adapters.gui._mixin_shortcuts import ShortcutMixin
+from kartograph.adapters.gui.laufkern_manifest_provider import build_runtime_shortcut_manifest
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, _known_ui_intents
+from kartograph.adapters.gui.ui_intents import UiIntent
+from kartograph.application.app_state import AppState, InteractionMode
+from kartograph.core.domain.symbol_view import build_symbol_view
+from kartograph.infrastructure.symbol_config_loader import load_catalog
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 from bw_gui.contracts import EventResult, TkBackend, build_ui_hsm_contract
 from bw_gui.runtime import create_root, ui
 from bw_gui.testing.keys import press_key
@@ -235,7 +235,7 @@ _SHOWN_KEYS = {
 
 
 def test_menu_and_tooltip_keys_come_from_the_bindings(host):
-    from app.adapters.gui._mixin_menu import MenuMixin
+    from kartograph.adapters.gui._mixin_menu import MenuMixin
     from bw_gui.shortcuts import compose_hover_text_for_intent, humanize_shortcut
 
     shown = {intent: humanize_shortcut(host._runtime_shortcuts.shortcut_for_intent(intent)) for intent in _SHOWN_KEYS}

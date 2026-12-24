@@ -5,8 +5,8 @@ from __future__ import annotations
 import csv
 import io
 
-from app.core.domain.column_csv_export import build_column_csv_rows
-from app.infrastructure.exporters.column_csv_exporter import column_csv_bytes, export_column_csv
+from kartograph.core.domain.column_csv_export import build_column_csv_rows
+from kartograph.infrastructure.exporters.column_csv_exporter import column_csv_bytes, export_column_csv
 from tests.conftest import make_student
 
 

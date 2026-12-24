@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from app.core.domain.models_v4 import PaletteEntry
-from app.infrastructure.exporters.pdf_exporter import PdfSeatingPlanExporter
-from app.core.domain.symbol_catalog import Competence, SymbolDefinition
+from kartograph.core.domain.models_v4 import PaletteEntry
+from kartograph.infrastructure.exporters.pdf_exporter import PdfSeatingPlanExporter
+from kartograph.core.domain.symbol_catalog import Competence, SymbolDefinition
 from tests.conftest import make_plan
 
 

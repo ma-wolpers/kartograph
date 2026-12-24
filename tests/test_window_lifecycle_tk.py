@@ -8,8 +8,8 @@ Tk-Interpreter im selben Prozess (Tests/Benchmarks) bekam dann Fehler wie
 
 from __future__ import annotations
 
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 def _pending_after_ids(app) -> set[str]:

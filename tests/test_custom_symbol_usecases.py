@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.domain.custom_symbol_validation import InvalidGlyphError, InvalidMeaningError, InvalidShortcutError
-from app.core.domain.models_v4 import CustomSymbolDefinition
-from app.core.usecases.v4.custom_symbol_usecases import (
+from kartograph.core.domain.custom_symbol_validation import InvalidGlyphError, InvalidMeaningError, InvalidShortcutError
+from kartograph.core.domain.models_v4 import CustomSymbolDefinition
+from kartograph.core.usecases.v4.custom_symbol_usecases import (
     add_custom_symbol,
     delete_custom_symbol,
     update_custom_symbol,
 )
-from app.core.domain.symbol_view import custom_symbol_for_letter
-from app.core.usecases.v4.symbol_usecases import record_symbol
+from kartograph.core.domain.symbol_view import custom_symbol_for_letter
+from kartograph.core.usecases.v4.symbol_usecases import record_symbol
 from tests.conftest import make_plan, make_student
 
 

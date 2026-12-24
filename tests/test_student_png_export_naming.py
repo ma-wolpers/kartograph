@@ -7,8 +7,8 @@ inkl. Pillow-Nutzung) nicht zu groß wird.
 
 from __future__ import annotations
 
-from app.core.domain.student_naming import compute_display_names
-from app.core.domain.student_png_export import (
+from kartograph.core.domain.student_naming import compute_display_names
+from kartograph.core.domain.student_png_export import (
     build_student_png_filenames,
     sanitize_windows_filename_component,
 )

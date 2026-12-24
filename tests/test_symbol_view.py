@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.core.domain.models_v4 import CustomSymbolDefinition
-from app.core.domain.symbol_catalog import Competence, SymbolDefinition
-from app.core.domain.symbol_view import build_symbol_view
+from kartograph.core.domain.models_v4 import CustomSymbolDefinition
+from kartograph.core.domain.symbol_catalog import Competence, SymbolDefinition
+from kartograph.core.domain.symbol_view import build_symbol_view
 from tests.conftest import make_plan
 
 FOCUS = SymbolDefinition(key="Konzentration", name="Fokus", glyph="🎯", shortcut="z", competence_ids=("k.a",))

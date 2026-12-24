@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from app.core.domain.plan_history import DEFAULT_MAX_UNDO_STEPS, PlanHistory
+from kartograph.core.domain.plan_history import DEFAULT_MAX_UNDO_STEPS, PlanHistory
 from tests.conftest import make_plan
 
 

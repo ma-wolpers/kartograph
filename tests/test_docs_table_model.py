@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui.docs_table_model import DocColumnAxis, DocRow
-from app.core.domain.data_view_areas import DataArea
-from app.adapters.gui.docs_table_rules import (
+from kartograph.adapters.gui.docs_table_model import DocColumnAxis, DocRow
+from kartograph.core.domain.data_view_areas import DataArea
+from kartograph.adapters.gui.docs_table_rules import (
     SortKey,
     next_sort_stack,
     prune_sort_stack,

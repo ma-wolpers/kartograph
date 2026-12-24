@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.domain.custom_symbol_validation import (
+from kartograph.core.domain.custom_symbol_validation import (
     RESERVED_SYMBOL_LETTERS,
     InvalidGlyphError,
     InvalidMeaningError,
@@ -170,7 +170,7 @@ class TestValidateCustomSymbolMeaning:
 def test_conflicting_custom_symbols_are_those_on_now_builtin_letters():
     from types import SimpleNamespace
 
-    from app.core.domain.custom_symbol_validation import conflicting_custom_symbol_ids
+    from kartograph.core.domain.custom_symbol_validation import conflicting_custom_symbol_ids
 
     catalog = [SimpleNamespace(shortcut="e"), SimpleNamespace(shortcut="space"), SimpleNamespace(shortcut=None)]
     custom = {

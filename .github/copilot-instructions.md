@@ -23,7 +23,7 @@ Pflichtregeln:
 - `tools/ci/check_ai_guardrails.py` muss lokal und in CI bestehen.
 
 6. Zentrale UI-Module
-- KeyBindings nur ueber den bw-gui-Keyboard-Contract (`bw_gui.contracts.keybinding`); Registrierung zentral in `app/adapters/gui/_mixin_shortcuts.py`.
+- KeyBindings nur ueber den bw-gui-Keyboard-Contract (`bw_gui.contracts.keybinding`); Registrierung zentral in `kartograph/adapters/gui/_mixin_shortcuts.py`.
 - Pop-up-Regeln kommen aus bw-gui (`bw_gui.contracts.popup`, Overlay-Stack).
 - Neue Shortcut-/Popup-Features zuerst zentral registrieren, dann an Views anbinden.
 

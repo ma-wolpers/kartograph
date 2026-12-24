@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.domain.catalog_validation import CatalogValidationError
-from app.core.domain.models_v4 import SymbolOverride
-from app.core.domain.symbol_catalog import Competence, SymbolDefinition
-from app.core.domain.symbol_view import build_symbol_view
-from app.core.usecases.v4.symbol_override_usecases import set_symbol_override
+from kartograph.core.domain.catalog_validation import CatalogValidationError
+from kartograph.core.domain.models_v4 import SymbolOverride
+from kartograph.core.domain.symbol_catalog import Competence, SymbolDefinition
+from kartograph.core.domain.symbol_view import build_symbol_view
+from kartograph.core.usecases.v4.symbol_override_usecases import set_symbol_override
 from tests.conftest import make_plan
 
 LEVELS = ("eins", "zwei", "drei")
@@ -63,9 +63,9 @@ def test_override_is_one_undo_step() -> None:
     """Plan-Anpassungen laufen über die Plan-History (anders als programmweite Änderungen)."""
     from dataclasses import replace
 
-    from app.application.handlers.custom_symbol_handlers import handle_set_symbol_override
-    from app.application.handlers.edit_handlers import handle_undo
-    from app.core.intents import SetSymbolOverrideIntent, UndoIntent
+    from kartograph.application.handlers.custom_symbol_handlers import handle_set_symbol_override
+    from kartograph.application.handlers.edit_handlers import handle_undo
+    from kartograph.core.intents import SetSymbolOverrideIntent, UndoIntent
     from tests.test_app_controller import PLANS_DIR, make_ctx, make_state_with_plan
 
     plan = make_plan()

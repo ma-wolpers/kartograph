@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.domain.models import Desk, SeatingPlan
-from app.core.domain.table_groups import (
+from kartograph.core.domain.models import Desk, SeatingPlan
+from kartograph.core.domain.table_groups import (
     build_desk_geometries,
     normalize_tablegroups_in_place,
     selection_bounds_from_geometries,

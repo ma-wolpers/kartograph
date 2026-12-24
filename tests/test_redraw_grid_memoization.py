@@ -25,12 +25,12 @@ import pytest
 
 from bw_gui.testing.tk_root import create_tk_root
 
-from app.adapters.gui._mixin_grid_helpers import GridHelpersMixin
-from app.adapters.gui._mixin_grid_render import GridRenderMixin
-from app.core.domain.plan_selection import RectSelection
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.grade_usecases import add_grade_column, record_grade
-from app.application.plan_derived_data import PlanDerivedData
+from kartograph.adapters.gui._mixin_grid_helpers import GridHelpersMixin
+from kartograph.adapters.gui._mixin_grid_render import GridRenderMixin
+from kartograph.core.domain.plan_selection import RectSelection
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.grade_usecases import add_grade_column, record_grade
+from kartograph.application.plan_derived_data import PlanDerivedData
 from bw_gui.widgets.canvas_item_pool import CanvasItemPool
 from tests.conftest import make_plan, make_student
 

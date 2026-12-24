@@ -10,7 +10,7 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-GUI = Path(__file__).resolve().parents[1] / "app" / "adapters" / "gui"
+GUI = Path(__file__).resolve().parents[1] / "kartograph" / "adapters" / "gui"
 ALLOWED = {"_mixin_grid_render.py", "_mixin_state_apply.py"}
 
 

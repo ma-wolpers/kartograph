@@ -1,10 +1,10 @@
-"""Tests für Ansicht-Drehung und Bounding-Box in ``app/core/domain/seat_orientation.py``."""
+"""Tests für Ansicht-Drehung und Bounding-Box in ``kartograph/core/domain/seat_orientation.py``."""
 
 from __future__ import annotations
 
 import pytest
 
-from app.core.domain.seat_orientation import (
+from kartograph.core.domain.seat_orientation import (
     ORIENTATION_MODES,
     TEACHER_BOTTOM,
     TEACHER_TOP,
@@ -13,7 +13,7 @@ from app.core.domain.seat_orientation import (
     orient_point,
     world_bounds,
 )
-from app.core.domain.table_groups import SeatGeometryV4
+from kartograph.core.domain.table_groups import SeatGeometryV4
 
 
 def _geometry(cx: float, cy: float) -> SeatGeometryV4:

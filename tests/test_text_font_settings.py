@@ -7,10 +7,10 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from app.adapters.gui import _mixin_text_font as text_font_module
-from app.adapters.gui._mixin_text_font import TextFontMixin
-from app.core.domain.settings import KartographSettings
-from app.core.intents.view_intents import UpdateSettingsIntent
+from kartograph.adapters.gui import _mixin_text_font as text_font_module
+from kartograph.adapters.gui._mixin_text_font import TextFontMixin
+from kartograph.core.domain.settings import KartographSettings
+from kartograph.core.intents.view_intents import UpdateSettingsIntent
 from bw_gui.dialogs import TEXT_FONT_FAMILY_KEY, TEXT_FONT_SIZE_KEY, text_font_settings_fields
 from bw_gui.theming import DEFAULT_TEXT_FONT_FAMILY, DEFAULT_TEXT_FONT_SIZE
 

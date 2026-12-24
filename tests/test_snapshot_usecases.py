@@ -2,9 +2,9 @@
 
 from copy import deepcopy
 
-from app.core.domain.models_v4 import Seat
-from app.core.domain.plan_history import PlanHistory
-from app.core.usecases.v4.snapshot_usecases import (
+from kartograph.core.domain.models_v4 import Seat
+from kartograph.core.domain.plan_history import PlanHistory
+from kartograph.core.usecases.v4.snapshot_usecases import (
     SNAPSHOT_RESTORE_ROW_GAP,
     create_snapshot,
     delete_snapshot,

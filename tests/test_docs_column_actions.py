@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui.docs_column_actions import action_label, can_run, column_target
-from app.adapters.gui.docs_table_model import (
+from kartograph.adapters.gui.docs_column_actions import action_label, can_run, column_target
+from kartograph.adapters.gui.docs_table_model import (
     NACHNAME_KEY,
     NOTES_KEY,
     OVERALL_KEY,
@@ -15,7 +15,7 @@ from app.adapters.gui.docs_table_model import (
     note_column_key,
     notes_area_kind,
 )
-from app.core.domain.data_view_areas import DataArea
+from kartograph.core.domain.data_view_areas import DataArea
 
 _NOTE = note_column_key("n1")
 _GRADE = grade_column_key("g1")

@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
 from tests.conftest import make_plan, make_student
 
 

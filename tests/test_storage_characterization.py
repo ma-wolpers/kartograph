@@ -12,13 +12,13 @@ import json
 import pytest
 from bw_gui.files import FileServiceError
 
-from app.adapters.bootstrap.error_relay import ErrorRelay
+from kartograph.adapters.bootstrap.error_relay import ErrorRelay
 
-from app.infrastructure.repositories.settings_repository import JsonSettingsRepository
-from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
-from app.infrastructure.symbol_config_loader import COMPETENCE_SPEC
-from app.infrastructure.catalog_working_copy import load_working_copy, write_working_copy
+from kartograph.infrastructure.repositories.settings_repository import JsonSettingsRepository
+from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.infrastructure.symbol_config_loader import COMPETENCE_SPEC
+from kartograph.infrastructure.catalog_working_copy import load_working_copy, write_working_copy
 from tests.conftest import make_plan, make_plan_repository
 
 

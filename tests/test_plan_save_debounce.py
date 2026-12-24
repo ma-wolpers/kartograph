@@ -15,13 +15,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from app.application.app_controller import KartographAppController
-from app.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
-from app.application.handler_context import HandlerContext
-from app.application.handlers._shared import _record_and_save
-from app.core.domain.plan_history import PlanHistory
-from app.core.intents.student_intents import CreateStudentIntent
-from app.core.intents.plan_intents import OpenPlanIntent
+from kartograph.application.app_controller import KartographAppController
+from kartograph.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
+from kartograph.application.handler_context import HandlerContext
+from kartograph.application.handlers._shared import _record_and_save
+from kartograph.core.domain.plan_history import PlanHistory
+from kartograph.core.intents.student_intents import CreateStudentIntent
+from kartograph.core.intents.plan_intents import OpenPlanIntent
 from tests.conftest import make_plan
 from tests.test_app_controller import (
     PLANS_DIR,

@@ -6,8 +6,8 @@ import math
 
 import pytest
 
-from app.adapters.gui.grade_weighting_form import complement_percent, evaluate_weighting_form, format_share
-from app.core.domain.models_v4 import GradeColumn
+from kartograph.adapters.gui.grade_weighting_form import complement_percent, evaluate_weighting_form, format_share
+from kartograph.core.domain.models_v4 import GradeColumn
 
 COLUMNS = [
     GradeColumn("ka", "schriftlich", "KA 1"),

@@ -12,12 +12,12 @@ from bw_gui.dialogs.export_settings import LOCKED_TARGET_POLICY_KEY, OPEN_AFTER_
 from bw_gui.files import current_export_settings
 from bw_gui.testing.export_settings_check import check_export_settings_offered
 
-from app.adapters.gui._mixin_export_settings import ExportSettingsMixin
-from app.core.domain.settings import KartographSettings
-from app.infrastructure.exporters.export_service import EXPORT_KINDS
-from app.infrastructure.exporters.namenfit_csv_exporter import namenfit_csv_bytes
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui._mixin_export_settings import ExportSettingsMixin
+from kartograph.core.domain.settings import KartographSettings
+from kartograph.infrastructure.exporters.export_service import EXPORT_KINDS
+from kartograph.infrastructure.exporters.namenfit_csv_exporter import namenfit_csv_bytes
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 def test_raw_values_default_to_not_set_and_round_trip():

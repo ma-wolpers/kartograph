@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from app.core.domain.models_v4 import (
+from kartograph.core.domain.models_v4 import (
     CustomSymbolDefinition,
     GradeColumn,
     GradeWeighting,
@@ -14,10 +14,10 @@ from app.core.domain.models_v4 import (
     SessionEntry,
     TableGroup,
 )
-from app.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
-from app.core.domain.student_id import StudentId
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
+from kartograph.core.domain.student_id import StudentId
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from tests.conftest import make_plan, make_student
 
 
@@ -291,7 +291,7 @@ class TestDocumentationRoundtrip:
 
 class TestSnapshotRoundtrip:
     def test_snapshot_fields_preserved(self, anna_id, plan_with_anna):
-        from app.core.domain.models_v4 import Seat, SeatingSnapshot
+        from kartograph.core.domain.models_v4 import Seat, SeatingSnapshot
 
         plan_with_anna.snapshots = [
             SeatingSnapshot(
@@ -322,7 +322,7 @@ class TestSnapshotRoundtrip:
 
 class TestSymbolOverridesRoundtrip:
     def test_overrides_preserved(self, plan):
-        from app.core.domain.models_v4 import SymbolOverride
+        from kartograph.core.domain.models_v4 import SymbolOverride
 
         plan.symbol_overrides = {
             "Konzentration": SymbolOverride(name="Fokus", competence_ids=("konzentration.arbeiten",)),

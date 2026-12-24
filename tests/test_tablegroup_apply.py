@@ -8,21 +8,21 @@ from __future__ import annotations
 
 import pytest
 
-from app.application.handlers.edit_handlers import handle_undo
-from app.application.handlers.symbol_handlers import handle_record_documentation_symbol
-from app.application.handlers.tablegroup_handlers import handle_apply_tablegroup_settings
-from app.core.domain.models_v4 import TeacherSeat
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.symbol_intents import RecordDocumentationSymbolIntent
-from app.core.intents.tablegroup_intents import ApplyTablegroupSettingsIntent
-from app.core.usecases.v4.tablegroup_usecases import (
+from kartograph.application.handlers.edit_handlers import handle_undo
+from kartograph.application.handlers.symbol_handlers import handle_record_documentation_symbol
+from kartograph.application.handlers.tablegroup_handlers import handle_apply_tablegroup_settings
+from kartograph.core.domain.models_v4 import TeacherSeat
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.symbol_intents import RecordDocumentationSymbolIntent
+from kartograph.core.intents.tablegroup_intents import ApplyTablegroupSettingsIntent
+from kartograph.core.usecases.v4.tablegroup_usecases import (
     RESET_ALL_TRANSFORMS,
     apply_normalized_tablegroups,
     apply_tablegroup_settings,
     get_tablegroup_settings,
     tablegroup_number_at,
 )
-from app.tools.isolated_window import open_isolated_window
+from kartograph.tools.isolated_window import open_isolated_window
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx, make_state_with_plan
 

@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui._mixin_docs_nav import DocsNavMixin
-from app.adapters.gui.docs_table_model import DocColumnAxis
-from app.core.domain.data_view_areas import DataArea
-from app.adapters.gui.docs_table_rules import resolve_horizontal_target
+from kartograph.adapters.gui._mixin_docs_nav import DocsNavMixin
+from kartograph.adapters.gui.docs_table_model import DocColumnAxis
+from kartograph.core.domain.data_view_areas import DataArea
+from kartograph.adapters.gui.docs_table_rules import resolve_horizontal_target
 
 DATES = tuple(f"date_{i}" for i in range(10))
 FIXED = ("summary", "grade_a", "grade_b", "overall")

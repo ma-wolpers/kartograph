@@ -16,9 +16,9 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 from bw_gui.runtime.key_router import router_for
 from bw_gui.testing.keys import press_key
 

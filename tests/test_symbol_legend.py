@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.domain.symbol_catalog import Competence, SymbolDefinition, symbol_level
-from app.core.domain.symbol_legend import (
+from kartograph.core.domain.symbol_catalog import Competence, SymbolDefinition, symbol_level
+from kartograph.core.domain.symbol_legend import (
     LegendEntry,
     build_legend,
     legend_texts,

@@ -8,9 +8,9 @@ neu setzten. Beide Plangrößen laufen in *einem* Fenster (ein Tk-Interpreter).
 
 from __future__ import annotations
 
-from app.tools.isolated_window import isolated_plan_repository, open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
-from app.tools.perf_bench_gui_nav import measure_docs_navigation
+from kartograph.tools.isolated_window import isolated_plan_repository, open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.tools.perf_bench_gui_nav import measure_docs_navigation
 
 BUDGET_PER_STEP = 80
 

@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import json
 
-from app.core.domain.models_v4 import Session, SessionEntry
-from app.core.domain.settings import KartographSettings
-from app.core.domain.symbol_renames import canonical_symbol_name, merge_symbol_strength
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
-from app.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
+from kartograph.core.domain.models_v4 import Session, SessionEntry
+from kartograph.core.domain.settings import KartographSettings
+from kartograph.core.domain.symbol_renames import canonical_symbol_name, merge_symbol_strength
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
 from tests.conftest import make_plan, make_student
 
 OLD = "Mathem. Fachkompetenz"

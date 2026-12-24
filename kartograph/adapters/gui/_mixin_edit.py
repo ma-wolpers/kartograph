@@ -1,0 +1,327 @@
+"""Edit-Mixin für das Kartograph-Hauptfenster (v4 intent-basiert).
+
+Bearbeitungsoperationen: Symbol- und Farbpunkt-Umschalten, Schülertisch löschen,
+Lehrertisch setzen, Escape-Handler sowie zugehörige Tastatur-Shortcut-Handler.
+"""
+
+from __future__ import annotations
+
+from kartograph.adapters.gui._local_keys import ENTER, bind_action, dialog_keys
+from kartograph.adapters.gui.dialog_services import messagebox, simpledialog
+from kartograph.adapters.gui.doc_action_target import DocActionTarget
+from kartograph.adapters.gui.main_window_constants import NAME_EDITING, SPACE_SHORTCUT
+from kartograph.core.domain.color_order import palette_color
+from kartograph.core.domain.models_v4 import ParticipationRating
+from kartograph.core.intents.color_intents import ToggleColorIntent
+from kartograph.core.intents.participation_intents import SetParticipationRatingIntent
+from kartograph.core.domain.permanent_absence import PERMANENT_ABSENCE_LABEL, is_permanently_absent
+from kartograph.core.intents.student_intents import (
+    DeleteStudentsIntent,
+    SetPermanentlyAbsentIntent,
+    SetTeacherSeatIntent,
+)
+from kartograph.core.intents.symbol_intents import (
+    ToggleDiagnosticSymbolIntent,
+)
+from kartograph.core.usecases.v4.color_usecases import palette_meaning, set_palette_meaning
+from bw_gui.contracts.hsm import ESCAPE_CLOSE_POPUP, ESCAPE_EXIT_INLINE_EDITOR, ESCAPE_POP_PARENT
+
+from bw_gui.contracts import EventResult
+from bw_gui.runtime import listbox_selection, topmost_window, ui
+from bw_gui.runtime import widgets as tui
+
+
+class EditMixin:
+    """Mixin: Bearbeitungsoperationen für Schülertische, Symbole, Farbpunkte und Escape (v4)."""
+
+    def _on_symbol_shortcut(self, _event, symbol_name: str | None) -> EventResult | None:
+        """Tastatur-Shortcut-Handler für Symbole.
+
+        Schüler und Datum bestimmt allein ``_doc_action_target()``. Hier wird
+        nur die Aktion gewählt: Diagnosesymbole im Raster togglen zusätzlich
+        das Schülerprofil (``_toggle_selected_symbol``); sonst wird der
+        Tageseintrag umgeschaltet (``_toggle_documentation_symbol``) -- in der
+        Datenansicht für jedes Symbol, im Raster für Doku-Symbole.
+        Wird auch vom Leertaste-Resolver (``_on_space_symbol_shortcut``)
+        aufgerufen, der *symbol_name* dynamisch aus dem Katalog auflöst.
+
+        Args:
+            _event: bw-gui-``KeyEvent`` (unbenutzt; Modifier-Gating übernimmt
+                der bw-gui-Binder vor dem Aufruf).
+            symbol_name: Bezeichner des umzuschaltenden Symbols, oder ``None``
+                wenn kein Katalogeintrag dieses Kürzel trägt (dann No-Op).
+        """
+        if symbol_name is None:
+            return None
+        if not self._shortcut_scope_allows("docs") and not self._shortcut_scope_allows("grid"):
+            return None
+        if not self.current_plan or not self.current_plan_path:
+            return None
+        in_grid = self._editor_surface == "grid"
+        if in_grid and symbol_name in self.diagnostic_symbol_catalog:
+            self._toggle_selected_symbol(symbol_name)
+        elif not in_grid or symbol_name in self._documentation_only_symbols:
+            self._toggle_documentation_symbol(symbol_name)
+        else:
+            return None
+        return EventResult.HANDLED
+
+    def _on_color_shortcut(self, event, color_key: str) -> EventResult | None:
+        """Tastatur-Shortcut-Handler für Farbpunkte im Raster.
+
+        Args:
+            event: bw-gui-``KeyEvent`` (unbenutzt; Modifier-Gating übernimmt
+                der bw-gui-Binder vor dem Aufruf).
+            color_key: Schlüssel des umzuschaltenden Farbpunkts.
+        """
+        if not self._shortcut_scope_allows("grid"):
+            return None
+        if not self.current_plan or not self.current_plan_path:
+            return None
+        self._toggle_selected_color(color_key)
+        return EventResult.HANDLED
+
+    def _toggle_selected_symbol(self, symbol: str) -> None:
+        """Schaltet ein diagnostisches Symbol für das Ziel der aktiven Oberfläche um (v4).
+
+        Args:
+            symbol: Bezeichner des diagnostischen Symbols.
+        """
+        if not self.current_plan or not self.current_plan_path:
+            return
+        target = self._doc_action_target("Symbole")
+        if target is not None:
+            self._toggle_diagnostic_symbol_at(target, symbol)
+
+    def _toggle_diagnostic_symbol_at(self, target: DocActionTarget, symbol: str) -> None:
+        """Schaltet *symbol* im Schülerprofil um und trägt es am Datum von *target* ein.
+
+        Args:
+            target: Schüler und Datum aus ``_doc_action_target()``.
+            symbol: Bezeichner des diagnostischen Symbols.
+        """
+        if symbol not in self.diagnostic_symbol_catalog:
+            self.status_var.set("Dieses Symbol ist nur fuer die Dokumentation verfuegbar")
+            return
+        self._controller.dispatch(
+            ToggleDiagnosticSymbolIntent(student_id=target.student_id, date=target.date, symbol=symbol)
+        )
+
+    def _on_space_symbol_shortcut(self, event) -> EventResult | None:
+        """Tastatur-Shortcut-Handler (Leertaste): löst das Katalogsymbol dynamisch auf und delegiert.
+
+        Kein eigener Guard, keine eigene Datums- oder Oberflächenlogik mehr —
+        welches Symbol (falls überhaupt eines) die Leertaste bedient, ergibt
+        sich rein aus dem Katalog (``config/symbols.json``, Kürzel
+        ``SPACE_SHORTCUT``), genau wie bei jedem anderen Kürzel. Die gesamte
+        Verzweigung (Textfeld-Schutz, Oberfläche, Diagnose- vs. Doku-Symbol)
+        läuft in ``_on_symbol_shortcut()``.
+
+        Args:
+            event: bw-gui-``KeyEvent``, unverändert an ``_on_symbol_shortcut`` gereicht.
+        """
+        return self._on_symbol_shortcut(event, self._symbol_view.symbol_for_shortcut(SPACE_SHORTCUT))
+
+    def _set_participation_rating(self, rating: ParticipationRating) -> None:
+        """Setzt/löscht die Mitarbeit-Bewertung für das Ziel der aktiven Oberfläche (v4).
+
+        Datenansicht: ausgewählte Zeile am Datumsanker; Raster: markierter
+        Tisch heute (Regel allein in ``_doc_action_target()``).
+
+        Args:
+            rating: Zu setzende Bewertung ("+"/"o"/"-").
+        """
+        target = self._doc_action_target("Mitarbeit-Bewertung")
+        if target is None:
+            return
+        # Kein eigener Tabellen-Refresh: apply_state rendert die sichtbare Datenansicht nach dem Dispatch.
+        self._controller.dispatch(SetParticipationRatingIntent(
+            student_id=target.student_id, date=target.date, rating=rating))
+
+    def _on_participation_rating_shortcut(self, event, rating: ParticipationRating) -> EventResult | None:
+        """Tastatur-Shortcut-Handler (+/-/0): Mitarbeit-Bewertung setzen/löschen.
+
+        Args:
+            event: bw-gui-``KeyEvent`` (unbenutzt; Modifier-Gating übernimmt
+                der bw-gui-Binder vor dem Aufruf).
+            rating: Zu setzende Bewertung ("+"/"o"/"-").
+        """
+        if not self._shortcut_scope_allows("docs") and not self._shortcut_scope_allows("grid"):
+            return None
+        if not self.current_plan or not self.current_plan_path:
+            return None
+        self._set_participation_rating(rating)
+        return EventResult.HANDLED
+
+    def add_symbol_to_selected_desk_dialog(self) -> None:
+        """Öffnet einen Dialog zur Symbolauswahl für den markierten Schülerplatz (v4)."""
+        if not self.current_plan or not self.current_plan_path:
+            return
+        # Ziel beim Öffnen festgelegt, nicht aus der späteren Auswahl.
+        target = self._doc_action_target("Symbole")
+        if target is None:
+            return
+
+        dialog = self._create_overlay_dialog("Symbol hinzufügen", "350x360")
+
+        tui.Label(dialog, text="Symbol auswählen").pack(anchor="w", padx=12, pady=(12, 6))
+
+        listbox = ui.Listbox(dialog, selectmode="browse", exportselection=False, font=("Segoe UI", 11))
+        listbox.pack(fill="both", expand=True, padx=12, pady=(0, 10))
+        for symbol in self.offered_diagnostic_symbols:
+            definition = self._symbol_by_meaning[symbol]
+            listbox.insert(ui.END, f"{definition.glyph} {definition.name}")
+        if self.offered_diagnostic_symbols:
+            listbox_selection.set(listbox, [0])
+        self._focus_overlay_widget(dialog, listbox)
+
+        def apply_choice() -> None:
+            selected = listbox.curselection()
+            if not selected:
+                return
+            symbol = self.offered_diagnostic_symbols[int(selected[0])]
+            self._toggle_diagnostic_symbol_at(target, symbol)
+            dialog.destroy()
+
+        bind_action(dialog_keys(dialog), ENTER, apply_choice, binding_id="dialog.confirm")
+
+        button_row = tui.Frame(dialog)
+        button_row.pack(fill="x", padx=12, pady=(0, 12))
+        apply_button = tui.Button(button_row, text="Übernehmen", command=apply_choice)
+        apply_button.pack(side="right")
+        self._attach_hover_help(apply_button, label="Ausgewaehltes Symbol uebernehmen", shortcut=ENTER)
+
+    def _toggle_selected_color(self, color_key: str) -> None:
+        """Schaltet einen Farbpunkt für den aktuell ausgewählten Schüler um (v4).
+
+        Beim Einschalten einer Farbe, für die im Plan noch keine Bedeutung
+        hinterlegt ist, wird die Bedeutung abgefragt -- unabhängig davon, ob
+        andere Schüler die Farbe schon tragen. So lassen sich auch Pläne
+        nachpflegen, in denen Bedeutungen früher verloren gingen. Die
+        Bedeutung wird ohne History-Eintrag vorab gesetzt und erst mit dem
+        folgenden Toggle gespeichert (``_record_and_save``); ein Abbruch des
+        Dialogs speichert nichts.
+
+        Args:
+            color_key: Schlüssel des umzuschaltenden Farbpunkts.
+        """
+        if not self.current_plan or not self.current_plan_path:
+            return
+        student = self._selected_student("Farbpunkte")  # nur Schüler:innen (Einzelauswahl, benannt)
+        if student is None or self._report_if_locked(student):
+            return
+        currently_active = color_key in student.diagnostic.color_tags
+        requires_meaning = (not currently_active) and (not palette_meaning(self.current_plan, color_key))
+        color_label, _hex_color = palette_color(self._color_by_key, color_key)
+        if requires_meaning:
+            meaning = simpledialog.askstring(
+                "Bedeutung für Farbe", f"Was bedeutet {color_label} in diesem Plan?", parent=self
+            )
+            if meaning is None:
+                self.status_var.set("Farbpunkt abgebrochen")
+                self.canvas.focus_set()
+                return
+            clean = meaning.strip()
+            if not clean:
+                self.status_var.set("Bedeutung darf nicht leer sein")
+                self.canvas.focus_set()
+                return
+            # Set palette meaning on the current plan (direct v4 usecase call), then save via toggle
+            updated_plan = set_palette_meaning(self.current_plan, color_key, clean)
+            self._replace_current_plan(updated_plan)
+        self._controller.dispatch(ToggleColorIntent(student_id=student.student_id, color_key=color_key))
+        self.canvas.focus_set()
+
+    def set_selected_permanent_absence(self, absent: bool | None) -> None:
+        """Einzige GUI-Aktion für "dauerhaft abwesend" (Häkchen im Detail-Panel und Bearbeiten-Menü).
+
+        Ziel ist die Person aus ``_selected_student`` (Raster: markierter Tisch,
+        Datenansicht: ausgewählte Zeile). Ausstehende Feld-Eingaben werden vorher
+        gespeichert, damit der Undo-Schritt sauber getrennt bleibt.
+
+        Args:
+            absent: Gewünschter Zustand; ``None`` schaltet um.
+        """
+        student = self._selected_student(PERMANENT_ABSENCE_LABEL)
+        if student is None:
+            return
+        target = (not is_permanently_absent(student)) if absent is None else absent
+        if target == is_permanently_absent(student):
+            return
+        self._commit_pending_edits()
+        self._controller.dispatch(SetPermanentlyAbsentIntent(student_id=student.student_id, absent=target))
+        state_text = PERMANENT_ABSENCE_LABEL if target else "wieder dabei"
+        self.status_var.set(f"{student.display_name()}: {state_text}")
+
+    def delete_selected_desk(self) -> None:
+        """Löscht alle Schüler in der aktuellen Auswahl (v4)."""
+        if not self.current_plan or not self.current_plan_path:
+            return
+        targets = self.selection.cells()
+        ts = self.current_plan.classroom.teacher_seat
+        has_teacher = any(ts.x == x and ts.y == y for x, y in targets)
+        if has_teacher:
+            self.status_var.set("Lehrertisch kann nicht geloescht werden")
+        students = (self.current_plan.student_at(x, y) for x, y in targets)
+        student_ids = tuple(student.student_id for student in students if student is not None)
+        if student_ids:
+            self._controller.dispatch(DeleteStudentsIntent(student_ids=student_ids))
+        self.canvas.focus_set()
+        self._set_selection_single(*self.selection.anchor_cell())
+
+    def set_selected_as_teacher_desk(self) -> None:
+        """Verschiebt den Lehrertisch auf die aktuell ausgewählte Zelle (v4)."""
+        if not self.current_plan or not self.current_plan_path:
+            return
+        x, y = self.selected_cell
+        # Pre-check out-of-bounds using the usecase result
+        from kartograph.core.usecases.v4.student_usecases import move_teacher_seat
+        moved_plan = move_teacher_seat(self.current_plan, x, y)
+        out_of_bounds = self._count_out_of_bounds_desks(moved_plan)
+        if out_of_bounds > 0:
+            proceed = messagebox.askyesno(
+                "Warnung",
+                f"Nach dem Verschieben des Lehrertischs waeren {out_of_bounds} Schuelertische ausserhalb des aktuellen Canvas-Bereichs (+/-{self.canvas_radius}) und damit unsichtbar. Trotzdem fortfahren?",
+                parent=self,
+            )
+            if not proceed:
+                return
+        self._controller.dispatch(SetTeacherSeatIntent(x=x, y=y))
+        self.canvas.focus_set()
+        self._set_selection_single(0, 0)
+        self.center_on_cell(0, 0)
+
+    def handle_escape(self) -> None:
+        """Verarbeitet die Escape-Taste kontextabhängig via HSM-Kontrakt.
+
+        Ein aufgedecktes Tischdetails-Panel zählt wie ein Popup (schließt
+        auf das erste Escape), aber erst nachdem eine laufende
+        Namensbearbeitung beendet wurde — sonst würde "Popup schließen"
+        Vorrang vor "Inline-Editor verlassen" bekommen und die Details
+        würden übersprungen, obwohl der Nutzer nur den Namenseditor
+        verlassen wollte.
+        """
+        has_inline_editor = self.interaction_mode == NAME_EDITING
+        details_revealed = self._desk_detail_state is not None
+        # Jüngstes Overlay mit Toplevel ausser TRANSIENT, Menü-Popups eingeschlossen
+        # (früher PopupPolicyRegistry.active_popup()).
+        popup = topmost_window(self.tk_root)
+        has_popup = popup is not None or (details_revealed and not has_inline_editor)
+        has_parent_state = self.editor_view.winfo_ismapped()
+        action = self._hsm_contract.resolve_escape_action(
+            has_popup=has_popup, has_inline_editor=has_inline_editor, has_parent_state=has_parent_state
+        )
+        if action == ESCAPE_CLOSE_POPUP:
+            if popup is not None:
+                self._destroy_tracked_dialog(popup)
+                return
+            self._hide_details()
+            return
+        if action == ESCAPE_EXIT_INLINE_EDITOR:
+            self.exit_name_edit_mode()
+            return
+        if action == ESCAPE_POP_PARENT:
+            self._return_to_plan_list()
+            return
+        self._ensure_list_selection(preferred_path=self.current_plan_path)
+        self.plan_listbox.focus_set()

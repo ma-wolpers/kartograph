@@ -1,8 +1,8 @@
 """Prinzip F, stage A: app code reaches the file system only through ``bw_gui.files``.
 
-Bound since the bw-gui plan step 4.2 (Kartograph block, part 3). ``app/core`` never
+Bound since the bw-gui plan step 4.2 (Kartograph block, part 3). ``kartograph/core`` never
 imports ``bw_gui`` (``core_import``); it reaches files through the repository ports.
-The entry script ``kartograph.py`` lies outside ``app/`` (bootstrap, exception class 2):
+The entry script ``kartograph.py`` lies outside ``kartograph/`` (bootstrap, exception class 2):
 it locates the workspace root and writes the bootstrap failure log without ``bw_gui``.
 Queries (``exists``, ``iterdir`` ...) follow in stage B (4.3).
 """
@@ -19,21 +19,21 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_app_has_no_raw_file_access_stage_a():
-    assert find_offenders(REPO_ROOT / "app", STAGE_A, core_dirs=("core",)) == {}, RULE
+    assert find_offenders(REPO_ROOT / "kartograph", STAGE_A, core_dirs=("core",)) == {}, RULE
 
 
 def test_app_has_no_opt_outs():
-    assert opt_outs(REPO_ROOT / "app") == {}
+    assert opt_outs(REPO_ROOT / "kartograph") == {}
 
 
 def test_window_icon_is_found_through_asset_root():
-    from app.adapters.gui.main_window_constants import ASSETS, WINDOW_ICON_NAME
+    from kartograph.adapters.gui.main_window_constants import ASSETS, WINDOW_ICON_NAME
 
     assert ASSETS.path_for_library(WINDOW_ICON_NAME) == REPO_ROOT / "assets" / "kartograph.ico"
 
 
 def test_every_toolbar_icon_is_a_bundled_png():
-    from app.adapters.gui.toolbar_icon_styler import _ICON_FILE_BY_KEY, _TOOLBAR_ICONS
+    from kartograph.adapters.gui.toolbar_icon_styler import _ICON_FILE_BY_KEY, _TOOLBAR_ICONS
 
     assert _TOOLBAR_ICONS.root == REPO_ROOT / "assets" / "toolbar"
     for filename in set(_ICON_FILE_BY_KEY.values()):
@@ -41,7 +41,7 @@ def test_every_toolbar_icon_is_a_bundled_png():
 
 
 def test_startup_log_is_created_under_workspace_temp_logs(tmp_path, monkeypatch):
-    import app.app as app_module
+    import kartograph.app as app_module
 
     root_logger = logging.getLogger()
     monkeypatch.setattr(root_logger, "handlers", list(root_logger.handlers))
@@ -79,7 +79,7 @@ class _FakeFaulthandler:
 
 
 def test_hang_trace_stream_stays_open_until_atexit_cleanup(tmp_path, monkeypatch):
-    import app.app as app_module
+    import kartograph.app as app_module
 
     fake = _FakeFaulthandler()
     hooks = []
@@ -98,7 +98,7 @@ def test_hang_trace_stream_stays_open_until_atexit_cleanup(tmp_path, monkeypatch
 
 
 def test_hang_trace_is_skipped_when_faulthandler_refuses(tmp_path, monkeypatch):
-    import app.app as app_module
+    import kartograph.app as app_module
 
     fake = _FakeFaulthandler()
 

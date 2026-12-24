@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-GUI = Path(__file__).resolve().parents[1] / "app" / "adapters" / "gui"
+GUI = Path(__file__).resolve().parents[1] / "kartograph" / "adapters" / "gui"
 _SHORTCUT_LITERAL = re.compile(r'shortcut="[^"]+"')
 _KEY_IN_LABEL = re.compile(r'label="[^"]*\((?:Strg|Ctrl|Shift|Alt|Entf|Esc|Enter|F\d{1,2})\b[^"]*\)"')
 

@@ -1,8 +1,8 @@
 """Tests für v4 session_usecases."""
 
-from app.core.domain.models_v4 import Session, SessionEntry
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.session_usecases import ensure_session, rename_session_date
+from kartograph.core.domain.models_v4 import Session, SessionEntry
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.session_usecases import ensure_session, rename_session_date
 from tests.conftest import make_plan, make_student
 
 

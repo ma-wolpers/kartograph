@@ -4,20 +4,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.domain.submission_status import (
+from kartograph.core.domain.submission_status import (
     ABSENT_CODEPOINT,
     CatalogSymbolMissing,
     SubmissionStatus,
     resolve_symbol_name,
     submission_symbol_names,
 )
-from app.core.usecases.v4.submission_usecases import (
+from kartograph.core.usecases.v4.submission_usecases import (
     apply_missing_submissions,
     count_submission_statuses_by_student,
     rated_statuses,
     set_submission_status,
 )
-from app.core.usecases.v4.symbol_usecases import record_symbol
+from kartograph.core.usecases.v4.symbol_usecases import record_symbol
 from tests.conftest import make_plan, make_student
 
 DATE = "2026-10-28"

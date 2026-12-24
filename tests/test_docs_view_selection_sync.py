@@ -6,7 +6,7 @@ erfundenen Ersatzes) -- die eigentliche Tk-Anbindung (Fokus, Treeview-
 Selektion) ist nur manuell über die laufende App testbar.
 """
 
-from app.adapters.gui._mixin_docs_view import (
+from kartograph.adapters.gui._mixin_docs_view import (
     _resolve_doc_student_index_for_cell,
     _resolve_grid_cell_for_doc_index,
 )

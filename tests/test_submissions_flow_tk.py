@@ -14,13 +14,13 @@ import zipfile
 from PIL import Image
 import pytest
 
-import app.adapters.gui._mixin_submissions as submissions_module
-from app.adapters.gui.ui_intents import UiIntent
-from app.core.domain.models_v4 import Session, SessionEntry
-from app.core.intents.view_intents import SetEditorSurfaceIntent
+import kartograph.adapters.gui._mixin_submissions as submissions_module
+from kartograph.adapters.gui.ui_intents import UiIntent
+from kartograph.core.domain.models_v4 import Session, SessionEntry
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
 from bw_gui.testing.keys import press_key
 from tests.conftest import make_plan, make_student
-from app.tools.isolated_window import open_isolated_window
+from kartograph.tools.isolated_window import open_isolated_window
 
 DATE = "2026-10-28"
 
@@ -124,8 +124,8 @@ def test_viewer_closes_when_the_plan_is_left(setup):
 
 def test_custom_symbol_on_new_builtin_letter_is_reported_on_open(tmp_path, monkeypatch):
     """Ein eigenes Symbol auf "E" (jetzt ✓) wird beim Öffnen gemeldet; das Formular öffnet sich."""
-    from app.core.domain.models_v4 import CustomSymbolDefinition
-    import app.adapters.gui._mixin_symbol_management_form as form_module
+    from kartograph.core.domain.models_v4 import CustomSymbolDefinition
+    import kartograph.adapters.gui._mixin_symbol_management_form as form_module
 
     plan = make_plan(students=[make_student()])
     plan.custom_symbols["sym1"] = CustomSymbolDefinition(id="sym1", glyph="★", meaning="Eigenes", shortcut="E")

@@ -1,7 +1,7 @@
 """Tests für v4 participation_usecases."""
 
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.participation_usecases import set_participation_rating
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.participation_usecases import set_participation_rating
 from tests.conftest import make_plan, make_student
 
 

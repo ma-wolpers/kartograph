@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from app.tools.migrate_v3_to_v4 import migrate_file, migrate_plan
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.tools.migrate_v3_to_v4 import migrate_file, migrate_plan
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
 
 
 # ---------------------------------------------------------------------------
@@ -278,7 +278,7 @@ class TestMigrateAndDeserialize:
         assert len(plan.documentation.sessions) == 1
 
     def test_student_ids_are_valid_student_ids(self, v3_plan):
-        from app.core.domain.student_id import StudentId
+        from kartograph.core.domain.student_id import StudentId
         v4_dict = migrate_plan(v3_plan)
         plan = deserialize_plan(v4_dict)
         for s in plan.classroom.students:

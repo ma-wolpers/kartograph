@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from app.infrastructure.symbol_config_loader import DEFAULT_COMPETENCES_PATH, DEFAULT_SYMBOLS_PATH, load_catalog
+from kartograph.infrastructure.symbol_config_loader import DEFAULT_COMPETENCES_PATH, DEFAULT_SYMBOLS_PATH, load_catalog
 
 # Testdateien, die alle eingebauten Einträge schon "kennen" -- sonst ergänzt der
 # Loader sie (gewolltes Verhalten, eigens getestet in test_merge_*).

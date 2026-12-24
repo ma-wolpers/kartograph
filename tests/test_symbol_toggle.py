@@ -1,6 +1,6 @@
 """Tests für die Toggle-Sequenz-Regel (Diagnose zykelt, Doku ist binär)."""
 
-from app.core.domain.symbol_toggle import next_symbol_toggle_strength
+from kartograph.core.domain.symbol_toggle import next_symbol_toggle_strength
 
 
 class TestDiagnosticCycle:

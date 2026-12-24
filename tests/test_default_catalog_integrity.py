@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-DEFAULT_COMPETENCES_PATH = Path(__file__).resolve().parents[1] / "app" / "infrastructure" / "default_competences.json"
+DEFAULT_COMPETENCES_PATH = Path(__file__).resolve().parents[1] / "kartograph" / "infrastructure" / "default_competences.json"
 _ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$")
 
 

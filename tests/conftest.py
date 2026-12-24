@@ -13,9 +13,9 @@ from bw_gui.testing.external_open import RecordingOpener, block_real_external_op
 from bw_gui.files import configure_app
 from bw_gui.files.context import reset_app_context
 
-from app.infrastructure.exporters.export_service import EXPORT_KINDS
+from kartograph.infrastructure.exporters.export_service import EXPORT_KINDS
 
-from app.core.domain.models_v4 import (
+from kartograph.core.domain.models_v4 import (
     Classroom,
     DiagnosticProfile,
     DocumentationBlock,
@@ -26,7 +26,7 @@ from app.core.domain.models_v4 import (
     Student,
     TeacherSeat,
 )
-from app.core.domain.student_id import StudentId
+from kartograph.core.domain.student_id import StudentId
 
 
 def make_plan(
@@ -109,8 +109,8 @@ def make_plan_repository(backup_root, on_backup_error=None):
         on_backup_error: Fehlerweg; Standard: Fehler laut weiterreichen, damit ein
             Test nie still an einer kaputten Sicherung vorbeiläuft.
     """
-    from app.infrastructure.repositories.plan_backup import PlanBackupWriter
-    from app.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
+    from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
+    from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 
     def _raise(error):
         raise error

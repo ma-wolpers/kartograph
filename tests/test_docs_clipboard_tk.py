@@ -9,17 +9,17 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui.docs_table_model import NACHNAME_KEY, NOTES_KEY, grade_column_key
-from app.adapters.gui.ui_intents import UiIntent
-from app.core.domain.data_view_areas import DataArea
-from app.core.domain.grade_scale import scale_for
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.note_intents import SetNotesIntent
-from app.core.intents.session_intents import ClearDocEntryIntent
-from app.core.intents.symbol_intents import RecordDocumentationSymbolIntent
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui.docs_table_model import NACHNAME_KEY, NOTES_KEY, grade_column_key
+from kartograph.adapters.gui.ui_intents import UiIntent
+from kartograph.core.domain.data_view_areas import DataArea
+from kartograph.core.domain.grade_scale import scale_for
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.note_intents import SetNotesIntent
+from kartograph.core.intents.session_intents import ClearDocEntryIntent
+from kartograph.core.intents.symbol_intents import RecordDocumentationSymbolIntent
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 from bw_gui.runtime import MemoryTextClipboard
 
 

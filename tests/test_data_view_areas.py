@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.core.domain.data_view_areas import (
+from kartograph.core.domain.data_view_areas import (
     DEFAULT_VISIBLE_AREAS,
     DataArea,
     can_enable,
@@ -11,7 +11,7 @@ from app.core.domain.data_view_areas import (
     visible_areas_for,
     with_area,
 )
-from app.core.domain.settings import KartographSettings
+from kartograph.core.domain.settings import KartographSettings
 
 DOKU, NOTIZEN, NOTEN = DataArea.DOKU, DataArea.NOTIZEN, DataArea.NOTEN
 

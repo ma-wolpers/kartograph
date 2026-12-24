@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-import app.adapters.gui._mixin_menu as menu_module
-from app.adapters.gui._mixin_menu import MenuMixin
-from app.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
-from app.core.intents.grade_intents import SetGradeScaleIntent
+import kartograph.adapters.gui._mixin_menu as menu_module
+from kartograph.adapters.gui._mixin_menu import MenuMixin
+from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
+from kartograph.core.intents.grade_intents import SetGradeScaleIntent
 from tests.conftest import make_plan, make_student
 
 

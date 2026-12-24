@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.adapters.gui.docs_clipboard import CopiedDocEntry, entry_to_paste
-from app.core.domain.models_v4 import SessionEntry
-from app.core.usecases.v4.session_usecases import set_entry
+from kartograph.adapters.gui.docs_clipboard import CopiedDocEntry, entry_to_paste
+from kartograph.core.domain.models_v4 import SessionEntry
+from kartograph.core.usecases.v4.session_usecases import set_entry
 from tests.conftest import make_plan, make_student
 
 DATE = "2026-03-02"

@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui.ui_intents import UiIntent
-from app.core.domain.data_view_areas import DataArea
-from app.core.domain.settings import KartographSettings
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.note_intents import SetNotesIntent
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.adapters.gui.ui_intents import UiIntent
+from kartograph.core.domain.data_view_areas import DataArea
+from kartograph.core.domain.settings import KartographSettings
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.note_intents import SetNotesIntent
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 from bw_gui.widgets.data_grid import Region
 
 
@@ -170,7 +170,7 @@ def test_delete_note_column_after_confirmation(notes_window, monkeypatch):
     app = notes_window
     app._add_note_column("Weg damit", "text", None)
     app.tk_root.update()
-    monkeypatch.setattr("app.adapters.gui._mixin_note_dialogs.messagebox.askyesno", lambda *a, **k: True)
+    monkeypatch.setattr("kartograph.adapters.gui._mixin_note_dialogs.messagebox.askyesno", lambda *a, **k: True)
     app.delete_note_column_dialog()
     app.tk_root.update()
     assert app.current_plan.note_columns == []

@@ -1,9 +1,9 @@
-"""Tests für die gemeinsamen Paletten-Ableitungen in ``app/core/domain/color_order.py``."""
+"""Tests für die gemeinsamen Paletten-Ableitungen in ``kartograph/core/domain/color_order.py``."""
 
 from __future__ import annotations
 
-from app.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
-from app.core.domain.color_order import (
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE
+from kartograph.core.domain.color_order import (
     FALLBACK_COLOR_HEX,
     order_color_keys,
     palette_by_key,

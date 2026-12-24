@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.domain.models_v4 import (
+from kartograph.core.domain.models_v4 import (
     DiagnosticProfile,
     GroupSeat,
     Session,
     SessionEntry,
     TableGroup,
 )
-from app.core.domain.student_clipboard import StudentClipboard
-from app.core.domain.student_id import StudentId
+from kartograph.core.domain.student_clipboard import StudentClipboard
+from kartograph.core.domain.student_id import StudentId
 from tests.conftest import make_plan, make_student
 
 

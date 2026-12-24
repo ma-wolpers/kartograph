@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.core.domain.grade_scale import (
+from kartograph.core.domain.grade_scale import (
     GRADE_SCALES,
     SCALE_POINTS_0_15,
     SCALE_SCHOOL_1_6,

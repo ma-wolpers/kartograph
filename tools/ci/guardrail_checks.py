@@ -80,7 +80,7 @@ def _check_runtime_shortcut_integration(errors: list[str]) -> None:
         errors,
     )
 
-    intent_defs = _read("app/adapters/gui/ui_intents.py")
+    intent_defs = _read("kartograph/adapters/gui/ui_intents.py")
     _require_substring(
         intent_defs,
         "OPEN_SHORTCUT_RUNTIME_DEBUG",
@@ -94,7 +94,7 @@ def _check_runtime_shortcut_integration(errors: list[str]) -> None:
         errors,
     )
 
-    shortcut_mixin = _read("app/adapters/gui/_mixin_shortcuts.py")
+    shortcut_mixin = _read("kartograph/adapters/gui/_mixin_shortcuts.py")
     _require_substring(
         shortcut_mixin,
         "UiIntent.OPEN_SHORTCUT_RUNTIME_DEBUG: lambda: self.open_shortcut_runtime_debug_dialog(),",
@@ -117,7 +117,7 @@ def _check_shared_ui_contracts(errors: list[str]) -> None:
     """
 
     main_window = _read_main_window_module_group()
-    source_label = "app/adapters/gui/main_window.py (+ _mixin_*.py)"
+    source_label = "kartograph/adapters/gui/main_window.py (+ _mixin_*.py)"
 
     required_snippets = (
         "from bw_gui.dialogs import open_tabbed_settings_dialog as open_shared_tabbed_settings_dialog",
@@ -255,7 +255,7 @@ def _check_shared_contracts_come_from_bw_gui(errors: list[str]) -> None:
     """
     if (ROOT / "bw_libs").exists():
         errors.append("bw_libs/: removed for good; import shared contracts from bw_gui directly")
-    scanned = [*_iter_python_files_under(("app", "tests")), "kartograph.py"]
+    scanned = [*_iter_python_files_under(("kartograph", "tests")), "kartograph.py"]
     for rel_path in scanned:
         source = _read(rel_path)
         for marker in ("bw_libs", "ensure_bw_gui_on_path"):
@@ -278,5 +278,5 @@ def _check_no_raw_tk_state_bitmasks(errors: list[str]) -> None:
         sys.path.insert(0, str(ROOT))
     from bw_gui.testing.tk_state_guard import RULE, find_offenders
 
-    for rel_path, lines in find_offenders(ROOT / "app").items():
+    for rel_path, lines in find_offenders(ROOT / "kartograph").items():
         errors.append(f"{rel_path}:{','.join(map(str, lines))}: {RULE}")

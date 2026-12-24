@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import pytest
 
-from app.application.app_state import AppState
-from app.application.handlers.note_handlers import (
+from kartograph.application.app_state import AppState
+from kartograph.application.handlers.note_handlers import (
     handle_add_note_column,
     handle_delete_note_column,
     handle_set_note_value,
 )
-from app.core.domain.note_column_kinds import NOTE_VALUE_KINDS, format_date_value, parse_date_input, parse_note_value
-from app.core.intents.note_intents import AddNoteColumnIntent, DeleteNoteColumnIntent, SetNoteValueIntent
-from app.core.usecases.v4.note_usecases import add_note_column
-from app.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from app.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.core.domain.note_column_kinds import NOTE_VALUE_KINDS, format_date_value, parse_date_input, parse_note_value
+from kartograph.core.intents.note_intents import AddNoteColumnIntent, DeleteNoteColumnIntent, SetNoteValueIntent
+from kartograph.core.usecases.v4.note_usecases import add_note_column
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR
 from tests.test_plan_save_debounce import _make_ctx

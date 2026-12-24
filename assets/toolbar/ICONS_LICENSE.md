@@ -10,7 +10,7 @@ hier erfolgt freiwillig zur Nachvollziehbarkeit.
 Die Original-SVGs wurden mit Kopie des Original-`color`-Werts (Schwarz) auf
 24x24px gerendert und 1:1 als PNG mit Alphakanal exportiert. Das Einfaerben
 auf die jeweilige Theme-Vordergrundfarbe passiert danach zur Laufzeit durch
-`bw_gui.theming.icon_button()` (siehe `app/adapters/gui/toolbar_icon_styler.py`).
+`bw_gui.theming.icon_button()` (siehe `kartograph/adapters/gui/toolbar_icon_styler.py`).
 
 ## Datei -> Tabler-Icon-Name
 

@@ -1,9 +1,9 @@
 """Tests für v4 student_usecases."""
 
 
-from app.core.domain.models_v4 import GroupSeat, Session, SessionEntry, TableGroup
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.student_usecases import (
+from kartograph.core.domain.models_v4 import GroupSeat, Session, SessionEntry, TableGroup
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.student_usecases import (
     create_student,
     delete_student,
     move_student,

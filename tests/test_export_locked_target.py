@@ -22,10 +22,10 @@ import pytest
 from bw_gui.dialogs.export_feedback import export_error_text
 from bw_gui.files import FileLockedError, apply_export_settings
 
-from app.core.domain.models_v4 import GroupSeat, TableGroup
-from app.infrastructure.exporters.export_service import export_through_service
-from app.infrastructure.exporters.namenfit_csv_exporter import export_namenfit_csv
-from app.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
+from kartograph.core.domain.models_v4 import GroupSeat, TableGroup
+from kartograph.infrastructure.exporters.export_service import export_through_service
+from kartograph.infrastructure.exporters.namenfit_csv_exporter import export_namenfit_csv
+from kartograph.infrastructure.exporters.student_png_zip_exporter import export_student_pngs_zip
 from tests.conftest import make_plan, make_student
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Sperre wie ein PDF-Betrachter nur unter Windows")

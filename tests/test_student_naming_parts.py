@@ -7,7 +7,7 @@ Trennung in vorderen/hinteren Teil und den Umbruch für schmale Ansichten
 
 import pytest
 
-from app.core.domain.student_naming import (
+from kartograph.core.domain.student_naming import (
     compute_display_name_parts,
     compute_display_names,
     fit_name_to_width,

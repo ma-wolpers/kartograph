@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.core.domain.grid_symbol_filter import hidden_from_selection, visible_grid_symbols
+from kartograph.core.domain.grid_symbol_filter import hidden_from_selection, visible_grid_symbols
 
 REFERENCE = ["Beteiligung", "Konzentration", "Abwesend"]
 

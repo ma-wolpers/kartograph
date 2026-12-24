@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from app.adapters.gui.docs_cell_editing import CellEditTarget, cell_text, commit_cell_text
-from app.adapters.gui.docs_table_model import NOTES_KEY, grade_column_key, note_column_key
-from app.core.intents.grade_intents import RecordGradeIntent
-from app.core.intents.note_intents import SetNotesIntent, SetNoteValueIntent
-from app.core.usecases.v4.grade_usecases import add_grade_column
-from app.core.usecases.v4.note_usecases import add_note_column
+from kartograph.adapters.gui.docs_cell_editing import CellEditTarget, cell_text, commit_cell_text
+from kartograph.adapters.gui.docs_table_model import NOTES_KEY, grade_column_key, note_column_key
+from kartograph.core.intents.grade_intents import RecordGradeIntent
+from kartograph.core.intents.note_intents import SetNotesIntent, SetNoteValueIntent
+from kartograph.core.usecases.v4.grade_usecases import add_grade_column
+from kartograph.core.usecases.v4.note_usecases import add_note_column
 from tests.conftest import make_plan, make_student
 
 

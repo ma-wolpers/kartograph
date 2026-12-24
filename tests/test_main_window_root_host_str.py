@@ -1,4 +1,4 @@
-from app.adapters.gui.main_window import KartographMainWindow
+from kartograph.adapters.gui.main_window import KartographMainWindow
 
 
 class _FakeRoot:

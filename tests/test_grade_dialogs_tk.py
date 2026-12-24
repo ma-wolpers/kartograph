@@ -10,11 +10,11 @@ from __future__ import annotations
 
 import pytest
 
-from app.adapters.gui.docs_table_model import grade_column_key
-from app.adapters.gui.ui_intents import UiIntent
-from app.core.domain.models_v4 import GradeColumn
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
+from kartograph.adapters.gui.docs_table_model import grade_column_key
+from kartograph.adapters.gui.ui_intents import UiIntent
+from kartograph.core.domain.models_v4 import GradeColumn
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
 from tests.conftest import make_plan, make_student
 
 

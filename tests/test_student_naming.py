@@ -1,6 +1,6 @@
 """Tests für compute_display_names() (Namensformat + Eindeutigkeits-Modus)."""
 
-from app.core.domain.student_naming import compute_display_names
+from kartograph.core.domain.student_naming import compute_display_names
 from tests.conftest import make_student
 
 # Namensvettern-Beispiel aus der Feature-Anfrage: Paul Möller, Paul Müller,

@@ -1,7 +1,7 @@
 """Tests für v4 note_usecases."""
 
-from app.core.domain.student_id import StudentId
-from app.core.usecases.v4.note_usecases import set_notes
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.v4.note_usecases import set_notes
 from tests.conftest import make_plan, make_student
 
 

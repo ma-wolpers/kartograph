@@ -14,42 +14,42 @@ from datetime import date
 from pathlib import Path
 
 
-from app.application.app_controller import KartographAppController
-from app.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
-from app.application.app_state import AppState, EditorSurface, InteractionMode
-from app.application.handler_context import HandlerContext
-from app.application.handlers.note_handlers import handle_set_notes
-from app.application.handlers.snapshot_handlers import (
+from kartograph.application.app_controller import KartographAppController
+from kartograph.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
+from kartograph.application.app_state import AppState, EditorSurface, InteractionMode
+from kartograph.application.handler_context import HandlerContext
+from kartograph.application.handlers.note_handlers import handle_set_notes
+from kartograph.application.handlers.snapshot_handlers import (
     handle_create_snapshot,
     handle_delete_snapshot,
     handle_rename_snapshot,
     handle_restore_snapshot,
 )
-from app.application.handlers.edit_handlers import (
+from kartograph.application.handlers.edit_handlers import (
     handle_copy_selection,
     handle_cut_selection,
     handle_paste_selection,
     handle_redo,
     handle_undo,
 )
-from app.application.handlers.custom_symbol_handlers import (
+from kartograph.application.handlers.custom_symbol_handlers import (
     handle_add_custom_symbol,
     handle_delete_custom_symbol,
     handle_update_custom_symbol,
 )
-from app.application.handlers.grade_handlers import (
+from kartograph.application.handlers.grade_handlers import (
     handle_add_grade_column,
     handle_delete_grade_column,
     handle_record_grade,
     handle_set_grade_scale,
 )
-from app.application.handlers.participation_handlers import handle_set_participation_rating
-from app.application.handlers.navigation_handlers import (
+from kartograph.application.handlers.participation_handlers import handle_set_participation_rating
+from kartograph.application.handlers.navigation_handlers import (
     handle_clear_selection,
     handle_move_selection,
     handle_select_cell,
 )
-from app.application.handlers.plan_handlers import (
+from kartograph.application.handlers.plan_handlers import (
     handle_archive_plan,
     handle_create_plan,
     handle_delete_plan,
@@ -58,62 +58,62 @@ from app.application.handlers.plan_handlers import (
     handle_rename_plan,
     handle_restore_plan,
 )
-from app.application.handlers.session_handlers import (
+from kartograph.application.handlers.session_handlers import (
     handle_add_session,
     handle_go_to_today,
     handle_navigate_session,
 )
-from app.application.handlers.student_handlers import (
+from kartograph.application.handlers.student_handlers import (
     handle_create_student,
     handle_delete_students,
     handle_rename_student,
     handle_set_nickname,
 )
-from app.application.handlers.view_handlers import (
+from kartograph.application.handlers.view_handlers import (
     handle_open_settings,
     handle_reset_view,
     handle_update_settings,
     handle_zoom_in,
     handle_zoom_out,
 )
-from app.core.domain.models_v4 import Seat, Session, SessionEntry
-from app.core.domain.plan_history import PlanHistory
-from app.core.domain.plan_selection import RectSelection
-from app.core.domain.settings import KartographSettings
-from app.core.domain.student_id import StudentId
-from app.core.intents.note_intents import SetNotesIntent
-from app.core.intents.snapshot_intents import (
+from kartograph.core.domain.models_v4 import Seat, Session, SessionEntry
+from kartograph.core.domain.plan_history import PlanHistory
+from kartograph.core.domain.plan_selection import RectSelection
+from kartograph.core.domain.settings import KartographSettings
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.intents.note_intents import SetNotesIntent
+from kartograph.core.intents.snapshot_intents import (
     CreateSnapshotIntent,
     DeleteSnapshotIntent,
     RenameSnapshotIntent,
     RestoreSnapshotIntent,
 )
-from app.core.intents.edit_intents import (
+from kartograph.core.intents.edit_intents import (
     CopySelectionIntent,
     CutSelectionIntent,
     PasteSelectionIntent,
     RedoIntent,
     UndoIntent,
 )
-from app.core.intents.custom_symbol_intents import (
+from kartograph.core.intents.custom_symbol_intents import (
     AddCustomSymbolIntent,
     DeleteCustomSymbolIntent,
     UpdateCustomSymbolIntent,
 )
-from app.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
-from app.core.intents.grade_intents import (
+from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
+from kartograph.core.intents.grade_intents import (
     AddGradeColumnIntent,
     DeleteGradeColumnIntent,
     RecordGradeIntent,
     SetGradeScaleIntent,
 )
-from app.core.intents.participation_intents import SetParticipationRatingIntent
-from app.core.intents.navigation_intents import (
+from kartograph.core.intents.participation_intents import SetParticipationRatingIntent
+from kartograph.core.intents.navigation_intents import (
     ClearSelectionIntent,
     MoveSelectionIntent,
     SelectCellIntent,
 )
-from app.core.intents.plan_intents import (
+from kartograph.core.intents.plan_intents import (
     ArchivePlanIntent,
     CreatePlanIntent,
     DeletePlanIntent,
@@ -122,15 +122,15 @@ from app.core.intents.plan_intents import (
     RenamePlanIntent,
     RestorePlanIntent,
 )
-from app.core.intents.session_intents import AddSessionIntent, GoToTodayIntent, NavigateSessionIntent
-from app.core.intents.student_intents import (
+from kartograph.core.intents.session_intents import AddSessionIntent, GoToTodayIntent, NavigateSessionIntent
+from kartograph.core.intents.student_intents import (
     CreateStudentIntent,
     DeleteStudentsIntent,
     MoveStudentIntent,
     RenameStudentIntent,
     SetNicknameIntent,
 )
-from app.core.intents.view_intents import (
+from kartograph.core.intents.view_intents import (
     OpenSettingsIntent,
     ResetViewIntent,
     SetEditorSurfaceIntent,
@@ -151,7 +151,7 @@ class FakePlanRepository:
     ARCHIVE_DIRNAME = "ALT"
 
     def __init__(self, plans: dict[Path, object] | None = None) -> None:
-        from app.core.domain.models_v4 import Classroom, PlanMeta, SeatingPlan, TeacherSeat
+        from kartograph.core.domain.models_v4 import Classroom, PlanMeta, SeatingPlan, TeacherSeat
         self._plans: dict[Path, object] = plans or {}
         self._SeatingPlan = SeatingPlan
         self._PlanMeta = PlanMeta
@@ -1823,7 +1823,7 @@ class TestKartographAppController:
     # --- Alle Intent-Typen registriert ----------------------------------------
 
     def test_all_intents_from_package_are_registered(self):
-        import app.core.intents as pkg
+        import kartograph.core.intents as pkg
 
         ctrl, _ = self._make_controller()
         registered = set(ctrl._registry.registered_types())
@@ -1855,7 +1855,7 @@ class TestKartographAppController:
         assert received[0].current_plan is plan
 
     def test_dispatch_unknown_intent_does_not_call_callback(self):
-        from app.core.intents.base import Intent
+        from kartograph.core.intents.base import Intent
         from dataclasses import dataclass
 
         @dataclass(frozen=True)

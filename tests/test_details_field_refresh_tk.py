@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import pytest
 
-from app.core.intents.edit_intents import UndoIntent
-from app.core.intents.note_intents import SetNotesIntent
-from app.core.intents.student_intents import RenameStudentIntent
-from app.core.intents.view_intents import SetEditorSurfaceIntent
-from app.tools.isolated_window import open_isolated_window
-from app.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.core.intents.edit_intents import UndoIntent
+from kartograph.core.intents.note_intents import SetNotesIntent
+from kartograph.core.intents.student_intents import RenameStudentIntent
+from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
+from kartograph.tools.isolated_window import open_isolated_window
+from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
 
 
 @pytest.fixture
