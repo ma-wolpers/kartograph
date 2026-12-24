@@ -29,7 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from bw_gui.files import AssetRoot, atomic_write_json, read_json_or_default
+from bw_gui.files import AssetRoot, atomic_write_json, query, read_json_or_default
 
 ItemIdentity = Callable[[dict], "str | None"]
 AdmitNew = Callable[[dict, list], "str | None"]
@@ -159,7 +159,7 @@ def load_working_copy(path: Path, spec: WorkingCopySpec) -> WorkingCopy:
         ValueError: *path* ist die Standarddatei selbst (Invariante).
     """
     _reject_default_path(path, spec)
-    if not path.exists():
+    if not query.exists(path):
         return _merged(WorkingCopy(reset_working_copy(path, spec), []), spec)
     payload = read_json_or_default(path, None, tolerate={"missing", "unreadable", "invalid"})
     if not isinstance(payload, dict) or not isinstance(payload.get(spec.list_key), list):
@@ -242,5 +242,5 @@ def _reject_default_path(path: Path, spec: WorkingCopySpec) -> None:
     Raises:
         ValueError: *path* ist die Standarddatei (:func:`default_path`).
     """
-    if path.resolve() == default_path(spec).resolve():
+    if query.real_path(path) == query.real_path(default_path(spec)):
         raise ValueError(f"{path} ist die Standarddatei, nicht die Arbeitskopie")

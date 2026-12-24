@@ -24,7 +24,9 @@ from bw_gui.files import (
     atomic_write_json,
     delete_file,
     ensure_dir,
+    find_files,
     move,
+    query,
     read_json,
     read_json_or_default,
 )
@@ -110,7 +112,7 @@ class JsonSeatingPlanRepositoryV4:
         """
         ensure_dir(plans_dir)
         plans: list[tuple[Path, SeatingPlan]] = []
-        for path in sorted(plans_dir.glob("*.json")):
+        for path in find_files(plans_dir, "*.json"):
             try:
                 plans.append((path, self.load_plan(path)))
             except Exception:
@@ -134,10 +136,8 @@ class JsonSeatingPlanRepositoryV4:
             Dateiname sortiert; ``[]``, wenn kein Archiv-Unterordner existiert.
         """
         archive_dir = self._archive_dir(plans_dir)
-        if not archive_dir.exists():
-            return []
         plans: list[tuple[Path, SeatingPlan]] = []
-        for path in sorted(archive_dir.glob("*.json")):
+        for path in find_files(archive_dir, "*.json"):  # fehlender Ordner → []
             try:
                 plans.append((path, self.load_plan(path)))
             except Exception:
@@ -285,7 +285,7 @@ class JsonSeatingPlanRepositoryV4:
         """
         ensure_dir(plans_dir)
         plan_path, clean_name = self._new_plan_path(plans_dir, plan_name)
-        if plan_path.exists() and not overwrite:
+        if query.exists(plan_path) and not overwrite:
             raise FileExistsError(f"Plandatei existiert bereits: {plan_path.name}")
         now = _now_iso()
         plan = SeatingPlan(
@@ -329,7 +329,7 @@ class JsonSeatingPlanRepositoryV4:
         target_path = source_path.with_name(f"{self._slugify(target_name)}.json")
         plan.meta.name = target_name
 
-        if target_path != source_path and target_path.exists() and not overwrite:
+        if target_path != source_path and query.exists(target_path) and not overwrite:
             raise FileExistsError(f"Plandatei existiert bereits: {target_path.name}")
 
         if target_path == source_path:
@@ -350,7 +350,7 @@ class JsonSeatingPlanRepositoryV4:
         Raises:
             FileNotFoundError: Wenn die Datei nicht existiert.
         """
-        if not plan_path.exists():
+        if not query.exists(plan_path):
             raise FileNotFoundError(f"Plandatei nicht gefunden: {plan_path.name}")
         delete_file(plan_path)
 
@@ -376,11 +376,11 @@ class JsonSeatingPlanRepositoryV4:
         """
         if plan_path.parent.name == self.ARCHIVE_DIRNAME:
             raise ValueError(f"Plan liegt bereits im Archiv: {plan_path.name}")
-        if not plan_path.exists():
+        if not query.exists(plan_path):
             raise FileNotFoundError(f"Plandatei nicht gefunden: {plan_path.name}")
 
         target_path = self._archive_dir(plan_path.parent) / plan_path.name
-        if target_path.exists():
+        if query.exists(target_path):
             raise FileExistsError(f"Im Archiv liegt bereits eine Datei mit diesem Namen: {target_path.name}")
 
         move(plan_path, target_path)
@@ -408,11 +408,11 @@ class JsonSeatingPlanRepositoryV4:
         plans_dir = plan_path.parent.parent
         if self._archive_dir(plans_dir) != plan_path.parent:
             raise ValueError(f"Plan liegt nicht im Archiv: {plan_path.name}")
-        if not plan_path.exists():
+        if not query.exists(plan_path):
             raise FileNotFoundError(f"Plandatei nicht gefunden: {plan_path.name}")
 
         target_path = plans_dir / plan_path.name
-        if target_path.exists():
+        if query.exists(target_path):
             raise FileExistsError(f"Es existiert bereits ein Plan mit diesem Namen: {target_path.name}")
 
         move(plan_path, target_path)
@@ -439,7 +439,7 @@ class JsonSeatingPlanRepositoryV4:
         clone.plan_id = uuid.uuid4().hex
         clone.meta.name = target_name.strip() or source.meta.name
         target_path = source_path.with_name(f"{self._slugify(clone.meta.name)}.json")
-        if target_path.exists() and not overwrite:
+        if query.exists(target_path) and not overwrite:
             raise FileExistsError(f"Plandatei existiert bereits: {target_path.name}")
         self.save_plan(clone, target_path)
         return target_path, clone
@@ -457,7 +457,7 @@ class JsonSeatingPlanRepositoryV4:
         Returns:
             True, wenn die Zieldatei bereits existiert.
         """
-        return self._new_plan_path(plans_dir, name)[0].exists()
+        return query.exists(self._new_plan_path(plans_dir, name)[0])
 
     def _new_plan_path(self, plans_dir: Path, plan_name: str) -> tuple[Path, str]:
         """Zieldatei und bereinigter Anzeigename eines neuen Plans (einzige Namensregel für „Neu“).
@@ -484,7 +484,7 @@ class JsonSeatingPlanRepositoryV4:
             Dateinamen bereits existiert.
         """
         target_path = source_path.with_name(f"{self._slugify(name)}.json")
-        return target_path != source_path and target_path.exists()
+        return target_path != source_path and query.exists(target_path)
 
     # ------------------------------------------------------------------
     # Intern

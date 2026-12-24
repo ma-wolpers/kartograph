@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from bw_gui.files import query
+
 from kartograph.core.domain.grade_display_mode import (
     DEFAULT_GRADE_DISPLAY_MODE,
     GradeDisplayMode,
@@ -76,7 +78,7 @@ class PdfSeatingPlanExporter:
         self._symbol_font_registered = True
         for font_name, font_path in self._FONT_CANDIDATES:
             try:
-                if not font_path.exists():
+                if not query.exists(font_path):
                     continue
                 pdfmetrics.registerFont(ttfonts.TTFont(font_name, str(font_path)))
                 self._desk_renderer.set_symbol_font(font_name, uses_fallback=False)

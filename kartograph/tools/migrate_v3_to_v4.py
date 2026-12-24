@@ -22,7 +22,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from bw_gui.files import OnExisting, atomic_write_json, copy_file, read_json
+from bw_gui.files import OnExisting, atomic_write_json, copy_file, find_files, read_json
 
 
 def migrate_plan(v3: dict) -> dict:
@@ -200,7 +200,7 @@ def main() -> None:
                         help="Ausgabepfad (nur bei --input; überschreibt --backup-suffix)")
     args = parser.parse_args()
 
-    files: list[Path] = [args.input] if args.input else sorted(args.dir.glob("*.json"))
+    files: list[Path] = [args.input] if args.input else find_files(args.dir, "*.json")
     if not files:
         print("Keine JSON-Dateien gefunden.")
         return
