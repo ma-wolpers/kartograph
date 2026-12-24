@@ -65,7 +65,11 @@ COLOR_MARKER_PALETTE: list[tuple[str, str, str, str]] = [
     ("9", "gruen", "Grün", "#6a994e"),
 ]
 
-APP_USER_MODEL_ID = "7thCloud.Kartograph"
+APP_USER_MODEL_ID = "Kartograph.Desktop"
+"""Windows-Taskleisten-Kennung; neutral ohne persönliche Ordner- oder Cloud-Namen (Repo-Regel).
+
+Eine Änderung trennt alte Taskleisten-Anheftungen vom Programm; sie müssen dann einmal neu angeheftet werden.
+"""
 ASSETS = AssetRoot(__file__, "../../../assets")
 WINDOW_ICON_NAME = "kartograph.ico"
 LOGGER = logging.getLogger("kartograph.ui")

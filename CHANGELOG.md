@@ -75,6 +75,7 @@ The format is based on Keep a Changelog.
 - Schueler-Felder unterstuetzen jetzt einen separaten "Nachname" neben dem Vornamen; PDF-Export, Legenden und Dokumentationsansicht verwenden automatisch beide Felder.
 
 ### Changed
+- **Taskleiste: Kartograph einmal neu anheften.** Die Windows-Kennung des Programms heißt jetzt neutral `Kartograph.Desktop`. Eine alte Anheftung in der Taskleiste startet deshalb ein zweites Symbol; die alte Anheftung lösen und Kartograph neu anheften.
 - **Für Mitentwickler: bw-gui wird jetzt installiert statt gesucht.** Nach dem Aktualisieren einmal `pip install -r requirements.txt` in der `.venv` ausführen (oder `venv-update.bat`); das installiert bw-gui bearbeitbar aus `../../bw-gui` und den Kartograph selbst (`-e .`; die Abhängigkeiten stehen jetzt in `pyproject.toml`). Die lokale `bw_libs`-Kopie ist entfallen. Für die Nutzung ändert sich nichts.
 - **Für Mitentwickler: Der Programmcode heißt jetzt `kartograph/` statt `app/`.** Importe lauten `from kartograph....`. Nach dem Aktualisieren kann ein liegengebliebener Ordner `app/` (nur noch `__pycache__`) gelöscht werden. Start und Nutzung bleiben gleich (`kartograph.py`).
 - **Exporte bei geöffneter Zieldatei:** Ist die Datei noch geöffnet (z. B. das PDF im Betrachter), bricht der Export jetzt vor dem Schreiben ab. Die Meldung nennt die Datei und den Weg über die Einstellung „Gesperrte Zieldatei“, statt eine technische Fehlermeldung zu zeigen. Das gilt für Plan-PDF, Gruppenblatt, Namenfit-CSV und Sitzkärtchen-ZIP.

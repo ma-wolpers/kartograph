@@ -1,7 +1,7 @@
 """Namenfit-kompatibler CSV-Export für Sitzpläne.
 
 Erzeugt die Zeilen einer CSV-Datei im Sitzraster-Format, das Namenfit
-(``A:\\Code\\namenfit``, ``kartograph/core/layout.py::load_csv_layout``) beim Import
+(Namenfit-Repo, ``app/core/layout.py::load_csv_layout``) beim Import
 erwartet: Kopfzeile = Tischgruppen-Label (eine Leerzelle übernimmt das Label
 der letzten nicht-leeren Zelle links davon), Datenzeilen = Schülernamen an
 ihrer Sitzposition innerhalb der jeweiligen Tischgruppe. Reine Domain-Logik
@@ -14,7 +14,7 @@ mit dem Canvas-Pixel-y, also nach unten. Der Lehrertisch sitzt in Kartograph
 standardmäßig am unteren Rand des Rasters — "unten" ist im Klassenraum-Sinn
 also immer "vorne" (Richtung Lehrertisch), "oben" immer "hinten". Namenfits
 eigene Richtungsdefinition (``directional_neighbors_of()`` in
-``A:\\Code\\namenfit\\app\\core\\models.py``) sagt: "front" = größere Zeile,
+Namenfits ``app/core/models.py``) sagt: "front" = größere Zeile,
 "behind" = kleinere Zeile. Das deckt sich exakt mit steigendem Kartograph-y,
 daher wird Kartograph-y unverändert (nur pro Tischgruppe auf 0 normalisiert)
 als Namenfit-Zeile übernommen — keine Invertierung, keine Heuristik.
