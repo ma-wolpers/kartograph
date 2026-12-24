@@ -12,12 +12,19 @@ Anzeigeformat.
 Aufgeführt werden alle mitzählenden Personen (``permanent_absence.active_students``),
 auch mit leerer Zelle (Entscheidung der Nutzerin 2026-12-21); der Korrektor
 übergeht leere Werte. Sortiert wird alphabetisch nach dem Namen der Datei.
+
+Noten stehen in Schulnoten-Plänen als Trendnote in der Datei (``"2-"`` statt
+``"2.3"``, ``grade_trend``), weil der Korrektor sie unverändert auf den
+Rückmeldebogen schreibt (Entscheidung der Nutzerin 2026-12-23: umgerechnet wird
+hier, damit die Ankertabelle nur im Kartograph steht).
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
+from app.core.domain.grade_scale import SCALE_SCHOOL_1_6, scale_for
+from app.core.domain.grade_trend import trend_text
 from app.core.domain.models_v4 import Student
 from app.core.domain.permanent_absence import active_students
 from app.core.domain.student_naming import compute_display_names, name_sort_key
@@ -27,6 +34,25 @@ COLUMN_CSV_NAME_HEADER = "Name"
 
 _COLUMN_CSV_NAME_FORMAT = "Vorname"
 """Namensformat der Datei: (Spitz-)Vorname, mit Eindeutigkeits-Modus um Nachnamen-Buchstaben ergänzt."""
+
+
+def column_csv_value_of(
+    cell_text_of: Callable[[Student], str], *, holds_grade: bool, scale_id: str
+) -> Callable[[Student], str]:
+    """Wert einer Person für die Spalten-CSV: der Zelltext, Schulnoten als Trendnote.
+
+    Args:
+        cell_text_of: Zellwert einer Person, wie die Datenansicht ihn kopiert.
+        holds_grade: Ob die Spalte Noten enthält (``DocColumnAxis.holds_grade_value``);
+            Notizen und Doku bleiben, wie sie sind, auch wenn dort eine Zahl steht.
+        scale_id: Notenskala des Plans. GRENZE: Punkte (0–15) bleiben Zahlen.
+
+    Returns:
+        *cell_text_of* selbst oder eine Funktion, die dessen Text in eine Trendnote umschreibt.
+    """
+    if not holds_grade or scale_for(scale_id).scale_id != SCALE_SCHOOL_1_6:
+        return cell_text_of
+    return lambda student: trend_text(cell_text_of(student))
 
 
 def build_column_csv_rows(

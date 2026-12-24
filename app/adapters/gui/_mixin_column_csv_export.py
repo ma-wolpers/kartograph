@@ -3,7 +3,8 @@
 Wer mit welchem Namen in der Datei steht, entscheidet allein
 ``core/domain/column_csv_export.build_column_csv_rows``; der Zellwert kommt aus
 ``DocsViewMixin._docs_cell_value_text`` (dieselbe Regel wie Kopieren), der
-Spaltentitel aus ``_doc_column_label``. Kein eigener Dialog: es gibt nichts
+Spaltentitel aus ``_doc_column_label``; Noten eines Schulnoten-Plans schreibt
+``column_csv_value_of`` als Trendnote. Kein eigener Dialog: es gibt nichts
 einzustellen, nur den Speicherort.
 """
 
@@ -13,7 +14,7 @@ from pathlib import Path
 
 from app.adapters.gui.dialog_services import filedialog
 from app.adapters.gui.export_feedback import show_export_result
-from app.core.domain.column_csv_export import build_column_csv_rows
+from app.core.domain.column_csv_export import build_column_csv_rows, column_csv_value_of
 from app.core.intents.view_intents import ExportCompletedIntent
 from app.infrastructure.exporters.column_csv_exporter import export_column_csv
 
@@ -41,9 +42,12 @@ class ColumnCsvExportMixin:
         )
         if not output:
             return False
-        rows = build_column_csv_rows(
-            plan.classroom.students, column_title, lambda student: self._docs_cell_value_text(student, column_key)
+        value_of = column_csv_value_of(
+            lambda student: self._docs_cell_value_text(student, column_key),
+            holds_grade=self._doc_axis.holds_grade_value(column_key),
+            scale_id=plan.documentation.grade_scale,
         )
+        rows = build_column_csv_rows(plan.classroom.students, column_title, value_of)
         result = export_column_csv(rows, Path(output))
         if not show_export_result(
             result, Path(output), parent=self, failure_title="CSV-Export fehlgeschlagen",

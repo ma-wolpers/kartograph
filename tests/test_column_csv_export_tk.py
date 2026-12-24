@@ -1,7 +1,7 @@
 """Spalten-CSV im echten Hauptfenster (isolierter Workspace, synthetische Daten).
 
 Prüft: Knopf exportiert die Spalte der ausgewählten Zelle mit dem Spaltentitel
-als Kopf und demselben Zellwert wie beim Kopieren (Dateidialog durch festen Pfad ersetzt).
+als Kopf und demselben Zellwert wie beim Kopieren (Noten als Trendnote) (Dateidialog durch festen Pfad ersetzt).
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def _export(app, monkeypatch, tmp_path, key: str) -> list[list[str]]:
     return list(csv.reader(io.StringIO(out.read_bytes().decode("utf-8-sig"), newline=""), delimiter=";"))
 
 
-def test_grade_column_is_exported_with_title_and_input_form(window, monkeypatch, tmp_path):
+def test_grade_column_is_exported_with_title_as_trend_grade(window, monkeypatch, tmp_path):
     app = window
     first, second = app.current_plan.classroom.students[:2]
     app._controller.dispatch(RecordGradeIntent(student_id=first.student_id, column_id="col0", grade=2.7))
@@ -55,7 +55,7 @@ def test_grade_column_is_exported_with_title_and_input_form(window, monkeypatch,
     app.tk_root.update()
     rows = _export(app, monkeypatch, tmp_path, grade_column_key("col0"))
     assert rows[0] == ["Name", "Note 0"]
-    assert ["Test0", "2.7"] in rows and ["Test1", ""] in rows and len(rows) == 4
+    assert ["Test0", "3+"] in rows and ["Test1", ""] in rows and len(rows) == 4
     assert "als CSV exportiert" in app.status_var.get()
 
 

@@ -308,6 +308,17 @@ class DocColumnAxis:
         """
         return self.has(key) and self._column(key).kind == "grade"
 
+    def holds_grade_value(self, key: str | None) -> bool:
+        """Steht in der Zelle eine Note? (Notenspalten, Teil- und Gesamtnoten; nicht die Doku-Zusammenfassung.)
+
+        Grundlage der Spalten-CSV, die Schulnoten als Trendnoten schreibt
+        (``column_csv_export.column_csv_value_of``).
+
+        Args:
+            key: Spaltenschlüssel oder ``None``.
+        """
+        return self.kind_of(key) in ("grade", "total")
+
     def date_key(self, index: int) -> str | None:
         """Liefert den Schlüssel der Datumsspalte mit Index *index* (geklemmt).
 
