@@ -13,9 +13,9 @@ import pytest
 
 from bw_gui.files import atomic_write_json, ensure_dir, read_json
 from bw_gui.hosting import ModuleHost
-from bw_gui.runtime import widgets
 from bw_gui.runtime._module_slot import SLOT_BUILT
 from bw_gui.testing.tk_root import create_tk_root, default_root
+from bw_gui.testing.window_state import changed_window_wide_state, window_wide_state
 
 from kartograph.core.intents import OpenSettingsIntent
 from kartograph.gui_module import build_window
@@ -60,25 +60,11 @@ def test_kartograph_builds_into_a_module_host_and_keeps_the_hosts_theme(tmp_path
             host.tk_root.destroy()
 
 
-# Style names every module of a Schulpilot window shares: bw-gui's base styles and surfaces.
-SHARED_STYLES = ("TFrame", "TLabel", "TButton", "TEntry", "Treeview", "Treeview.Heading", "Panel.TFrame",
-                 "Toolbar.TFrame")
+def test_building_kartograph_leaves_the_window_wide_state_alone(tmp_path, monkeypatch):
+    """All modules share one Tk interpreter: building Kartograph leaves window-wide state alone.
 
-
-def _shared_style_snapshot(style) -> dict[str, object]:
-    """Options and state maps of the shared styles plus the ttk theme in use.
-
-    Compared in Tcl's string form: Python's view of one and the same value may be ``1``
-    or ``[1]`` depending on how Tcl last represented it.
-    """
-    snapshot: dict[str, object] = {"theme": style.theme_use()}
-    for name in SHARED_STYLES:
-        snapshot[name] = tuple(style.tk.eval(f"ttk::style {command} {name}") for command in ("configure", "map"))
-    return snapshot
-
-
-def test_building_kartograph_leaves_the_shared_ttk_styles_alone(tmp_path, monkeypatch):
-    """All modules share one Tk interpreter: Kartograph must not restyle bw-gui's names.
+    bw-gui contract invariant 11 (``bw_gui.testing.window_state``): ttk theme, shared
+    styles, Tk scaling, text font, close/error handlers and icon belong to the host.
 
     It used to configure ``TFrame``/``TLabel``/``TButton``/``TEntry``/``Treeview`` and
     ``Panel.TFrame`` with its own values; in the Schulpilot window that recoloured
@@ -92,11 +78,10 @@ def test_building_kartograph_leaves_the_shared_ttk_styles_alone(tmp_path, monkey
     host = create_tk_root(lambda: ModuleHost(start_maximized=False, theme_key=HOST_THEME))
     with default_root(host.tk_root):
         try:
-            style = widgets.Style(host.tk_root)
-            before = _shared_style_snapshot(style)
+            before = window_wide_state(host.tk_root)
             host.add_module("kartograph", "Kartograph", lambda: build_window(workspace))
             host.show("kartograph")
             host.tk_root.update()  # deferred start view and the first apply_state
-            assert _shared_style_snapshot(style) == before
+            assert changed_window_wide_state(before, window_wide_state(host.tk_root)) == []
         finally:
             host.tk_root.destroy()
