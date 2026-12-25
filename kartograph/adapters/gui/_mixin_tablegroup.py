@@ -74,7 +74,7 @@ class TablegroupMixin:
         rotation_entry.grid(row=3, column=1, sticky="w", pady=(0, 4))
         on_focus_change(rotation_entry, on_gained=lambda _change: self._set_tg_last_changed("rotation"))
 
-        tui.Label(body, textvariable=self._tg_status_var, style="Panel.TLabel").grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 8))
+        tui.Label(body, textvariable=self._tg_status_var).grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 8))
 
         button_row = tui.Frame(body)
         button_row.grid(row=5, column=0, columnspan=2, sticky="ew")

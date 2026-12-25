@@ -13,6 +13,7 @@ import pytest
 
 from bw_gui.files import atomic_write_json, ensure_dir, read_json
 from bw_gui.hosting import ModuleHost
+from bw_gui.runtime import widgets
 from bw_gui.runtime._module_slot import SLOT_BUILT
 from bw_gui.testing.tk_root import create_tk_root, default_root
 
@@ -55,5 +56,47 @@ def test_kartograph_builds_into_a_module_host_and_keeps_the_hosts_theme(tmp_path
             host.tk_root.update()
             assert host.theme_key != HOST_THEME and window.theme_key == host.theme_key
             assert read_json(settings_path).get("theme") == own_theme  # ... but never stores it as Kartograph's own
+        finally:
+            host.tk_root.destroy()
+
+
+# Style names every module of a Schulpilot window shares: bw-gui's base styles and surfaces.
+SHARED_STYLES = ("TFrame", "TLabel", "TButton", "TEntry", "Treeview", "Treeview.Heading", "Panel.TFrame",
+                 "Toolbar.TFrame")
+
+
+def _shared_style_snapshot(style) -> dict[str, object]:
+    """Options and state maps of the shared styles plus the ttk theme in use.
+
+    Compared in Tcl's string form: Python's view of one and the same value may be ``1``
+    or ``[1]`` depending on how Tcl last represented it.
+    """
+    snapshot: dict[str, object] = {"theme": style.theme_use()}
+    for name in SHARED_STYLES:
+        snapshot[name] = tuple(style.tk.eval(f"ttk::style {command} {name}") for command in ("configure", "map"))
+    return snapshot
+
+
+def test_building_kartograph_leaves_the_shared_ttk_styles_alone(tmp_path, monkeypatch):
+    """All modules share one Tk interpreter: Kartograph must not restyle bw-gui's names.
+
+    It used to configure ``TFrame``/``TLabel``/``TButton``/``TEntry``/``Treeview`` and
+    ``Panel.TFrame`` with its own values; in the Schulpilot window that recoloured
+    Kursplaner (bluish surfaces, dark text on the selected row, taller buttons).
+    """
+    monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
+    workspace = tmp_path / "workspace"
+    plans = ensure_dir(workspace / "plans")
+    atomic_write_json(workspace / "config" / "kartograph_settings.json", {"plans_dir": str(plans)})
+
+    host = create_tk_root(lambda: ModuleHost(start_maximized=False, theme_key=HOST_THEME))
+    with default_root(host.tk_root):
+        try:
+            style = widgets.Style(host.tk_root)
+            before = _shared_style_snapshot(style)
+            host.add_module("kartograph", "Kartograph", lambda: build_window(workspace))
+            host.show("kartograph")
+            host.tk_root.update()  # deferred start view and the first apply_state
+            assert _shared_style_snapshot(style) == before
         finally:
             host.tk_root.destroy()

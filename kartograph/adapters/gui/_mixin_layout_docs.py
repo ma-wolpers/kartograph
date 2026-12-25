@@ -79,7 +79,7 @@ class LayoutDocsMixin:
         Spaltenknöpfe ``self._docs_column_buttons`` (``_sync_docs_column_buttons``
         graut sie je nach ausgewählter Zelle aus, ihr Hover-Text folgt der Auswahl).
         """
-        self.docs_toolbar = tui.Frame(self.docs_container)
+        self.docs_toolbar = tui.Frame(self.docs_container, style="Toolbar.TFrame")
         self.docs_toolbar.pack(fill="x", padx=12, pady=(0, 4))
         self._docs_area_buttons: list[tuple[DataArea, object]] = []
         self._docs_column_buttons: dict[str, object] = {}

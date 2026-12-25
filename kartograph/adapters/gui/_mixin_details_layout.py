@@ -35,8 +35,8 @@ class DetailsLayoutMixin:
         self.details_header = tui.Frame(self.details_container, style="Panel.TFrame")
         self.details_header.pack(fill="x", padx=12, pady=(8, 0))
 
-        tui.Label(self.details_header, textvariable=self.status_var, style="Panel.TLabel").pack(side="left")
-        tui.Label(self.details_header, textvariable=self._selected_marker_var, style="Panel.TLabel").pack(side="right")
+        tui.Label(self.details_header, textvariable=self.status_var).pack(side="left")
+        tui.Label(self.details_header, textvariable=self._selected_marker_var).pack(side="right")
 
         # Alles unter der Kopfzeile scrollt (bw-gui-Standard für Bereiche, die über die
         # verfügbare Höhe wachsen können): viele Symbole/Farben mit Legenden verdrängen
@@ -106,7 +106,7 @@ class DetailsLayoutMixin:
 
         self.notes_frame = tui.Frame(self.details_frame, style="Panel.TFrame")
         self.notes_frame.pack(fill="x", pady=(6, 0))
-        tui.Label(self.notes_frame, text=NOTES_LABEL, style="Panel.TLabel").pack(anchor="w")
+        tui.Label(self.notes_frame, text=NOTES_LABEL).pack(anchor="w")
         self.notes_field = WrappedTextField(self.notes_frame, height=3)
         self.notes_field.pack(fill="x")
         # Inhaltsaenderung statt Tastenloslassen: deckt auch Paste/Kontextmenue ab
@@ -138,7 +138,7 @@ class DetailsLayoutMixin:
             Das Eingabefeld (Fokusverlust speichert, Enter/Escape verlassen den Editor).
         """
         pair = self.details_form.add(tui.Frame(self.details_form, style="Panel.TFrame"))
-        tui.Label(pair, text=label, style="Panel.TLabel").pack(side="left")
+        tui.Label(pair, text=label).pack(side="left")
         entry = tui.Entry(pair, textvariable=variable, width=20)
         entry.pack(side="left", padx=(8, 0))
         on_focus_change(entry, on_lost=lambda _change: self._on_name_field_focus_out())
@@ -160,20 +160,20 @@ class DetailsLayoutMixin:
         if not symbols_with_shortcuts:
             return
 
-        bar.add(tui.Label(bar, text="Symbole:", style="Panel.TLabel"))
+        bar.add(tui.Label(bar, text="Symbole:"))
         diagnostic = [s for s in symbols_with_shortcuts if s.role == "diagnostic"]
         doc_only = [s for s in symbols_with_shortcuts if s.role != "diagnostic"]
 
         for item in diagnostic:
             key = item.shortcut.upper()
-            badge = bar.add(tui.Label(bar, text=f"{item.glyph} {key}", style="Panel.TLabel"))
+            badge = bar.add(tui.Label(bar, text=f"{item.glyph} {key}"))
             self._attach_hover_help(badge, label=symbol_summary(item, self.competences_by_id), shortcut=key)
 
         if doc_only:
-            bar.add(tui.Label(bar, text="|", style="Panel.TLabel"))
+            bar.add(tui.Label(bar, text="|"))
             for item in doc_only:
                 key = item.shortcut.upper()
-                badge = bar.add(tui.Label(bar, text=f"{item.glyph} {key}°", style="Panel.TLabel"))
+                badge = bar.add(tui.Label(bar, text=f"{item.glyph} {key}°"))
                 self._attach_hover_help(badge, label=f"(nur Doku) {symbol_summary(item, self.competences_by_id)}", shortcut=key)
 
     def _bind_name_entry_keys(self, entry) -> None:

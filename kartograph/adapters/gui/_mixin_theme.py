@@ -1,8 +1,8 @@
 """Theme-Mixin für das Kartograph-Hauptfenster.
 
-Stellt das Anwenden und Umschalten von Themes bereit, inklusive der
-Stil-Konfiguration aller ttk-Widgets, der Listbox sowie
-der Hover-Tooltips und der Farbpunkt-Buttons.
+Stellt das Anwenden und Umschalten von Themes bereit: Farben der klassischen
+Tk-Widgets (Raster-Canvas, Planliste, Hover-Tooltips, Farbpunkt-Buttons). Die
+ttk-Stile kommen ausschließlich von bw-gui.
 """
 
 from __future__ import annotations
@@ -42,39 +42,22 @@ class ThemeMixin:
         self._on_theme_changed()
 
     def _apply_kartograph_theme(self) -> None:
-        """Wendet das aktuelle Theme auf alle Widgets und Stile an."""
+        """Färbt Kartographs eigene Nicht-ttk-Widgets im aktuellen Theme.
+
+        ttk-Stile setzt Kartograph nicht selbst: Grundstile (``TFrame``, ``TLabel``,
+        ``TButton``, ``TEntry``, ``Treeview`` …) und Flächen (``Panel.TFrame``,
+        ``Toolbar.TFrame``) gehören bw-gui (``configure_ttk_theme`` über die Shell).
+        Eingebettet teilen sich alle Module eines Schulpilot-Fensters einen
+        Tk-Interpreter; eigene Werte für diese gemeinsamen Namen färbten sonst
+        jedes andere Modul mit (bw-gui ``MODULE_HOST_CONTRACT.md``, Invariante 5).
+        Die Flächen wählen die Rahmen schon beim Erzeugen (``_mixin_layout``,
+        ``_mixin_layout_docs``, ``_mixin_details_layout``), damit die Labels darauf
+        ihre Hintergrundfarbe von bw-gui ableiten.
+
+        Übrig bleiben die klassischen Tk-Widgets mit Farben je Instanz: Raster-Canvas,
+        Planliste, Hover-Tooltips und Farbpunkt-Buttons.
+        """
         theme = kartograph_theme(self.theme_key)
-
-        self.configure(bg=theme["bg_main"])
-        self.style.configure("TFrame", background=theme["bg_panel"])
-        self.style.configure("Main.TFrame", background=theme["bg_main"])
-        self.style.configure("Panel.TFrame", background=theme["bg_panel"])
-        self.style.configure("StrongPanel.TFrame", background=theme["panel_strong"])
-
-        self.style.configure("TLabel", background=theme["bg_panel"], foreground=theme["fg_primary"])
-        self.style.configure("Main.TLabel", background=theme["bg_main"], foreground=theme["fg_primary"])
-        self.style.configure("Panel.TLabel", background=theme["bg_panel"], foreground=theme["fg_primary"])
-        self.style.configure("StrongPanel.TLabel", background=theme["panel_strong"], foreground=theme["fg_primary"])
-
-        self.style.configure("TButton", padding=(10, 6), background=theme["bg_panel"], foreground=theme["fg_primary"])
-        self.style.map("TButton", background=[("active", theme["accent_soft"])], foreground=[("active", theme["fg_primary"])])
-
-        self.style.configure("TEntry", fieldbackground=theme["bg_surface"], foreground=theme["fg_primary"], insertcolor=theme["fg_primary"])
-
-        self.main_frame.configure(style="Main.TFrame")
-        self.list_view.configure(style="Panel.TFrame")
-        self.list_toolbar.configure(style="StrongPanel.TFrame")
-        self.list_body.configure(style="Panel.TFrame")
-        self.editor_view.configure(style="Panel.TFrame")
-        self.editor_topbar.configure(style="StrongPanel.TFrame")
-        self.grid_stack.configure(style="Panel.TFrame")
-        self.grid_container.configure(style="Panel.TFrame")
-        self.details_container.configure(style="Panel.TFrame")
-        self.details_header.configure(style="Panel.TFrame")
-        self.details_frame.configure(style="Panel.TFrame")
-        self.docs_container.configure(style="Panel.TFrame")
-        self.docs_toolbar.configure(style="StrongPanel.TFrame")
-        self.docs_grid.frame.configure(style="Panel.TFrame")  # Grid-Inhalte färbt bw-gui selbst
 
         self.canvas.configure(bg=theme["bg_surface"])
         # Scrollbars färben sich selbst (bw-gui-Primitive mit Theme-Listener).
@@ -89,10 +72,6 @@ class ThemeMixin:
             borderwidth=1,
             relief="solid",
         )
-
-        self.style.configure("Treeview", background=theme["bg_surface"], fieldbackground=theme["bg_surface"], foreground=theme["fg_primary"], bordercolor=theme["border"])
-        self.style.configure("Treeview.Heading", background=theme["bg_panel"], foreground=theme["fg_primary"])
-        self.style.map("Treeview", background=[("selected", theme["accent"])], foreground=[("selected", theme["fg_on_accent"])])
 
         shared_theme_key = self._shared_menu_theme_key()
         active_tooltips: list[object] = []

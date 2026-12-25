@@ -26,8 +26,6 @@ class LayoutMixin:
     def _build_layout(self, frame=None) -> None:
         """Erstellt den Hauptrahmen und delegiert an List- und Editor-Aufbau."""
         self._toolbar_icons = ToolbarIconStyler()
-        self.style = tui.Style(self)
-        self.style.theme_use("clam")
 
         self.main_frame = tui.Frame(frame if frame is not None else self)
         self.main_frame.pack(fill="both", expand=True)
@@ -138,7 +136,7 @@ class LayoutMixin:
 
     def _build_list_view(self) -> None:
         """Erstellt die Planlistenansicht mit Toolbar und scrollbarer Listbox."""
-        self.list_toolbar = tui.Frame(self.list_view)
+        self.list_toolbar = tui.Frame(self.list_view, style="Toolbar.TFrame")
         self.list_toolbar.pack(fill="x", padx=14, pady=(14, 8))
 
         self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="new_plan", icon="＋", intent=UiIntent.NEW_PLAN, label="Neuen Sitzplan erstellen")
@@ -182,7 +180,7 @@ class LayoutMixin:
 
     def _build_editor_topbar(self) -> None:
         """Erstellt die Editor-Toolbar mit allen Aktions-Buttons und dem Plannamen."""
-        self.editor_topbar = tui.Frame(self.editor_view)
+        self.editor_topbar = tui.Frame(self.editor_view, style="Toolbar.TFrame")
         self.editor_topbar.pack(fill="x", padx=12, pady=(12, 8))
 
         self._create_toolbar_shortcut_button(self.editor_topbar, icon_key="go_to_list", icon="≡", intent=UiIntent.GO_TO_LIST, label="Zur Planliste wechseln", shortcut_intent=UiIntent.ESCAPE, bind_editor_return=True, padx=(0, 0))
