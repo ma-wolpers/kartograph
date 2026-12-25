@@ -12,10 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Ein im selben Commit neu hinzugefuegter Dev-Log-Eintrag mit diesem Anfang erklaert
-# den Commit als rein intern: Er braucht dann keinen CHANGELOG-Eintrag (der CHANGELOG
-# enthaelt nur Nutzerrelevantes, AGENTS.md Regel 3).
-DEVLOG_INTERNAL_MARKER = "- [intern]"
+# Rein interne Commits (Refactor, Tooling, Tests) brauchen keinen CHANGELOG-Eintrag, wenn ihr
+# neu gestagter Eintrag in docs/DEVELOPMENT_LOG.md diesen Satz enthaelt. Gleiche Regel in allen
+# Programmen der Familie (Vorbild Blattwerk); der CHANGELOG enthaelt nur Nutzerrelevantes.
+CHANGELOG_OPT_OUT_MARKER = "Kein CHANGELOG-Eintrag"
 DEVLOG_PATH = "docs/DEVELOPMENT_LOG.md"
 
 GUARDRAIL_RELEVANT_PATHS = {
