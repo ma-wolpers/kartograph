@@ -38,9 +38,9 @@ def handle_apply_tablegroup_settings(
         last_changed_field=intent.last_changed_field,
     )
     if result.plan is None:
-        return dataclasses.replace(state, status_message="Nur Schuelertische gehoeren zu Tischgruppen")
+        return dataclasses.replace(state, status_message="Nur Schülertische gehören zu Tischgruppen")
     if result.reset_field is None:
         status = f"TG {intent.number} gespeichert"
     else:
-        status = f"Ueberlappung erkannt: {_RESET_LABELS[result.reset_field]} auf 0 gesetzt"
+        status = f"Überlappung erkannt: {_RESET_LABELS[result.reset_field]} auf 0 gesetzt"
     return _commit_plan_change(state, ctx, result.plan, status=status)

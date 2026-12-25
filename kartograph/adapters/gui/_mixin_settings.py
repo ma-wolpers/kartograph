@@ -270,11 +270,11 @@ class SettingsMixin:
             if out_of_bounds > 0:
                 proceed = messagebox.askyesno(
                     "Warnung",
-                    f"Bei Canvas-Radius {new_radius} waeren {out_of_bounds} Schuelertische nicht mehr sichtbar. Trotzdem speichern?",
+                    f"Bei Canvas-Radius {new_radius} waeren {out_of_bounds} Schülertische nicht mehr sichtbar. Trotzdem speichern?",
                     parent=parent or self,
                 )
                 if not proceed:
-                    self.status_var.set("Einstellungen unveraendert")
+                    self.status_var.set("Einstellungen unverändert")
                     return False
         symbol_strength_values = {"Normal": 0, "Fett": 1, "Extra": 2}
         symbol_strength_key = str(payload.get("symbol_strength") or "Fett").strip()

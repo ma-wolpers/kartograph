@@ -18,10 +18,10 @@ class TablegroupMixin:
     def open_tablegroup_settings_overlay(self) -> None:
         """Öffnet das Tischgruppen-Einstellungs-Overlay oder bringt es in den Vordergrund (v4: OpenTablegroupSettingsIntent)."""
         if not self.editor_view.winfo_ismapped():
-            self.status_var.set("Tischeinstellungen nur im Editor verfuegbar")
+            self.status_var.set("Tischeinstellungen nur im Editor verfügbar")
             return
         if not self.current_plan or not self.current_plan_path:
-            self.status_var.set("Kein Plan geoeffnet")
+            self.status_var.set("Kein Plan geöffnet")
             return
 
         x, y = self.selected_cell
@@ -78,10 +78,10 @@ class TablegroupMixin:
 
         button_row = tui.Frame(body)
         button_row.grid(row=5, column=0, columnspan=2, sticky="ew")
-        close_button = tui.Button(button_row, text="Schliessen", command=self._close_tablegroup_overlay)
+        close_button = tui.Button(button_row, text="Schließen", command=self._close_tablegroup_overlay)
         close_button.pack(side="right")
-        self._attach_hover_help(close_button, label="Tischgruppen-Overlay schliessen", shortcut=ESCAPE)
-        apply_button = tui.Button(button_row, text="Uebernehmen", command=self._apply_tablegroup_overlay_values)
+        self._attach_hover_help(close_button, label="Tischgruppen-Overlay schließen", shortcut=ESCAPE)
+        apply_button = tui.Button(button_row, text="Übernehmen", command=self._apply_tablegroup_overlay_values)
         apply_button.pack(side="right", padx=(0, 8))
         self._attach_hover_help(apply_button, label="Tischgruppenwerte speichern", shortcut=ENTER)
 

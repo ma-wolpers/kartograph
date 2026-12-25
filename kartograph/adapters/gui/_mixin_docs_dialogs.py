@@ -186,7 +186,7 @@ class DocsDialogsMixin:
         self._attach_hover_help(
             symbol_listbox,
             # Bedienhinweis als Beschreibung: als ``shortcut`` zerlegte ihn der Tastenformatierer ("1+9 …, enter …").
-            label="Symbolauswahl per Tastatur:\n1-9 waehlt, 0 loescht, Enter uebernimmt, Entf/Backspace loescht, Esc schliesst",
+            label="Symbolauswahl per Tastatur:\n1-9 wählt, 0 löscht, Enter übernimmt, Entf/Backspace löscht, Esc schließt",
         )
         for symbol in all_symbol_keys:
             definition = self._symbol_by_meaning.get(symbol)
@@ -233,7 +233,7 @@ class DocsDialogsMixin:
             self._controller.dispatch(
                 RecordDocumentationSymbolIntent(student_id=target.student_id, date=target.date, symbol=sym, strength=0)
             )
-            self.status_var.set(f"Dokumentation '{sym}' geloescht")
+            self.status_var.set(f"Dokumentation '{sym}' gelöscht")
             dialog.destroy()
 
         keys = dialog_keys(dialog)
@@ -257,6 +257,6 @@ class DocsDialogsMixin:
 
         button_row = tui.Frame(frame)
         button_row.pack(fill="x", pady=(8, 0))
-        tui.Button(button_row, text="Loeschen", command=clear_symbol).pack(side="left")
+        tui.Button(button_row, text="Löschen", command=clear_symbol).pack(side="left")
         tui.Button(button_row, text="Übernehmen", command=apply_symbol).pack(side="right")
         tui.Button(button_row, text="Abbrechen", command=dialog.destroy).pack(side="right", padx=(0, 8))

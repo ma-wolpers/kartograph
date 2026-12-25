@@ -93,7 +93,7 @@ class PdfMixin:
                 command=lambda: [var.set(True) for var in symbol_vars.values()],
             )
             all_symbols_button.pack(side="left")
-            self._attach_hover_help(all_symbols_button, label="Alle verfuegbaren Symbole fuer Export aktivieren", shortcut=None)
+            self._attach_hover_help(all_symbols_button, label="Alle verfügbaren Symbole für Export aktivieren", shortcut=None)
             no_symbols_button = tui.Button(
                 symbol_button_row,
                 text="Keine Symbole",
@@ -148,7 +148,7 @@ class PdfMixin:
         button_row.pack(fill="x", pady=(12, 0))
         cancel_button = tui.Button(button_row, text="Abbrechen", command=dialog.destroy)
         cancel_button.pack(side="right")
-        self._attach_hover_help(cancel_button, label="Exportdialog ohne Datei schliessen", shortcut=ESCAPE)
+        self._attach_hover_help(cancel_button, label="Exportdialog ohne Datei schließen", shortcut=ESCAPE)
         export_button = tui.Button(button_row, text="Exportieren", command=do_export)
         export_button.pack(side="right", padx=(0, 8))
         self._attach_hover_help(export_button, label="Sitzplan als PDF exportieren", shortcut=ENTER)

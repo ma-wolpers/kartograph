@@ -101,7 +101,7 @@ class EditMixin:
             symbol: Bezeichner des diagnostischen Symbols.
         """
         if symbol not in self.diagnostic_symbol_catalog:
-            self.status_var.set("Dieses Symbol ist nur fuer die Dokumentation verfuegbar")
+            self.status_var.set("Dieses Symbol ist nur für die Dokumentation verfügbar")
             return
         self._controller.dispatch(
             ToggleDiagnosticSymbolIntent(student_id=target.student_id, date=target.date, symbol=symbol)
@@ -189,7 +189,7 @@ class EditMixin:
         button_row.pack(fill="x", padx=12, pady=(0, 12))
         apply_button = tui.Button(button_row, text="Übernehmen", command=apply_choice)
         apply_button.pack(side="right")
-        self._attach_hover_help(apply_button, label="Ausgewaehltes Symbol uebernehmen", shortcut=ENTER)
+        self._attach_hover_help(apply_button, label="Ausgewähltes Symbol übernehmen", shortcut=ENTER)
 
     def _toggle_selected_color(self, color_key: str) -> None:
         """Schaltet einen Farbpunkt für den aktuell ausgewählten Schüler um (v4).
@@ -261,7 +261,7 @@ class EditMixin:
         ts = self.current_plan.classroom.teacher_seat
         has_teacher = any(ts.x == x and ts.y == y for x, y in targets)
         if has_teacher:
-            self.status_var.set("Lehrertisch kann nicht geloescht werden")
+            self.status_var.set("Lehrertisch kann nicht gelöscht werden")
         students = (self.current_plan.student_at(x, y) for x, y in targets)
         student_ids = tuple(student.student_id for student in students if student is not None)
         if student_ids:
@@ -281,7 +281,7 @@ class EditMixin:
         if out_of_bounds > 0:
             proceed = messagebox.askyesno(
                 "Warnung",
-                f"Nach dem Verschieben des Lehrertischs waeren {out_of_bounds} Schuelertische ausserhalb des aktuellen Canvas-Bereichs (+/-{self.canvas_radius}) und damit unsichtbar. Trotzdem fortfahren?",
+                f"Nach dem Verschieben des Lehrertischs waeren {out_of_bounds} Schülertische außerhalb des aktuellen Canvas-Bereichs (+/-{self.canvas_radius}) und damit unsichtbar. Trotzdem fortfahren?",
                 parent=self,
             )
             if not proceed:

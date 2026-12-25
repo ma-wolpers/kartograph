@@ -33,7 +33,7 @@ class TablegroupLogicMixin:
             self._tg_shift_y_var.set("0.00")
             self._tg_rotation_var.set("0.00")
             if self._tg_status_var:
-                self._tg_status_var.set("Waehle einen Schuelertisch aus")
+                self._tg_status_var.set("Wähle einen Schülertisch aus")
             return
 
         settings = get_tablegroup_settings(self.current_plan, number)
@@ -61,17 +61,17 @@ class TablegroupLogicMixin:
             messagebox.showerror("Ungueltige Eingabe", "TG-Nummer muss eine ganze Zahl sein.", parent=self)
             return None
         if number <= 0:
-            messagebox.showerror("Ungueltige Eingabe", "TG-Nummer muss groesser als 0 sein.", parent=self)
+            messagebox.showerror("Ungueltige Eingabe", "TG-Nummer muss größer als 0 sein.", parent=self)
             return None
 
         try:
             shift_x = float(self._tg_shift_x_var.get().strip())
             shift_y = float(self._tg_shift_y_var.get().strip())
         except ValueError:
-            messagebox.showerror("Ungueltige Eingabe", "x-shift und y-shift muessen Zahlen sein.", parent=self)
+            messagebox.showerror("Ungueltige Eingabe", "x-shift und y-shift müssen Zahlen sein.", parent=self)
             return None
         if not (-0.5 < shift_x < 0.5) or not (-0.5 < shift_y < 0.5):
-            messagebox.showerror("Ungueltige Eingabe", "x-shift und y-shift muessen strikt zwischen -0.5 und 0.5 liegen.", parent=self)
+            messagebox.showerror("Ungueltige Eingabe", "x-shift und y-shift müssen strikt zwischen -0.5 und 0.5 liegen.", parent=self)
             return None
 
         try:

@@ -123,6 +123,7 @@ The format is based on Keep a Changelog.
 - Dokumentationsansicht: Spalten koennen jetzt per Klick auf den Spaltenkopf sortiert werden (auf- und absteigend); die Sortierreihenfolge wird farblich hervorgehoben.
 
 ### Fixed
+- **Umlaute in Tooltips, Menüs und Meldungen:** Statt „oeffnen“, „loeschen“, „Rueckgaengig“, „Schuelertische“ usw. stehen überall echte Umlaute und ß (Werkzeugleisten-Tooltips, Bearbeiten-Menü, Rückfragen, Statuszeile, Tischgruppen-Overlay, PNG-Export-Fehler, leere PDF-Legende).
 - **„Neuer Sitzplan“ mit einem schon vergebenen Namen fragt wieder „Überschreiben?“:** Bisher stand nur „Fehler beim Erstellen des Plans“ in der Statuszeile. Jetzt fragt Kartograph wie beim Umbenennen und Duplizieren nach: „Ja“ ersetzt den vorhandenen Plan, „Nein“ lässt dich einen anderen Namen eingeben, „Abbrechen“ legt nichts an.
 - **Nicht gespeicherte Einstellungen werden gemeldet:** Ließ sich die Einstellungsdatei nicht schreiben (z. B. schreibgeschützt), meldete Kartograph trotzdem „Einstellungen aktualisiert“. Jetzt erscheint eine Meldung mit Datei und Grund (einmal pro Problem), die Statuszeile sagt „Einstellungen nicht gespeichert“. Die Änderungen gelten weiter, bis du Kartograph beendest.
 - **Fehlgeschlagene Sicherungen sind sichtbar:** Konnte die automatische Sicherung eines Plans (beim Speichern und alle fünf Minuten) nicht geschrieben werden, blieb das bisher unbemerkt. Jetzt steht in der Statuszeile „Sicherung fehlgeschlagen“ mit dem Grund. Der Plan selbst ist dann trotzdem gespeichert.

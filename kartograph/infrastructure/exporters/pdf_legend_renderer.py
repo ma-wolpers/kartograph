@@ -229,4 +229,4 @@ class PdfLegendRenderer:
         if not has_content:
             c.setFillColor(colors.black)
             c.setFont("Helvetica", 10)
-            c.drawString(margin, y, "Keine Legendeninhalte fuer die gewaehlte Exportauswahl vorhanden.")
+            c.drawString(margin, y, "Keine Legendeninhalte für die gewählte Exportauswahl vorhanden.")

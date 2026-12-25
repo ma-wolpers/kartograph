@@ -93,7 +93,7 @@ class MenuMixin:
         return (
             SharedMenuItem(type="command", label=self._menu_label("Neu", UiIntent.NEW_PLAN), command=lambda: self._handle_intent(UiIntent.NEW_PLAN)),
             SharedMenuItem(type="command", label=self._menu_label("Plan umbenennen", UiIntent.RENAME_SELECTED_PLAN), command=lambda: self._handle_intent(UiIntent.RENAME_SELECTED_PLAN)),
-            SharedMenuItem(type="command", label=self._menu_label("Plan loeschen", UiIntent.GLOBAL_DELETE), command=lambda: self._handle_intent(UiIntent.DELETE_SELECTED_PLAN)),
+            SharedMenuItem(type="command", label=self._menu_label("Plan löschen", UiIntent.GLOBAL_DELETE), command=lambda: self._handle_intent(UiIntent.DELETE_SELECTED_PLAN)),
             SharedMenuItem(type="command", label=self._menu_label("Plan duplizieren", UiIntent.DUPLICATE_SELECTED_PLAN), command=lambda: self._handle_intent(UiIntent.DUPLICATE_SELECTED_PLAN)),
             self._grade_scale_menu_item(),
             SharedMenuItem(type="separator"),
@@ -161,13 +161,13 @@ class MenuMixin:
     def _menu_items_edit(self):
         """Liefert die Menüeinträge für das Bearbeiten-Menü."""
         return (
-            SharedMenuItem(type="command", label=self._menu_label("Rueckgaengig", UiIntent.UNDO), command=lambda: self._handle_intent(UiIntent.UNDO)),
+            SharedMenuItem(type="command", label=self._menu_label("Rückgängig", UiIntent.UNDO), command=lambda: self._handle_intent(UiIntent.UNDO)),
             SharedMenuItem(type="command", label=self._menu_label("Wiederholen", UiIntent.REDO), command=lambda: self._handle_intent(UiIntent.REDO)),
-            SharedMenuItem(type="command", label="Letzte 5 rueckgaengig", command=lambda: self._handle_intent(UiIntent.UNDO_LAST_FIVE)),
+            SharedMenuItem(type="command", label="Letzte 5 rückgängig", command=lambda: self._handle_intent(UiIntent.UNDO_LAST_FIVE)),
             SharedMenuItem(type="separator"),
             SharedMenuItem(type="command", label=self._menu_label("Ausschneiden", UiIntent.CUT), command=lambda: self._handle_intent(UiIntent.CUT)),
             SharedMenuItem(type="command", label=self._menu_label("Kopieren", UiIntent.COPY), command=lambda: self._handle_intent(UiIntent.COPY)),
-            SharedMenuItem(type="command", label=self._menu_label("Einfuegen", UiIntent.PASTE), command=lambda: self._handle_intent(UiIntent.PASTE)),
+            SharedMenuItem(type="command", label=self._menu_label("Einfügen", UiIntent.PASTE), command=lambda: self._handle_intent(UiIntent.PASTE)),
             SharedMenuItem(type="separator"),
             self._permanent_absence_menu_item(),
         )
@@ -192,9 +192,9 @@ class MenuMixin:
         show_archived = self._controller.state.settings.show_archived_plans
 
         return [
-            SharedMenuItem(type="command", label="Sitzplan-Vorschau oeffnen", command=self.open_sitzplan_popup),
+            SharedMenuItem(type="command", label="Sitzplan-Vorschau öffnen", command=self.open_sitzplan_popup),
             SharedMenuItem(type="command", label="Snapshots verwalten…", command=self.open_snapshots_popup),
-            SharedMenuItem(type="command", label="Symbol-Verwaltung oeffnen", command=lambda: self._handle_intent(UiIntent.MANAGE_SYMBOLS)),
+            SharedMenuItem(type="command", label="Symbol-Verwaltung öffnen", command=lambda: self._handle_intent(UiIntent.MANAGE_SYMBOLS)),
             SharedMenuItem(type="command", label="Symbole und Kompetenzen (alle Plaene)…", command=lambda: self._handle_intent(UiIntent.MANAGE_CATALOG)),
             SharedMenuItem(type="separator"),
             SharedMenuItem(type="switch", label="Archivierte Sitzplaene anzeigen", checked=show_archived, on_toggle=self._set_show_archived_plans),

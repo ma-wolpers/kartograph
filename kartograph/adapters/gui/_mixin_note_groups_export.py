@@ -106,7 +106,7 @@ class NoteGroupsExportMixin:
         button_row.pack(fill="x", pady=(12, 0))
         cancel_button = tui.Button(button_row, text="Abbrechen", command=dialog.destroy)
         cancel_button.pack(side="right")
-        self._attach_hover_help(cancel_button, label="Exportdialog ohne Datei schliessen", shortcut=ESCAPE)
+        self._attach_hover_help(cancel_button, label="Exportdialog ohne Datei schließen", shortcut=ESCAPE)
         export_button = tui.Button(button_row, text="Exportieren", command=do_export)
         export_button.pack(side="right", padx=(0, 8))
         self._attach_hover_help(export_button, label="Gruppen als PDF exportieren", shortcut=ENTER)

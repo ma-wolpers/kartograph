@@ -55,7 +55,7 @@ class PlanCrudMixin:
         """
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewaehlt")
+            self.status_var.set("Kein Sitzplan ausgewählt")
             return
         plan_path = entry.path
         while True:
@@ -84,11 +84,11 @@ class PlanCrudMixin:
         """Öffnet einen Bestätigungs-Dialog zum Löschen des ausgewählten Sitzplans."""
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewaehlt")
+            self.status_var.set("Kein Sitzplan ausgewählt")
             return
         plan_path = entry.path
         confirm = messagebox.askyesno(
-            "Sitzplan loeschen", f"Moechtest du den Sitzplan '{entry.name}' wirklich loeschen?", parent=self
+            "Sitzplan löschen", f"Moechtest du den Sitzplan '{entry.name}' wirklich löschen?", parent=self
         )
         if not confirm:
             return
@@ -103,7 +103,7 @@ class PlanCrudMixin:
         """
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewaehlt")
+            self.status_var.set("Kein Sitzplan ausgewählt")
             return
         if entry.is_archived:
             self._controller.dispatch(RestorePlanIntent(plan_path=entry.path))
@@ -119,7 +119,7 @@ class PlanCrudMixin:
         """Öffnet einen Dialog zum Duplizieren des ausgewählten Sitzplans (v4: DuplicatePlanIntent)."""
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewaehlt")
+            self.status_var.set("Kein Sitzplan ausgewählt")
             return
         plan_path = entry.path
         suggested_name = self._default_duplicate_name(entry.name)

@@ -137,7 +137,7 @@ class LaufkernMixin:
             on_change=lambda _offline: self._on_shortcut_runtime_offline_var_changed(),
         )
         offline_check.pack(side="left", padx=(12, 0))
-        self._attach_hover_help(offline_check, label="Offline-Modus fuer Runtime-Resolver umschalten", intent=UiIntent.TOGGLE_SHORTCUT_RUNTIME_OFFLINE)
+        self._attach_hover_help(offline_check, label="Offline-Modus für Runtime-Resolver umschalten", intent=UiIntent.TOGGLE_SHORTCUT_RUNTIME_OFFLINE)
         refresh_button = tui.Button(toolbar, text="Aktualisieren", command=self._refresh_shortcut_runtime_debug_dialog)
         refresh_button.pack(side="left", padx=(8, 0))
         self._attach_hover_help(refresh_button, label="Runtime-Debug-Ansicht aktualisieren", shortcut=None)

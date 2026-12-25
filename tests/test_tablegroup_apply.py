@@ -144,7 +144,7 @@ class TestUndo:
     def test_position_without_group_records_nothing(self, setup):
         ctx, state, _ = setup
         state = handle_apply_tablegroup_settings(self._intent(state, x=9, number=1), state, ctx)
-        assert "Schuelertische" in state.status_message
+        assert "Schülertische" in state.status_message
         assert not ctx.history.can_undo
 
 
@@ -185,7 +185,7 @@ class TestRealWindow:
     def test_overlap_message_stays_visible(self, window):
         self._submit(window, shift_x=OVERLAPPING_SHIFT)
         assert _settings(window.current_plan).shift_x == 0.0
-        assert window._tg_status_var.get() == "Ueberlappung erkannt: x-shift auf 0 gesetzt"
+        assert window._tg_status_var.get() == "Überlappung erkannt: x-shift auf 0 gesetzt"
 
     def test_settings_reach_the_file(self, window):
         self._submit(window, shift_x=0.2)

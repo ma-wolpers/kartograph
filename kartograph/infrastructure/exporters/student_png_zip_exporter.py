@@ -68,7 +68,7 @@ def build_student_png_zip(plan: SeatingPlan) -> tuple[bytes, int]:
     geometries = apply_export_visibility(export_plan, build_seat_geometries_v4(export_plan))
     named_students = active_students(g.student for g in geometries if g.student is not None)
     if not named_students:
-        raise StudentPngExportError("Plan enthaelt keine benannten Schueler, PNG-Export abgebrochen.")
+        raise StudentPngExportError("Plan enthält keine benannten Schüler, PNG-Export abgebrochen.")
 
     transform = build_geometry_transform(geometries)
     filenames = build_student_png_filenames(named_students)

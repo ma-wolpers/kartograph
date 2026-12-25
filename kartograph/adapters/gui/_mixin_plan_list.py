@@ -76,7 +76,7 @@ class PlanListMixin:
         if out_of_bounds > 0:
             messagebox.showwarning(
                 "Plan nur teilweise darstellbar",
-                f"{out_of_bounds} Schuelertische liegen ausserhalb des aktuellen Canvas-Bereichs (+/-{self.canvas_radius}) und koennen nicht angezeigt werden.",
+                f"{out_of_bounds} Schülertische liegen außerhalb des aktuellen Canvas-Bereichs (+/-{self.canvas_radius}) und können nicht angezeigt werden.",
                 parent=self,
             )
 
