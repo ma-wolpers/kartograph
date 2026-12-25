@@ -65,7 +65,8 @@ class StateApplyMixin:
         self._close_submission_viewer_if_plan_changed()
         self._apply_symbol_view_if_changed()
 
-        if state.settings.theme != self.theme_key:
+        if state.settings.theme != self._settings_theme_seen:  # the setting changed (theme menu, reload from file)
+            self._settings_theme_seen = state.settings.theme
             new_theme = normalize_theme_key(state.settings.theme)
             BwBaseWindow.apply_theme(self, new_theme)  # updates self.theme_key via the shell
             self.theme_var.set(self.theme_key)

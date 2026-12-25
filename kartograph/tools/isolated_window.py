@@ -16,8 +16,8 @@ from typing import Callable
 from bw_gui.files import FileServiceError, atomic_write_json, ensure_dir
 from bw_gui.testing.tk_root import create_tk_root
 
-from kartograph.adapters.bootstrap.wiring import build_gui_dependencies
 from kartograph.adapters.gui.main_window import KartographMainWindow
+from kartograph.gui_module import build_window
 from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
 from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 
@@ -89,12 +89,5 @@ def _create_window_with_retry(workspace: Path, attempts: int = 3) -> KartographM
         attempts: Höchstzahl der Versuche.
     """
 
-    def build() -> KartographMainWindow:
-        """Ein Versuch: frische Abhängigkeiten, Fenster, Fehler-Relais gebunden."""
-        deps = build_gui_dependencies(workspace)
-        window = KartographMainWindow(controller=deps.controller, shell_config=deps.shell_config)
-        deps.settings_save_errors.bind(window.report_settings_save_error)
-        deps.backup_errors.bind(window.report_backup_error)
-        return window
-
-    return create_tk_root(build, attempts=attempts)
+    # Ein Versuch = die Kompositionswurzel der App (frische Abhängigkeiten, Fenster, Fehler-Relais).
+    return create_tk_root(lambda: build_window(workspace), attempts=attempts)

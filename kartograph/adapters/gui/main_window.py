@@ -71,7 +71,7 @@ from kartograph.adapters.gui.docs_cell_editing import CellEditTarget
 from kartograph.adapters.gui.docs_clipboard import CopiedDocEntry
 from kartograph.adapters.gui.docs_table_model import DocColumnAxis, DocRow
 from kartograph.adapters.gui.docs_table_rules import SortStack
-from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, DEFAULT_CELL_SIZE, DEFAULT_PERIODIC_BACKUP_INTERVAL_MS, DEFAULT_UI_WATCHDOG_INTERVAL_MS, LOGGER, DeskDetailMode, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, UI_WATCHDOG_WARN_DRIFT_SECONDS, _known_ui_intents, apply_window_icon, configure_windows_process_identity
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, DEFAULT_CELL_SIZE, DEFAULT_PERIODIC_BACKUP_INTERVAL_MS, DEFAULT_UI_WATCHDOG_INTERVAL_MS, LOGGER, DeskDetailMode, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, UI_WATCHDOG_WARN_DRIFT_SECONDS, _known_ui_intents, apply_window_icon
 from kartograph.adapters.gui.ui_intents import UiIntent
 from kartograph.adapters.gui.ui_theme import normalize_theme_key
 from kartograph.application.app_controller import KartographAppController
@@ -171,7 +171,8 @@ class KartographMainWindow(
         """
         self._init_start_time = time.perf_counter()
         LOGGER.info("Main window __init__ start")
-        configure_windows_process_identity()
+        # The Windows AppUserModelID is process-wide: the standalone entry (kartograph.app)
+        # sets it before this window exists; inside Schulpilot the host owns the process.
 
         self._controller = controller
         self._controller._on_state_changed = self.apply_state
@@ -203,6 +204,11 @@ class KartographMainWindow(
         settings = self._controller.state.settings
         self.plans_dir = resolve_plans_dir(settings.plans_dir, self.default_plans_dir)
         initial_theme_key = normalize_theme_key(settings.theme)
+        # Last theme *setting* seen, raw as stored (Settings does not validate it against the theme
+        # registry, so a legacy key differs from its normalized form); apply_state reacts to a change
+        # of the setting, not to a difference from the window theme (embedded the host's theme wins,
+        # bw-gui invariant 5).
+        self._settings_theme_seen = settings.theme
         self.canvas_radius = settings.canvas_radius
         self.symbol_strength = settings.symbol_strength
         self.viewport_follow_buffer = settings.viewport_follow_buffer
@@ -239,8 +245,9 @@ class KartographMainWindow(
 
     def build_content(self, frame) -> None:
         """Erzeugt alle UI-Komponenten nach Fenster-Setup durch BwBaseWindow."""
-        apply_window_icon(self.tk_root)
-        self.tk_root.report_callback_exception = self._report_tk_callback_exception
+        if not self.is_embedded:  # icon and the root's error hook belong to the host window when embedded
+            apply_window_icon(self.tk_root)
+            self.tk_root.report_callback_exception = self._report_tk_callback_exception
 
         self.current_plan_path: Path | None = None
         self.current_plan: SeatingPlan | None = None
@@ -383,7 +390,9 @@ class KartographMainWindow(
             theme_key = normalize_theme_key(theme_key)
             BwBaseWindow.apply_theme(self, theme_key)  # updates self.theme_key via the shell
             self.theme_var.set(self.theme_key)
-            self._on_theme_changed()  # persists via UpdateSettingsIntent; won't re-trigger (theme_key already set)
+            if not self.is_embedded:  # embedded the theme is the host's, never stored as Kartograph's own
+                self._settings_theme_seen = self.theme_key  # already applied: apply_state need not repeat it
+                self._on_theme_changed()  # persists via UpdateSettingsIntent
         else:
             BwBaseWindow.apply_theme(self, self.theme_key)
         self._apply_kartograph_theme()
@@ -430,7 +439,8 @@ class KartographMainWindow(
         started = time.perf_counter()
         LOGGER.info("Deferred startup view initialization started")
         try:
-            self._center_window_on_screen()
+            if not self.is_embedded:  # the host places its window
+                self._center_window_on_screen()
             self.refresh_plan_list()
             self.show_plan_list_view()
         except Exception:

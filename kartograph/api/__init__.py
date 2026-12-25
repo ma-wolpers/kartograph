@@ -1,9 +1,8 @@
 """Public, Tk-free entry point of Kartograph for other programs (Schulpilot).
 
 Schulpilot (the hub that shows several apps in one window) imports exactly two
-things from Kartograph: this package (domain data, no Tk) and, from Schulpilot
-Stufe 1 on, ``kartograph.gui_module`` (the GUI entry for the module window; its
-shape follows bw-gui's ModuleHost contract, which is written before that code).
+things from Kartograph: this package (domain data, no Tk) and ``kartograph.gui_module``
+(the GUI entry for bw-gui's ``ModuleHost``, ``docs/MODULE_HOST_CONTRACT.md`` there).
 Everything else in ``kartograph`` is internal and may change without notice.
 
 Rules, enforced by ``tests/test_public_api.py``:

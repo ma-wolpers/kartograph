@@ -35,6 +35,9 @@ class ThemeMixin:
         names = theme_names()
         current_index = names.index(self.theme_key) if self.theme_key in names else 0
         next_theme = names[(current_index + 1) % len(names)]
+        if self.is_embedded:  # Schulpilot: switch the host's one theme, never store it as Kartograph's own
+            self.apply_theme(next_theme)
+            return
         self.theme_var.set(next_theme)
         self._on_theme_changed()
 

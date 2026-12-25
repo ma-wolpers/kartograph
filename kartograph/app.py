@@ -16,8 +16,8 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 
-from kartograph.adapters.bootstrap.wiring import build_gui_dependencies
-from kartograph.adapters.gui.main_window import KartographMainWindow
+from kartograph.adapters.gui.main_window_constants import configure_windows_process_identity
+from kartograph.gui_module import build_window
 from bw_gui.files import FileServiceError, open_append_stream, rotating_handler
 
 LOGS_SUBDIR = Path("Temp") / "logs"
@@ -128,15 +128,10 @@ def main(workspace_root: Path) -> None:
     logger.info("Application bootstrap started")
     _configure_hang_trace_logging(workspace_root)
 
-    dependencies = build_gui_dependencies(workspace_root)
+    configure_windows_process_identity()  # process-wide, before the first window (taskbar grouping)
 
     logger.info("Creating main window")
-    app = KartographMainWindow(
-        controller=dependencies.controller,
-        shell_config=dependencies.shell_config,
-    )
-    dependencies.settings_save_errors.bind(app.report_settings_save_error)
-    dependencies.backup_errors.bind(app.report_backup_error)
+    app = build_window(workspace_root)  # the one composition root, shared with Schulpilot
     logger.info("Entering Tk mainloop")
     app.run()
     logger.info("Tk mainloop exited")
