@@ -48,6 +48,8 @@ def test_kartograph_builds_into_a_module_host_and_keeps_the_hosts_theme(tmp_path
             window._controller.dispatch(OpenSettingsIntent())  # reloads the file, as "Einstellungen" does
             host.tk_root.update()  # apply_state ran: an unchanged setting must not switch the host either
             assert host.theme_key == HOST_THEME
+            sections = [section.key for section in window._build_settings_dialog_spec().sections]
+            assert "display" not in sections  # the text font belongs to the whole window (invariant 5)
 
             window.toggle_theme()  # embedded: switches the host's one theme ...
             host.tk_root.update()

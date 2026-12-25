@@ -216,7 +216,7 @@ class SettingsMixin:
                         ),
                     ),
                 ),
-                self._text_font_settings_section(),
+                *self._text_font_settings_sections(),
                 self._export_settings_section(),
             )
         )
