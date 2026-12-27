@@ -11,10 +11,9 @@ import from this module do not need to change their import statements.
 from __future__ import annotations
 
 
+from bw_gui.theming import DEFAULT_THEME as DEFAULT_THEME  # re-export: bw-gui is the one source
 from bw_gui.theming import THEME_ORDER, normalize_theme_key as _normalize
 from bw_gui.theming._theme_manager import get_theme as _get_theme
-
-DEFAULT_THEME = "mono_day"
 
 _TEACHER_FILL = "#9A6A24"
 _TEACHER_TEXT = "#FFFFFF"

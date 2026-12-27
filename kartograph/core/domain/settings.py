@@ -4,10 +4,11 @@ Lebt in ``kartograph/core/domain/``, nicht in ``kartograph/adapters/gui/``: Core
 Application-Schicht dürfen nicht von der GUI abhängen. Default-Werte sind
 deshalb als Literale dupliziert statt aus ``main_window_constants.py`` importiert.
 
-Ausnahme Textfeld-Schrift (``text_font_family``/``text_font_size``): Auswahl,
-Standard und Grenzen gehören bw-gui (``bw_gui.dialogs.text_font_settings``, eine
-Quelle für alle Programme). Hier stehen nur Rohwerte (``None`` = nicht gesetzt,
-reine Typprüfung); die GUI normalisiert und wendet an. Ebenso die beiden
+Ausnahme Darstellung (``theme`` und ``appearance``: Farbstärke, Skalierung,
+Textfeld-Schrift, Bewegung, Fenstergröße): Auswahl, Standards und Grenzen gehören
+bw-gui (``bw_gui.dialogs.appearance_settings``, eine Quelle für alle Programme).
+Hier stehen nur Rohwerte (``None`` = nicht gesetzt, reine Typprüfung); die GUI
+normalisiert und wendet an. Ebenso die beiden
 Export-Einstellungen (``export_open_after``/``export_locked_target_policy``,
 ``bw_gui.dialogs.export_settings``, bw-gui-Entscheidung 48): Schlüssel und
 Defaults gehören bw-gui, hier stehen nur Rohwerte.
@@ -31,7 +32,6 @@ DEFAULT_NAME_FORMAT = "Vorname Nachname"
 NAME_FORMAT_OPTIONS = ("Vorname", "Vorname N", "Vorname Nachname", "V. Nachname", "Nachname")
 DEFAULT_DETAILS_OVERLAY_POSITION = "bottom"
 DEFAULT_TABLEGROUP_OVERLAY_POSITION = "right"
-DEFAULT_THEME_KEY = "mono_day"
 DEFAULT_SITZPLAN_POPUP_DELAY = 3
 # Debounce-Verzoegerung fuers Speichern -- gilt sowohl fuer Namensfelder
 # (Tippruhe) als auch fuer Noten-/Symbol-/Farb-Edits (buendelt eine schnelle
@@ -79,7 +79,7 @@ class KartographSettings:
     """
 
     plans_dir: str = ""
-    theme: str = DEFAULT_THEME_KEY
+    theme: str | None = None  # Rohwert; None = bw-guis Standard-Theme
     canvas_radius: int = DEFAULT_CANVAS_RADIUS
     symbol_strength: int = DEFAULT_SYMBOL_STRENGTH
     viewport_follow_buffer: int = DEFAULT_VIEWPORT_FOLLOW_BUFFER
@@ -98,9 +98,8 @@ class KartographSettings:
     submission_mark_absent: bool = False
     # Sichtbare Bereiche der Datenansicht je plan_id (Regeln in data_view_areas; fehlt = Vorgabe).
     data_view_areas: dict[str, tuple[DataArea, ...]] = field(default_factory=dict)
-    # Schrift aller Textfelder als Rohwerte (None = nicht gesetzt; Normalisierung in bw-gui).
-    text_font_family: str | None = None
-    text_font_size: int | None = None
+    # Abschnitt „Darstellung“ ohne Theme als Rohwerte (nur JSON-Skalare; Normalisierung in bw-gui).
+    appearance: dict[str, object] = field(default_factory=dict)
     # Export-Einstellungen als Rohwerte (None = nicht gesetzt; Normalisierung in bw-gui).
     export_open_after: bool | None = None
     export_locked_target_policy: str | None = None
@@ -172,14 +171,12 @@ class KartographSettings:
 
         grid_visible_symbols = _symbol_keys(payload.get("grid_visible_symbols")) or ()
         grid_hidden_symbols = _symbol_keys(payload.get("grid_hidden_symbols"))
-        raw_font_family = payload.get("text_font_family")
-        raw_font_size = payload.get("text_font_size")
         raw_open_after = payload.get("export_open_after")
         raw_lock_policy = payload.get("export_locked_target_policy")
 
         return cls(
             plans_dir=str(payload.get("plans_dir") or ""),
-            theme=_str(payload.get("theme"), DEFAULT_THEME_KEY),
+            theme=_optional_text(payload.get("theme")),
             canvas_radius=_int(payload.get("canvas_radius"), DEFAULT_CANVAS_RADIUS, minimum=MIN_CANVAS_RADIUS, maximum=MAX_CANVAS_RADIUS),
             symbol_strength=_int(payload.get("symbol_strength"), DEFAULT_SYMBOL_STRENGTH, minimum=0, maximum=2),
             viewport_follow_buffer=_int(payload.get("viewport_follow_buffer"), DEFAULT_VIEWPORT_FOLLOW_BUFFER, minimum=0, maximum=5),
@@ -209,8 +206,7 @@ class KartographSettings:
             hide_snapshot_delete_confirm=_bool(payload.get("hide_snapshot_delete_confirm"), False),
             submission_mark_absent=_bool(payload.get("submission_mark_absent"), False),
             data_view_areas=parse_stored_areas(payload.get("data_view_areas")),
-            text_font_family=raw_font_family.strip() if isinstance(raw_font_family, str) and raw_font_family.strip() else None,
-            text_font_size=raw_font_size if isinstance(raw_font_size, int) and not isinstance(raw_font_size, bool) else None,
+            appearance=parse_stored_appearance(payload),
             export_open_after=raw_open_after if isinstance(raw_open_after, bool) else None,
             export_locked_target_policy=raw_lock_policy if isinstance(raw_lock_policy, str) else None,
         )
@@ -240,11 +236,40 @@ class KartographSettings:
             "hide_snapshot_delete_confirm": self.hide_snapshot_delete_confirm,
             "submission_mark_absent": self.submission_mark_absent,
             "data_view_areas": dump_stored_areas(self.data_view_areas),
-            "text_font_family": self.text_font_family,
-            "text_font_size": self.text_font_size,
+            "appearance": dict(self.appearance),
             "export_open_after": self.export_open_after,
             "export_locked_target_policy": self.export_locked_target_policy,
         }
+
+
+def _optional_text(value: object) -> str | None:
+    """Text ohne Rand-Leerzeichen; kein Text oder nur Leerzeichen = ``None`` (nicht gesetzt)."""
+    return (value.strip() or None) if isinstance(value, str) else None
+
+
+_LEGACY_APPEARANCE_KEYS = ("text_font_family", "text_font_size")
+"""Lagen bis 2026-12-27 oben im Dict; werden einmal in ``appearance`` übernommen, nie mehr dort geschrieben."""
+
+
+def parse_stored_appearance(payload: dict) -> dict[str, object]:
+    """Gespeichertes ``appearance``: Text-Schlüssel mit JSON-Skalaren (Typprüfung, keine Standards).
+
+    Übernimmt die alte Textfeld-Schrift oben im Dict, solange ``appearance`` sie noch
+    nicht enthält (Migration, idempotent). Die Schlüsselnamen sind bw-guis.
+
+    Args:
+        payload: Das ganze gespeicherte Einstellungs-Dict.
+    """
+    raw = payload.get("appearance")
+    result = {
+        key: item for key, item in (raw.items() if isinstance(raw, dict) else ())
+        if isinstance(key, str) and (item is None or isinstance(item, (str, int, float, bool)))
+    }
+    for key in _LEGACY_APPEARANCE_KEYS:
+        old = payload.get(key)
+        if key not in result and isinstance(old, (str, int)) and not isinstance(old, bool):
+            result[key] = old.strip() if isinstance(old, str) else old
+    return result
 
 
 def resolve_plans_dir(raw: str, default: Path) -> Path:

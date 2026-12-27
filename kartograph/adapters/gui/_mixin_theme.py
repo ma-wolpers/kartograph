@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import dataclasses
 
+from bw_gui.runtime import BwBaseWindow
+
 from kartograph.adapters.gui.ui_theme import kartograph_theme, normalize_theme_key, theme_names
 from kartograph.core.intents.view_intents import UpdateSettingsIntent
 
@@ -40,6 +42,31 @@ class ThemeMixin:
             return
         self.theme_var.set(next_theme)
         self._on_theme_changed()
+
+    def apply_theme(self, theme_key: str | None = None) -> None:
+        """Wechselt Theme und synchronisiert alle kartograph-spezifischen Flächen.
+
+        Accepts an optional theme_key for BwBaseWindow compatibility (View menu radio).
+        When called without arguments, re-applies the shell's current self.theme_key
+        (``apply_state`` handles its own theme-change branch directly instead, so it
+        does not re-trigger the persist step in this method).
+
+        Stored only when the theme really changes: bw-gui's ``apply_appearance_settings``
+        re-applies the *same* theme after a new theme intensity, also from
+        ``_sync_appearance`` inside ``apply_state``; persisting there would dispatch
+        re-entrantly in the middle of ``apply_state``.
+        """
+        if theme_key is not None:
+            theme_key = normalize_theme_key(theme_key)
+            changed = theme_key != self.theme_key
+            BwBaseWindow.apply_theme(self, theme_key)  # updates self.theme_key via the shell
+            self.theme_var.set(self.theme_key)
+            if changed and not self.is_embedded:  # embedded the theme is the host's, never stored as Kartograph's own
+                self._settings_theme_seen = self.theme_key  # already applied: apply_state need not repeat it
+                self._on_theme_changed()  # persists via UpdateSettingsIntent
+        else:
+            BwBaseWindow.apply_theme(self, self.theme_key)
+        self._apply_kartograph_theme()
 
     def _apply_kartograph_theme(self) -> None:
         """Färbt Kartographs eigene Nicht-ttk-Widgets im aktuellen Theme.

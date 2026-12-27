@@ -1,6 +1,6 @@
 """Tests für KartographSettings (Phase D1)."""
 
-from kartograph.core.domain.settings import DEFAULT_THEME_KEY, KartographSettings
+from kartograph.core.domain.settings import KartographSettings
 
 
 class TestFromDict:
@@ -58,9 +58,10 @@ class TestFromDict:
         settings = KartographSettings.from_dict({"theme": "porcelain"})
         assert settings.theme == "porcelain"
 
-    def test_blank_theme_falls_back_to_default(self):
+    def test_blank_theme_means_not_set(self):
+        # None = bw-guis Standard-Theme; die Domäne kennt keinen eigenen Standard.
         settings = KartographSettings.from_dict({"theme": "   "})
-        assert settings.theme == DEFAULT_THEME_KEY
+        assert settings.theme is None
 
     def test_grid_visible_symbols_filters_blank_entries(self):
         settings = KartographSettings.from_dict({"grid_visible_symbols": ["Laptop", "  ", "Tablet"]})

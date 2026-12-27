@@ -216,7 +216,7 @@ class SettingsMixin:
                         ),
                     ),
                 ),
-                *self._text_font_settings_sections(),
+                *self._appearance_sections(),
                 self._export_settings_section(),
             )
         )
@@ -234,7 +234,7 @@ class SettingsMixin:
             "sitzplan_popup_delay": self.sitzplan_popup_delay,
             "save_delay": self.save_delay,
             "name_clear_delay": self._controller.state.settings.name_clear_delay,
-            **self._text_font_dialog_values(),
+            **self._appearance_dialog_values(),
             **self._export_settings_dialog_values(),
         }
 
@@ -323,7 +323,7 @@ class SettingsMixin:
         Repository (v4) und übernimmt die im Dialog angezeigten Felder aus dem
         aktualisierten AppState, bevor der Dialog aufgebaut wird.
 
-        Die Textfeld-Schrift (Sektion „Anzeige“) läuft nicht über das Ergebnis,
+        Der Abschnitt „Darstellung“ läuft nicht über das Ergebnis,
         sondern über bw-guis ``on_live_apply`` (sofort anwenden) und ``on_commit``
         (``UpdateSettingsIntent``, auch bei Abbrechen nach einer Live-Änderung,
         bw-gui ``TOGGLE_CONTRACT.md``). ``_apply_settings_dialog_payload`` fasst sie
@@ -345,8 +345,8 @@ class SettingsMixin:
             spec=spec,
             initial_values=self._settings_dialog_values(),
             initial_section="editor",
-            on_live_apply=self._apply_text_font_live,
-            on_commit=self._commit_text_font,
+            on_live_apply=self._apply_appearance_live,
+            on_commit=self._commit_appearance,
         )
         if payload is None:
             return

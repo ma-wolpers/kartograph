@@ -56,7 +56,7 @@ from kartograph.adapters.gui._mixin_submissions import SubmissionsMixin
 from kartograph.adapters.gui._mixin_selection import SelectionMixin
 from kartograph.adapters.gui._mixin_save_errors import SaveErrorsMixin
 from kartograph.adapters.gui._mixin_settings import SettingsMixin
-from kartograph.adapters.gui._mixin_text_font import TextFontMixin
+from kartograph.adapters.gui._mixin_appearance import AppearanceMixin
 from kartograph.adapters.gui._mixin_export_settings import ExportSettingsMixin
 from kartograph.adapters.gui._mixin_shortcut_handlers import ShortcutHandlersMixin
 from kartograph.adapters.gui._mixin_shortcut_bindings import ShortcutBindingsMixin
@@ -105,7 +105,7 @@ class KartographMainWindow(
     ExportMixin,
     SaveErrorsMixin,
     SettingsMixin,
-    TextFontMixin,
+    AppearanceMixin,
     ExportSettingsMixin,
     UndoRedoMixin,
     EditMixin,
@@ -229,6 +229,8 @@ class KartographMainWindow(
             min_width=resolved_shell_config.min_width,
             min_height=resolved_shell_config.min_height,
             on_close=self._on_shell_close,
+            # Skalierung, Farbstärke, Schrift, Bewegung: vor dem ersten Stil (bw-gui Darstellung).
+            appearance=settings.appearance,
         )
         # self.theme_key is a read-only BwBaseWindow property backed by the shell
         # from here on (set above via theme_key=initial_theme_key); it must not be
@@ -369,7 +371,8 @@ class KartographMainWindow(
         on_destroy(self.tk_root, lambda _root: self._cancel_scheduled_callbacks())
 
         self._apply_kartograph_theme()
-        self._sync_text_font(self._controller.state.settings)  # gespeicherte Textfeld-Schrift
+        self._sync_appearance(self._controller.state.settings)  # Merker setzen (angewendet hat BwBaseWindow)
+        self._restore_window_geometry()
         self._sync_export_settings(self._controller.state.settings)  # Export-Schnappschuss (bw_gui.files)
         self.after_idle(self._initialize_startup_view)
         LOGGER.info("Main window __init__ finished in %.3fs", time.perf_counter() - self._init_start_time)
@@ -378,27 +381,9 @@ class KartographMainWindow(
         """Öffnet den Einstellungen-Dialog."""
         self._handle_intent(UiIntent.OPEN_SETTINGS)
 
-    def apply_theme(self, theme_key: str | None = None) -> None:
-        """Wechselt Theme und synchronisiert alle kartograph-spezifischen Flächen.
-
-        Accepts an optional theme_key for BwBaseWindow compatibility (View menu radio).
-        When called without arguments, re-applies the shell's current self.theme_key
-        (``apply_state`` handles its own theme-change branch directly instead, so it
-        does not re-trigger the persist step in this method).
-        """
-        if theme_key is not None:
-            theme_key = normalize_theme_key(theme_key)
-            BwBaseWindow.apply_theme(self, theme_key)  # updates self.theme_key via the shell
-            self.theme_var.set(self.theme_key)
-            if not self.is_embedded:  # embedded the theme is the host's, never stored as Kartograph's own
-                self._settings_theme_seen = self.theme_key  # already applied: apply_state need not repeat it
-                self._on_theme_changed()  # persists via UpdateSettingsIntent
-        else:
-            BwBaseWindow.apply_theme(self, self.theme_key)
-        self._apply_kartograph_theme()
-
     def _on_shell_close(self) -> bool:
         """Schließt Overlay-Fenster bevor die Shell das Root-Fenster zerstört."""
+        self._flush_window_geometry()  # „Fenstergröße merken“: die Größe beim Schließen (loggt Fehler selbst)
         try:
             self._commit_pending_edits(final=True)
         except Exception:
