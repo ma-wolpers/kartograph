@@ -6,10 +6,10 @@ on:
   pull_request:
     branches: ["main", "master", "develop"]
 
-# bw-gui und Mappenblick sind Laufzeitabhaengigkeiten aus Nachbar-Checkouts
-# (requirements.txt: -e ../../bw-gui, -e ../../mappenblick). Deshalb bildet der
+# bw-gui, Mappenblick und stammbuch sind Laufzeitabhaengigkeiten aus Nachbar-Checkouts
+# (requirements.txt: -e ../../bw-gui, -e ../../mappenblick, -e ../../stammbuch). Deshalb bildet der
 # Workspace die lokale Ordnerlage nach: kartograph liegt unter tools4school/, die
-# beiden Bibliotheken liegen zwei Ebenen hoeher daneben; jeweils aktueller main.
+# Bibliotheken liegen zwei Ebenen hoeher daneben; jeweils aktueller main.
 # tests/test_bw_gui_import_source.py beweist auf diesem frischen Checkout, dass
 # bw_gui aus dem Nachbar-Repo kommt. Das fruehere Submodul bw-gui/ ist entfernt
 # (2026-11-09): Es lud eine veraltete, verschachtelte Kopie.
@@ -38,6 +38,13 @@ jobs:
           repository: ma-wolpers/mappenblick
           ref: main
           path: mappenblick
+
+      - name: Checkout Stammbuch (Nachbar-Repo)
+        uses: actions/checkout@v4
+        with:
+          repository: ma-wolpers/stammbuch
+          ref: main
+          path: stammbuch
 
       - name: Setup Python
         uses: actions/setup-python@v5

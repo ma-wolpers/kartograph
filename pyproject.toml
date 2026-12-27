@@ -1,7 +1,7 @@
 # Einzige Quelle für Paketdaten und Laufzeit-Abhängigkeiten (wie bei Mappenblick).
-# requirements.txt installiert nur Mappenblick, bw-gui und dieses Programm
+# requirements.txt installiert nur Mappenblick, bw-gui, stammbuch und dieses Programm
 # bearbeitbar (-e .); Schulpilot bindet es per `-e ../tools4school/kartograph` ein.
-# Nachbar-Repos (Mappenblick, bw-gui) stehen bewusst nicht hier: pip würde sie
+# Nachbar-Repos (Mappenblick, bw-gui, stammbuch) stehen bewusst nicht hier: pip würde sie
 # sonst auf PyPI suchen.
 # Die Version kommt aus kartograph/app_info.py (VERSION).
 # GRENZE: Fenster- und Toolbar-Icons liegen in assets/ neben dem Paket

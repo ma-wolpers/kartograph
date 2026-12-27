@@ -1,14 +1,13 @@
 """Tests für den Abgleich ZIP-Unterordner ↔ Schüler:innen (nur erfundene Namen)."""
 
-from kartograph.core.domain.submission_matching import match_submission_folders, normalize_name
+from kartograph.core.domain.submission_matching import match_submission_folders
 from tests.conftest import make_student
 
 
-def test_normalize_handles_umlauts_accents_separators_and_ids():
-    assert normalize_name("Anna-Lena Müller_123") == ("anna", "lena", "mueller")
-    assert normalize_name("Anna Lena Mueller") == ("anna", "lena", "mueller")
-    assert normalize_name("José Núñez") == ("jose", "nunez")
-    assert normalize_name("Jörg Groß") == ("joerg", "gross")
+def test_folder_last_name_first_matches():
+    """„Nachname, Vorname“ wird umgedreht, wie im Korrektor (gemeinsame Regel in stammbuch)."""
+    anna = make_student(first_name="Anna", last_name="Müller")
+    assert match_submission_folders(["Mueller, Anna"], [anna]).matched == {"Mueller, Anna": anna.student_id}
 
 
 def test_second_names_and_double_surnames_match():

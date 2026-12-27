@@ -7,6 +7,7 @@ The format is based on Keep a Changelog.
 ## [Unreleased]
 
 ### Added
+- **Abgaben zuordnen: Ordner „Nachname, Vorname“ werden erkannt.** Ein ZIP-Ordner „Müller, Anna“ gehört jetzt automatisch zu Anna Müller. Auch Umlaute aus ZIP-Dateien vom Mac passen.
 - **Neuer Einstellungs-Abschnitt „Darstellung“, gleich in allen Programmen.** Er ersetzt „Anzeige“ und enthält Theme, Farbstärke (Dezent, Mittel, Kräftig), Skalierung (90 bis 130 %, wirkt beim nächsten Start), die Schrift der Textfelder, „Bewegung reduzieren“ und „Fenstergröße merken“. Die Knöpfe des Einstellungsfensters heißen jetzt „Abbrechen“, „Anwenden“ und „Speichern“; „Alle Standard“ und „Tab-Standard“ setzen auf die Standardwerte zurück.
   - Das Theme wählst du jetzt auch dort, nicht nur im Ansicht-Menü; beide zeigen dieselbe Wahl.
   - „Fenstergröße merken“ öffnet das Fenster in der Größe und an der Stelle vom letzten Schließen. Liegt diese Stelle auf keinem Bildschirm mehr (anderer Rechner, Monitor abgesteckt), öffnet es wie bisher.

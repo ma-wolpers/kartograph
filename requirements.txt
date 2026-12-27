@@ -5,4 +5,6 @@
 -e ../../mappenblick
 # bw-gui (gemeinsames GUI-Toolkit).
 -e ../../bw-gui
+# Stammbuch (gemeinsame Regeln für Kurs, Schuljahr, Namen, Löschfristen).
+-e ../../stammbuch
 -e .
