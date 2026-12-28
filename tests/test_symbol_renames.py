@@ -15,7 +15,7 @@ from kartograph.core.domain.symbol_renames import canonical_symbol_name, merge_s
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from kartograph.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 
 OLD = "Mathem. Fachkompetenz"
 NEW = "Fachkompetenz"
@@ -53,9 +53,9 @@ class TestPlanMigration:
         entry = SessionEntry()
         entry.symbols[OLD] = 3
         entry.symbols["Beteiligung"] = 1
-        plan.documentation.sessions.append(Session(date="2026-01-01", entries={student.student_id: entry}))
+        plan.documentation_of(COURSE).sessions.append(Session(date="2026-01-01", entries={student.student_id: entry}))
         loaded = _reload(plan)
-        loaded_entry = loaded.documentation.sessions[0].entries[student.student_id]
+        loaded_entry = loaded.documentation_of(COURSE).sessions[0].entries[student.student_id]
         assert loaded_entry.symbols == {NEW: 3, "Beteiligung": 1}
 
 

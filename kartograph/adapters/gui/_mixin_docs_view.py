@@ -278,7 +278,7 @@ class DocsViewMixin:
             if column_id == total_key:
                 return f"{GRADE_CATEGORY_LABELS[category]} gesamt"
         raw_id = grade_column_id(column_id)
-        column = self.current_plan.documentation.column_by_id(raw_id) if self.current_plan and raw_id else None
+        column = self.active_documentation.column_by_id(raw_id) if self.current_plan and raw_id else None
         if column is not None:
             if column.weight == DEFAULT_COLUMN_WEIGHT:
                 return column.title
@@ -301,7 +301,7 @@ class DocsViewMixin:
             Der Zellwert, ``""`` ohne Wert oder ohne Tabellenzeile.
         """
         if self._doc_axis.holds_text(key):
-            return cell_text(self.current_plan, CellEditTarget(student.student_id, key))
+            return cell_text(self.current_plan, self.active_course, CellEditTarget(student.student_id, key))
         row = self._doc_rows.get(str(student.student_id))
         return self._doc_axis.value_of(row, key) if row is not None else ""
 

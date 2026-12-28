@@ -39,7 +39,7 @@ class ExportMixin:
         for student in plan.classroom.students:
             if not is_active(student):  # dauerhaft Abwesende erscheinen nicht im PDF
                 continue
-            summary = summarize_latest_symbols(plan, student.student_id)
+            summary = summarize_latest_symbols(plan, self.active_course, student.student_id)
             source = summary if summary else student.diagnostic.symbols
             for symbol_name, raw_count in source.items():
                 if symbol_name not in diagnostic_names:

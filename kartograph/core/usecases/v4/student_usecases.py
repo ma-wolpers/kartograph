@@ -107,15 +107,16 @@ def _delete_student_in_place(plan: SeatingPlan, student_id: StudentId) -> None:
 
 
 def _remove_documentation_in_place(plan: SeatingPlan, student_id: StudentId) -> None:
-    """Entfernt alle Tageseinträge und Noten einer Person (Löschen und Namen-Entfernen teilen das).
+    """Entfernt alle Tageseinträge und Noten einer Person in jedem Kurs (Löschen und Namen-Entfernen teilen das).
 
     Args:
         plan: Bereits kopierter Plan, der verändert wird.
         student_id: Betroffene Person.
     """
-    for session in plan.documentation.sessions:
-        session.entries.pop(student_id, None)
-    plan.documentation.remove_student_grades(student_id)
+    for book in plan.course_books:
+        for session in book.documentation.sessions:
+            session.entries.pop(student_id, None)
+        book.documentation.remove_student_grades(student_id)
 
 
 def drop_unnamed_desk_data(plan: SeatingPlan) -> None:
@@ -143,11 +144,11 @@ def has_person_data(plan: SeatingPlan, student: Student) -> bool:
     """Trägt *student* Personendaten, die ohne Namen verloren gingen?
 
     Einzige Definition dafür: Farbpunkte, Notizen, Diagnose-Symbole,
-    Abwesend-Markierung, Tageseinträge oder Noten. Genutzt von
+    Abwesend-Markierung, Tageseinträge oder Noten in irgendeinem Kurs. Genutzt von
     ``drop_unnamed_desk_data`` und der GUI-Warnung vor dem Leeren des Namens.
 
     Args:
-        plan: Plan mit der Dokumentation.
+        plan: Plan mit den Notenbüchern aller Kurse.
         student: Zu prüfender Schülertisch.
 
     Returns:
@@ -157,8 +158,8 @@ def has_person_data(plan: SeatingPlan, student: Student) -> bool:
     return (
         student.diagnostic != DiagnosticProfile()
         or student.permanently_absent
-        or any(sid in session.entries for session in plan.documentation.sessions)
-        or bool(plan.documentation.grades.get(sid))
+        or any(sid in session.entries for book in plan.course_books for session in book.documentation.sessions)
+        or any(book.documentation.grades.get(sid) for book in plan.course_books)
     )
 
 

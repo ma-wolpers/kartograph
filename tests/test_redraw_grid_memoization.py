@@ -32,7 +32,8 @@ from kartograph.core.domain.student_id import StudentId
 from kartograph.core.usecases.v4.grade_usecases import add_grade_column, record_grade
 from kartograph.application.plan_derived_data import PlanDerivedData
 from bw_gui.widgets.canvas_item_pool import CanvasItemPool
-from tests.conftest import make_plan, make_student
+from tests.active_course_stub import ActiveCourseStub
+from tests.conftest import COURSE, make_plan, make_student
 
 
 class _FakeController:
@@ -46,11 +47,11 @@ class _FakeController:
     def derived(self) -> PlanDerivedData:
         plan = self._window.current_plan
         if self._derived is None or self._derived[0] != self.content_version or self._derived[1].plan is not plan:
-            self._derived = (self.content_version, PlanDerivedData(plan))
+            self._derived = (self.content_version, PlanDerivedData(plan, COURSE))
         return self._derived[1]
 
 
-class _GridTestWindow(tk.Frame, GridRenderMixin, GridHelpersMixin):
+class _GridTestWindow(tk.Frame, GridRenderMixin, GridHelpersMixin, ActiveCourseStub):
     """Minimales Test-Double: nur die für redraw_grid() nötigen Attribute/Methoden."""
 
     def __init__(self, root: tk.Tk, plan) -> None:
@@ -110,8 +111,8 @@ def tk_root():
 def _make_plan_with_grade() -> tuple:
     sid = StudentId.new()
     plan = make_plan(students=[make_student(student_id=sid, x=1, y=1)])
-    plan, col = add_grade_column(plan, "schriftlich", "Arbeit")
-    plan = record_grade(plan, sid, col, 2.0)
+    plan, col = add_grade_column(plan, COURSE, "schriftlich", "Arbeit")
+    plan = record_grade(plan, COURSE, sid, col, 2.0)
     return plan, sid, col
 
 
@@ -165,7 +166,7 @@ def test_new_content_version_redraws_with_new_values(tk_root):
     try:
         win.redraw_grid()
         # Echter Edit: neuer Plan + neue content_version (wie KartographAppController.dispatch()).
-        win.current_plan = record_grade(plan, sid, col, 4.0)
+        win.current_plan = record_grade(plan, COURSE, sid, col, 4.0)
         win._controller.content_version = 1
         win.redraw_grid(selection_only=True)  # Inhalt geändert -> Tische trotzdem neu
         texts = [t for kind, _c, t in _items(win, "grid_transient") if kind == "text"]

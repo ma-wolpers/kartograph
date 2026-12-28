@@ -16,6 +16,7 @@ from kartograph.core.intents.edit_intents import UndoIntent
 from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
 from kartograph.tools.isolated_window import open_isolated_window
 from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
+from tests.conftest import COURSE
 
 
 @pytest.fixture
@@ -67,17 +68,17 @@ def test_dates_are_added_moved_and_deleted_with_undo(window):
     _select(app, app._doc_axis.date_key(0))
     answers.append("05.03.2031")
     _do(app, UiIntent.DOCS_COLUMN_ADD)
-    assert app.current_plan.documentation.session_for_date("2031-03-05") is not None
+    assert app.current_plan.documentation_of(COURSE).session_for_date("2031-03-05") is not None
     _select(app, app._doc_axis.date_key(app._doc_dates.index("2031-03-05")))
     answers.append("06.03.2031")
     _do(app, UiIntent.DOCS_COLUMN_RENAME)
-    documentation = app.current_plan.documentation
+    documentation = app.current_plan.documentation_of(COURSE)
     assert documentation.session_for_date("2031-03-05") is None and documentation.session_for_date("2031-03-06")
     _undo(app)
-    assert app.current_plan.documentation.session_for_date("2031-03-05") is not None
+    assert app.current_plan.documentation_of(COURSE).session_for_date("2031-03-05") is not None
     _select(app, app._doc_axis.date_key(app._doc_dates.index("2031-03-05")))
     _do(app, UiIntent.DOCS_COLUMN_DELETE)
-    assert app.current_plan.documentation.session_for_date("2031-03-05") is None
+    assert app.current_plan.documentation_of(COURSE).session_for_date("2031-03-05") is None
 
 
 def test_grade_column_rename_and_delete(window):
@@ -85,12 +86,12 @@ def test_grade_column_rename_and_delete(window):
     _select(app, grade_column_key("col0"))
     answers.append("Klassenarbeit 1")
     _do(app, UiIntent.DOCS_COLUMN_RENAME)
-    assert app.current_plan.documentation.grade_columns[0].title == "Klassenarbeit 1"
+    assert app.current_plan.documentation_of(COURSE).grade_columns[0].title == "Klassenarbeit 1"
     _undo(app)
-    assert app.current_plan.documentation.grade_columns[0].title == "Note 0"
+    assert app.current_plan.documentation_of(COURSE).grade_columns[0].title == "Note 0"
     _select(app, grade_column_key("col0"))
     _do(app, UiIntent.DOCS_COLUMN_DELETE)
-    assert [c.column_id for c in app.current_plan.documentation.grade_columns] == ["col1"]
+    assert [c.column_id for c in app.current_plan.documentation_of(COURSE).grade_columns] == ["col1"]
 
 
 def test_note_and_flag_columns_are_renamed(window):

@@ -11,7 +11,7 @@ from kartograph.core.usecases.v4.student_usecases import (
     rename_student,
     set_nickname,
 )
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 
 
 # ---------------------------------------------------------------------------
@@ -56,10 +56,10 @@ class TestDeleteStudent:
     def test_clears_session_entries(self, anna_id):
         plan = make_plan(students=[make_student(student_id=anna_id)])
         session = Session(date="2025-09-01", entries={anna_id: SessionEntry(note="X")})
-        plan.documentation.sessions.append(session)
+        plan.documentation_of(COURSE).sessions.append(session)
 
         result = delete_student(plan, anna_id)
-        assert anna_id not in result.documentation.sessions[0].entries
+        assert anna_id not in result.documentation_of(COURSE).sessions[0].entries
 
     def test_removes_from_tablegroup(self, anna_id):
         plan = make_plan(students=[make_student(x=1, y=0, student_id=anna_id)])

@@ -82,7 +82,7 @@ class SubmissionsMixin:
         except Exception as err:
             messagebox.showerror("ZIP konnte nicht geöffnet werden", str(err), parent=self)
             return
-        existing = rated_statuses(self.current_plan, date, names)
+        existing = rated_statuses(self.current_plan, self.active_course, date, names)
         mode = "replace"
         if existing:
             answer = messagebox.askyesnocancel(
@@ -225,7 +225,7 @@ class SubmissionsMixin:
             absent = resolve_symbol_name(self._controller.state.symbol_catalog, ABSENT_CODEPOINT)
         except CatalogSymbolMissing:
             return set()
-        session = self.current_plan.documentation.session_for_date(date)
+        session = self.active_documentation.session_for_date(date)
         if session is None:
             return set()
         return {sid for sid, entry in session.entries.items() if entry.symbols.get(absent)}

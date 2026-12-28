@@ -13,7 +13,7 @@ from kartograph.core.domain.models_v4 import (
 )
 from kartograph.core.domain.student_clipboard import StudentClipboard
 from kartograph.core.domain.student_id import StudentId
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 
 
 # ---------------------------------------------------------------------------
@@ -105,7 +105,7 @@ class TestPasteAfterCopy:
         anna = make_student(x=1, y=0)
         anna.diagnostic = DiagnosticProfile(symbols={"Laptop": 2}, color_tags=["gelb"])
         plan = make_plan(students=[anna])
-        plan.documentation.sessions.append(
+        plan.documentation_of(COURSE).sessions.append(
             Session(date="2025-09-01", entries={anna.student_id: SessionEntry(note="Testnotiz")})
         )
         clip = StudentClipboard()
@@ -121,7 +121,7 @@ class TestPasteAfterCopy:
         clone.diagnostic.symbols["Laptop"] = 99
         assert anna.diagnostic.symbols["Laptop"] == 2
         # Dokuhistorie bleibt beim Original (Sessions sind ID-indiziert).
-        session = next_plan.documentation.session_for_date("2025-09-01")
+        session = next_plan.documentation_of(COURSE).session_for_date("2025-09-01")
         assert session.entry_for(clone.student_id) is None
         assert session.entry_for(anna.student_id) is not None
 
@@ -153,7 +153,7 @@ class TestPasteAfterCopy:
         anna = make_student(x=1, y=0, student_id=StudentId.new())
         ben = make_student(x=3, y=0, student_id=StudentId.new())
         plan = make_plan(students=[anna, ben])
-        plan.documentation.sessions.append(
+        plan.documentation_of(COURSE).sessions.append(
             Session(date="2025-09-01", entries={ben.student_id: SessionEntry(note="Ben war da")})
         )
         clip = StudentClipboard()
@@ -163,7 +163,7 @@ class TestPasteAfterCopy:
 
         assert pasted == 1
         assert next_plan.classroom.student_by_id(ben.student_id) is None
-        session = next_plan.documentation.session_for_date("2025-09-01")
+        session = next_plan.documentation_of(COURSE).session_for_date("2025-09-01")
         assert session.entry_for(ben.student_id) is None
 
     def test_paste_skips_entry_blocked_by_self_overlap(self):
@@ -207,7 +207,7 @@ class TestPasteAfterCut:
     def test_paste_after_cut_preserves_session_history(self):
         anna = make_student(x=1, y=0)
         plan = make_plan(students=[anna])
-        plan.documentation.sessions.append(
+        plan.documentation_of(COURSE).sessions.append(
             Session(date="2025-09-01", entries={anna.student_id: SessionEntry(note="Wichtige Notiz")})
         )
         clip = StudentClipboard()
@@ -216,7 +216,7 @@ class TestPasteAfterCut:
         next_plan, pasted, _ = clip.paste_into_plan(plan, target_x=3, target_y=0)
 
         assert pasted == 1
-        session = next_plan.documentation.session_for_date("2025-09-01")
+        session = next_plan.documentation_of(COURSE).session_for_date("2025-09-01")
         assert session.entry_for(anna.student_id).note == "Wichtige Notiz"
 
     def test_paste_after_cut_migrates_tablegroup_membership(self):

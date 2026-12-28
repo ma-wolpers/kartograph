@@ -36,6 +36,8 @@ from kartograph.core.domain.data_view_areas import DataArea
 from kartograph.core.domain.settings import KartographSettings
 from kartograph.core.domain.models_v4 import Seat, Student, StudentId
 from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
+from tests.active_course_stub import ActiveCourseStub
+from tests.conftest import COURSE
 from bw_gui.widgets.data_grid import Region
 
 TODAY = "2026-01-01"
@@ -43,7 +45,7 @@ TODAY = "2026-01-01"
 
 class _DocsHost(
     tk.Frame, LayoutDocsMixin, DataAreasMixin, NotesAreaMixin, DocsColumnActionsMixin, DocsTableMixin, DocsEventsMixin,
-    DocsNavMixin, DocsViewMixin, DocsEditMixin,
+    DocsNavMixin, DocsViewMixin, DocsEditMixin, ActiveCourseStub,
 ):
     """Schlanker Host: echte Doku-Tabelle + Doku-Mixins, ohne restliches Hauptfenster."""
 
@@ -54,7 +56,7 @@ class _DocsHost(
         # Wie der Controller: abgeleitete Plandaten (hier ohne Versions-Cache, frisch je Aufruf).
         # Leerer Symbolkatalog: keine Abgabesymbole -> Zusammenfassung ohne Bilanz (Rückfallweg).
         self._controller = SimpleNamespace(
-            derived=lambda: PlanDerivedData(self.current_plan),
+            derived=lambda: PlanDerivedData(self.current_plan, self.active_course),
             state=SimpleNamespace(symbol_catalog=(), settings=KartographSettings()),
         )
         self.status_var = tk.StringVar(master=root, value="")
@@ -190,10 +192,10 @@ class TestRebuild:
         assert str(removed.student_id) not in host._doc_rows
         _assert_projection_consistent(host)
 
-        first_session = plan.documentation.sessions[0]
+        first_session = plan.documentation_of(COURSE).sessions[0]
         some_student = plan.classroom.students[0]
         first_session.entries[some_student.student_id].symbols["beteiligung"] = 3
-        plan.documentation.set_grade(some_student.student_id, "col0", 1.0)
+        plan.documentation_of(COURSE).set_grade(some_student.student_id, "col0", 1.0)
         host._refresh_documentation_table()
         tk_root.update()
         _assert_projection_consistent(host)
@@ -204,7 +206,7 @@ class TestRebuild:
         order_before = list(host._doc_row_order)
         plan = host.current_plan
         student = plan.classroom.students[0]
-        plan.documentation.sessions[0].entries[student.student_id].symbols["beteiligung"] = 1
+        plan.documentation_of(COURSE).sessions[0].entries[student.student_id].symbols["beteiligung"] = 1
         host._refresh_documentation_table()
         assert host._doc_sort_stack == (SortKey("nachname", False),)
         assert host._doc_row_order == order_before
@@ -220,8 +222,8 @@ class TestRebuild:
         host._set_doc_active_column("grade_col2")
         host._sort_docs_table_by_key("grade_col2")
         plan = host.current_plan
-        plan.documentation.grade_columns.pop()
-        plan.documentation.sessions[:] = plan.documentation.sessions[:5]
+        plan.documentation_of(COURSE).grade_columns.pop()
+        plan.documentation_of(COURSE).sessions[:] = plan.documentation_of(COURSE).sessions[:5]
         host._refresh_documentation_table()
         tk_root.update()
         assert host._doc_sort_stack == ()

@@ -12,6 +12,7 @@ from copy import deepcopy
 
 from kartograph.core.domain.models_v4 import ParticipationRating, SeatingPlan
 from kartograph.core.domain.permanent_absence import accepts_entries
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.usecases.v4._shared import _normalize_doc_date
 from kartograph.core.usecases.v4.session_usecases import ensure_session
@@ -19,6 +20,7 @@ from kartograph.core.usecases.v4.session_usecases import ensure_session
 
 def set_participation_rating(
     plan: SeatingPlan,
+    course: PlanCourse,
     student_id: StudentId,
     date: str | None,
     rating: ParticipationRating,
@@ -31,6 +33,7 @@ def set_participation_rating(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         student_id: ID des betroffenen Schülers.
         date: Datum im Format YYYY-MM-DD (None = heute).
         rating: Neue Bewertung ("+"/"o"/"-").
@@ -42,9 +45,9 @@ def set_participation_rating(
     if student is None or not accepts_entries(student):
         return deepcopy(plan)
 
-    next_plan = ensure_session(plan, date)
+    next_plan = ensure_session(plan, course, date)
     date_key = _normalize_doc_date(date)
-    session = next_plan.documentation.session_for_date(date_key)
+    session = next_plan.documentation_of(course).session_for_date(date_key)
     if session is None:
         return next_plan
 

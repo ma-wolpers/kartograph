@@ -89,6 +89,7 @@ from bw_gui.runtime.screen_placement import place_on_pointer_monitor
 from bw_gui.runtime import BwBaseWindow, TextClipboard, TkTextClipboard, on_destroy, on_resize, ui, widgets as tui
 from bw_gui.menu import section_spec
 from kartograph.adapters.gui._mixin_state_apply import StateApplyMixin
+from kartograph.core.domain.plan_course import PlanCourse
 
 
 class KartographMainWindow(
@@ -253,6 +254,7 @@ class KartographMainWindow(
 
         self.current_plan_path: Path | None = None
         self.current_plan: SeatingPlan | None = None
+        self.active_course: PlanCourse | None = None  # wechselt nur zusammen mit current_plan (apply_state)
         self._display_names: dict = {}
         self.selected_cell: tuple[int, int] = (0, 0)
         self.selection = RectSelection(0, 0)

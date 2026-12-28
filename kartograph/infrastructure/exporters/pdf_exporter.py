@@ -21,6 +21,7 @@ from kartograph.core.domain.grade_display_mode import (
 from kartograph.core.domain.models_v4 import SeatingPlan
 from kartograph.core.domain.pdf_view_mode import is_pdf_view_mode, orientations_for
 from kartograph.core.domain.permanent_absence import active_students, apply_export_visibility
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.seat_orientation import orient_geometries, orientation_label, world_bounds
 from kartograph.core.domain.settings import DEFAULT_NAME_FORMAT
 from kartograph.core.domain.student_naming import compute_display_names
@@ -90,6 +91,7 @@ class PdfSeatingPlanExporter:
     def export_plan(
         self,
         plan: SeatingPlan,
+        course: PlanCourse | None,
         output_path: Path,
         view_mode: str,
         *,
@@ -109,6 +111,7 @@ class PdfSeatingPlanExporter:
 
         Args:
             plan: Zu exportierender Sitzplan.
+            course: Kurs, dessen Noten und Symbole gedruckt werden; ``None`` druckt keine.
             output_path: Datei, in die genau hier gezeichnet wird. Die GUI übergibt den Pfad
                 der Hilfsdatei des Export-Dienstes (``export_service.export_through_service``),
                 der erst danach das eigentliche Ziel ersetzt.
@@ -157,7 +160,7 @@ class PdfSeatingPlanExporter:
         c = canvas.Canvas(str(output_path), pagesize=(page_w, page_h))
         c.setTitle(export_plan.meta.name)
         context = _DeskContext(
-            colors, pdfmetrics, export_plan, grade_mode, visible_symbols, include_color_markers,
+            colors, pdfmetrics, export_plan, course, grade_mode, visible_symbols, include_color_markers,
             used_symbol_levels={}, used_colors=set(),
             display_names=compute_display_names(
                 active_students(export_plan.classroom.students), name_format, disambiguate_colliding_names
@@ -213,7 +216,7 @@ class PdfSeatingPlanExporter:
             self._desk_renderer.render_desk(
                 c, context.colors, context.pdfmetrics, item.geometry,
                 tuple(to_pdf(wx, wy) for wx, wy in item.polygon), to_pdf(*item.center), cell_size,
-                context.plan, context.grade_mode, context.visible_symbols, context.include_color_markers,
+                context.plan, context.course, context.grade_mode, context.visible_symbols, context.include_color_markers,
                 context.used_symbol_levels, context.used_colors, context.display_names,
             )
 
@@ -243,6 +246,7 @@ class _DeskContext:
     colors: Any
     pdfmetrics: Any
     plan: SeatingPlan
+    course: PlanCourse | None
     grade_mode: GradeDisplayMode
     visible_symbols: set[str] | None
     include_color_markers: bool

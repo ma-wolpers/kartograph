@@ -6,7 +6,7 @@ import dataclasses
 
 from kartograph.application.app_state import AppState
 from kartograph.application.handler_context import HandlerContext
-from kartograph.application.handlers._shared import _commit_plan_change, requires_open_plan
+from kartograph.application.handlers._shared import _commit_plan_change, requires_course
 from kartograph.core.domain.submission_status import (
     ABSENT_CODEPOINT,
     CatalogSymbolMissing,
@@ -17,7 +17,7 @@ from kartograph.core.intents.submission_intents import ApplyMissingSubmissionsIn
 from kartograph.core.usecases.v4.submission_usecases import apply_missing_submissions, set_submission_status
 
 
-@requires_open_plan
+@requires_course
 def handle_apply_missing_submissions(
     intent: ApplyMissingSubmissionsIntent, state: AppState, ctx: HandlerContext
 ) -> AppState:
@@ -37,7 +37,7 @@ def handle_apply_missing_submissions(
     except CatalogSymbolMissing as err:
         return dataclasses.replace(state, status_message=str(err))
     next_plan = apply_missing_submissions(
-        state.current_plan,
+        state.current_plan, state.active_course,
         intent.date,
         intent.submitted,
         names,
@@ -48,7 +48,7 @@ def handle_apply_missing_submissions(
     return _commit_plan_change(state, ctx, next_plan)
 
 
-@requires_open_plan
+@requires_course
 def handle_set_submission_status(intent: SetSubmissionStatusIntent, state: AppState, ctx: HandlerContext) -> AppState:
     """Setzt den Abgabestatus einer Person (genau eines von ✓/◐/X).
 
@@ -61,6 +61,6 @@ def handle_set_submission_status(intent: SetSubmissionStatusIntent, state: AppSt
         names = submission_symbol_names(state.symbol_catalog)
     except CatalogSymbolMissing as err:
         return dataclasses.replace(state, status_message=str(err))
-    next_plan = set_submission_status(state.current_plan, intent.student_id, intent.date, intent.status, names)
+    next_plan = set_submission_status(state.current_plan, state.active_course, intent.student_id, intent.date, intent.status, names)
     # Jede Bewertung ist eine eigene Entscheidung: nie mit der vorigen zusammenfassen.
     return _commit_plan_change(state, ctx, next_plan)

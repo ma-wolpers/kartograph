@@ -168,7 +168,7 @@ class DocsDialogsMixin:
             return
 
         preferred_symbol: str | None = None
-        session = self.current_plan.documentation.session_for_date(target.date)
+        session = self.active_documentation.session_for_date(target.date)
         entry = session.entry_for(target.student_id) if session else None
         if entry and entry.symbols:
             non_zero = [s for s in all_symbol_keys if int(entry.symbols.get(s, 0)) > 0]

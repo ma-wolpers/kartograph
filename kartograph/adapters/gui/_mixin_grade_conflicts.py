@@ -32,14 +32,14 @@ class GradeConflictsMixin:
         Returns:
             ``True``, wenn der (modale) Dialog geöffnet wurde.
         """
-        if not self.current_plan or not self.current_plan.documentation.grade_conflicts:
+        if not self.current_plan or not self.active_documentation.grade_conflicts:
             return False
         self._open_grade_conflicts_dialog()
         return True
 
     def _open_grade_conflicts_dialog(self) -> None:
         """Zeigt je Konflikt Person, Spalte und eine Auswahl der Noten mit Datum."""
-        doc = self.current_plan.documentation
+        doc = self.active_documentation
         scale = scale_for(doc.grade_scale)
         dialog = self._create_overlay_dialog("Mehrere Noten in einer Spalte", "720x560")
         container = tui.Frame(dialog)

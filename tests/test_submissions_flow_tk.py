@@ -19,7 +19,7 @@ from kartograph.adapters.gui.ui_intents import UiIntent
 from kartograph.core.domain.models_v4 import Session, SessionEntry
 from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
 from bw_gui.testing.keys import press_key
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 from kartograph.tools.isolated_window import open_isolated_window
 
 DATE = "2026-10-28"
@@ -38,7 +38,7 @@ def setup(tmp_path, monkeypatch):
     cem = make_student(first_name="Cem", last_name="Probe", x=3)
     plan = make_plan(students=[anna, ben, cem])
     # Ein Inhalt hält den Tag am Leben (leere Doku-Tage werden beim Speichern verworfen).
-    plan.documentation.sessions.append(Session(date=DATE, entries={cem.student_id: SessionEntry(note="Stunde")}))
+    plan.documentation_of(COURSE).sessions.append(Session(date=DATE, entries={cem.student_id: SessionEntry(note="Stunde")}))
     archive = tmp_path / "abgaben.zip"
     with zipfile.ZipFile(archive, "w") as zf:
         zf.writestr("Anna Beispiel/seite.png", _png())
@@ -57,7 +57,7 @@ def setup(tmp_path, monkeypatch):
 
 
 def _symbols(app, student):
-    session = app.current_plan.documentation.session_for_date(DATE)
+    session = app.current_plan.documentation_of(COURSE).session_for_date(DATE)
     entry = session.entry_for(student.student_id) if session else None
     return dict(entry.symbols) if entry else {}
 

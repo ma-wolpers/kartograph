@@ -119,10 +119,11 @@ class PdfMixin:
             )
             if not output:
                 return
-            plan = self.current_plan
+            plan, course = self.current_plan, self.active_course
             try:
                 result = export_through_service("pdf", Path(output), lambda path: self.pdf_exporter.export_plan(
                     plan,
+                    course,
                     path,
                     mode_var.get(),
                     grade_mode=grade_mode_var.get(),

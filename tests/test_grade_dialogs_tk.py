@@ -15,14 +15,14 @@ from kartograph.adapters.gui.ui_intents import UiIntent
 from kartograph.core.domain.models_v4 import GradeColumn
 from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
 from kartograph.tools.isolated_window import open_isolated_window
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 
 
 @pytest.fixture
 def app(tmp_path):
     """Echtes Hauptfenster mit zwei sonstigen und einer schriftlichen Notenspalte."""
     plan = make_plan(students=[make_student(first_name="Anna", last_name="Beispiel", x=1)])
-    plan.documentation.grade_columns = [
+    plan.documentation_of(COURSE).grade_columns = [
         GradeColumn("ka", "schriftlich", "KA 1"),
         GradeColumn("ref", "sonstig", "Referat"),
         GradeColumn("heft", "sonstig", "Heft"),
@@ -76,13 +76,13 @@ def test_weighting_dialog_live_shares_one_undo_step_and_header(app):
 
     _button(dialog, "OK").invoke()
     app.tk_root.update()
-    doc = app.current_plan.documentation
+    doc = app.current_plan.documentation_of(COURSE)
     assert doc.column_by_id("ref").weight == 2.0
     assert app._doc_column_label(grade_column_key("ref")) == "Referat ×2"
 
     app._handle_intent(UiIntent.UNDO)
     app.tk_root.update()
-    assert app.current_plan.documentation.column_by_id("ref").weight == 1.0
+    assert app.current_plan.documentation_of(COURSE).column_by_id("ref").weight == 1.0
 
 
 def test_weighting_dialog_blocks_ok_on_invalid_factor(app):
@@ -116,5 +116,5 @@ def test_add_column_dialog_creates_column_with_category_and_factor(app):
     factor_entry.insert(0, "0,5")
     _button(dialog, "OK").invoke()
     app.tk_root.update()
-    created = app.current_plan.documentation.grade_columns[-1]
+    created = app.current_plan.documentation_of(COURSE).grade_columns[-1]
     assert (created.category, created.title, created.weight) == ("sonstig", "Vokabeltest", 0.5)

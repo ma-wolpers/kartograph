@@ -16,7 +16,7 @@ from kartograph.core.domain.submission_status import SubmissionStatus
 from kartograph.core.intents.edit_intents import UndoIntent
 from kartograph.core.intents.plan_intents import OpenPlanIntent
 from kartograph.core.intents.submission_intents import ApplyMissingSubmissionsIntent, SetSubmissionStatusIntent
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx
 
 DATE = "2026-10-28"
@@ -37,7 +37,7 @@ def _opened(catalog=CATALOG):
 
 
 def _symbols(state, sid):
-    session = state.current_plan.documentation.session_for_date(DATE)
+    session = state.current_plan.documentation_of(COURSE).session_for_date(DATE)
     entry = session.entry_for(sid) if session else None
     return dict(entry.symbols) if entry else {}
 

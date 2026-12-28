@@ -5,8 +5,9 @@ from copy import deepcopy
 
 from kartograph.application.app_state import AppState
 from kartograph.application.handler_context import HandlerContext
-from kartograph.application.handlers._shared import _commit_plan_change, requires_open_plan
+from kartograph.application.handlers._shared import _commit_plan_change, requires_course
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.intents.grade_intents import (
     AddGradeColumnIntent,
     DeleteGradeColumnIntent,
@@ -26,22 +27,23 @@ from kartograph.core.usecases.v4.grade_usecases import (
 )
 
 
-def _delete_grade_column(plan: SeatingPlan, column_id: str) -> SeatingPlan:
+def _delete_grade_column(plan: SeatingPlan, course: PlanCourse, column_id: str) -> SeatingPlan:
     """Entfernt die Notenspalte *column_id* samt ihrer Noten und offenen Konflikte.
 
     Args:
         plan: Plan, aus dem die Spalte entfernt wird.
+        course: Kurs, dessen Notenbuch geändert wird.
         column_id: ID der zu löschenden Notenspalte.
     """
     next_plan = deepcopy(plan)
-    next_plan.documentation.grade_columns = [
-        c for c in next_plan.documentation.grade_columns if c.column_id != column_id
+    next_plan.documentation_of(course).grade_columns = [
+        c for c in next_plan.documentation_of(course).grade_columns if c.column_id != column_id
     ]
-    next_plan.documentation.remove_column_grades(column_id)
+    next_plan.documentation_of(course).remove_column_grades(column_id)
     return next_plan
 
 
-@requires_open_plan
+@requires_course
 def handle_add_grade_column(intent: AddGradeColumnIntent, state: AppState, ctx: HandlerContext) -> AppState:
     """Legt eine neue Notenspalte an und markiert sie als ausgewählt.
 
@@ -50,14 +52,14 @@ def handle_add_grade_column(intent: AddGradeColumnIntent, state: AppState, ctx: 
         state: Aktueller AppState.
         ctx: Handler-Kontext (Repository, History).
     """
-    next_plan, _column_id = add_grade_column(state.current_plan, intent.category, intent.title, intent.weight)
+    next_plan, _column_id = add_grade_column(state.current_plan, state.active_course, intent.category, intent.title, intent.weight)
     return dataclasses.replace(
         _commit_plan_change(state, ctx, next_plan),
         doc_selected_column_id=_column_id or state.doc_selected_column_id,
     )
 
 
-@requires_open_plan
+@requires_course
 def handle_rename_grade_column(intent: RenameGradeColumnIntent, state: AppState, ctx: HandlerContext) -> AppState:
     """Benennt eine Notenspalte um (ein Undo-Schritt); ein leerer Titel wird abgelehnt.
 
@@ -67,13 +69,13 @@ def handle_rename_grade_column(intent: RenameGradeColumnIntent, state: AppState,
         ctx: Handler-Kontext (Repository, History).
     """
     try:
-        next_plan = rename_grade_column(state.current_plan, intent.column_id, intent.title)
+        next_plan = rename_grade_column(state.current_plan, state.active_course, intent.column_id, intent.title)
     except ValueError as error:
         return dataclasses.replace(state, status_message=str(error))
     return _commit_plan_change(state, ctx, next_plan, status=f"Notenspalte heißt jetzt „{intent.title.strip()}“")
 
 
-@requires_open_plan
+@requires_course
 def handle_delete_grade_column(intent: DeleteGradeColumnIntent, state: AppState, ctx: HandlerContext) -> AppState:
     """Löscht die Notenspalte aus *intent* und hebt die Auswahl auf, falls sie diese betraf.
 
@@ -82,7 +84,7 @@ def handle_delete_grade_column(intent: DeleteGradeColumnIntent, state: AppState,
         state: Aktueller AppState.
         ctx: Handler-Kontext (Repository, History).
     """
-    next_plan = _delete_grade_column(state.current_plan, intent.column_id)
+    next_plan = _delete_grade_column(state.current_plan, state.active_course, intent.column_id)
     cleared_col = None if state.doc_selected_column_id == intent.column_id else state.doc_selected_column_id
     return dataclasses.replace(
         _commit_plan_change(state, ctx, next_plan),
@@ -90,7 +92,7 @@ def handle_delete_grade_column(intent: DeleteGradeColumnIntent, state: AppState,
     )
 
 
-@requires_open_plan
+@requires_course
 def handle_record_grade(intent: RecordGradeIntent, state: AppState, ctx: HandlerContext) -> AppState:
     """Trägt die Note aus *intent* ein (``None`` löscht den Eintrag, s. ``record_grade``-Usecase).
 
@@ -99,11 +101,11 @@ def handle_record_grade(intent: RecordGradeIntent, state: AppState, ctx: Handler
         state: Aktueller AppState.
         ctx: Handler-Kontext (Repository, History).
     """
-    next_plan = record_grade(state.current_plan, intent.student_id, intent.column_id, intent.grade)
+    next_plan = record_grade(state.current_plan, state.active_course, intent.student_id, intent.column_id, intent.grade)
     return _commit_plan_change(state, ctx, next_plan)
 
 
-@requires_open_plan
+@requires_course
 def handle_resolve_grade_conflicts(
     intent: ResolveGradeConflictsIntent, state: AppState, ctx: HandlerContext
 ) -> AppState:
@@ -114,11 +116,11 @@ def handle_resolve_grade_conflicts(
         state: Aktueller AppState.
         ctx: Handler-Kontext (Repository, History).
     """
-    next_plan = resolve_grade_conflicts(state.current_plan, intent.choices)
+    next_plan = resolve_grade_conflicts(state.current_plan, state.active_course, intent.choices)
     return _commit_plan_change(state, ctx, next_plan)
 
 
-@requires_open_plan
+@requires_course
 def handle_update_grade_weighting(
     intent: UpdateGradeWeightingIntent, state: AppState, ctx: HandlerContext
 ) -> AppState:
@@ -130,12 +132,12 @@ def handle_update_grade_weighting(
         ctx: Handler-Kontext (Repository, History).
     """
     next_plan = set_grade_weighting(
-        state.current_plan, intent.written_percent, intent.sonstige_percent, dict(intent.column_weights)
+        state.current_plan, state.active_course, intent.written_percent, intent.sonstige_percent, dict(intent.column_weights)
     )
     return _commit_plan_change(state, ctx, next_plan)
 
 
-@requires_open_plan
+@requires_course
 def handle_set_grade_scale(intent: SetGradeScaleIntent, state: AppState, ctx: HandlerContext) -> AppState:
     """Stellt die Notenskala des Plans um und rechnet alle Werte um (undo-fähig).
 
@@ -147,5 +149,5 @@ def handle_set_grade_scale(intent: SetGradeScaleIntent, state: AppState, ctx: Ha
         state: Aktueller AppState.
         ctx: Handler-Kontext (Repository, History).
     """
-    next_plan = set_grade_scale(state.current_plan, intent.scale_id)
+    next_plan = set_grade_scale(state.current_plan, state.active_course, intent.scale_id)
     return _commit_plan_change(state, ctx, next_plan)

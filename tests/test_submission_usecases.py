@@ -18,7 +18,7 @@ from kartograph.core.usecases.v4.submission_usecases import (
     set_submission_status,
 )
 from kartograph.core.usecases.v4.symbol_usecases import record_symbol
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 
 DATE = "2026-10-28"
 CATALOG = (
@@ -32,7 +32,7 @@ ABSENT = resolve_symbol_name(CATALOG, ABSENT_CODEPOINT)
 
 
 def _symbols(plan, sid):
-    session = plan.documentation.session_for_date(DATE)
+    session = plan.documentation_of(COURSE).session_for_date(DATE)
     entry = session.entry_for(sid) if session else None
     return dict(entry.symbols) if entry else {}
 
@@ -47,17 +47,17 @@ def test_names_resolve_by_codepoint_not_text():
 def test_set_status_keeps_exactly_one_of_three():
     anna = make_student()
     plan = make_plan(students=[anna])
-    plan = set_submission_status(plan, anna.student_id, DATE, SubmissionStatus.PARTIAL, NAMES)
-    plan = set_submission_status(plan, anna.student_id, DATE, SubmissionStatus.COMPLETE, NAMES)
+    plan = set_submission_status(plan, COURSE, anna.student_id, DATE, SubmissionStatus.PARTIAL, NAMES)
+    plan = set_submission_status(plan, COURSE, anna.student_id, DATE, SubmissionStatus.COMPLETE, NAMES)
     assert _symbols(plan, anna.student_id) == {"Abgabe vollständig": 1}
-    assert rated_statuses(plan, DATE, NAMES) == {anna.student_id: SubmissionStatus.COMPLETE}
-    cleared = set_submission_status(plan, anna.student_id, DATE, None, NAMES)
+    assert rated_statuses(plan, COURSE, DATE, NAMES) == {anna.student_id: SubmissionStatus.COMPLETE}
+    cleared = set_submission_status(plan, COURSE, anna.student_id, DATE, None, NAMES)
     assert _symbols(cleared, anna.student_id) == {}
 
 
 def _class_with_absent_ben():
     anna, ben, cem = make_student(first_name="Anna"), make_student(first_name="Ben", x=2), make_student(first_name="Cem", x=3)
-    plan = record_symbol(make_plan(students=[anna, ben, cem]), ben.student_id, DATE, ABSENT, 1)
+    plan = record_symbol(make_plan(students=[anna, ben, cem]), COURSE, ben.student_id, DATE, ABSENT, 1)
     return plan, anna, ben, cem
 
 
@@ -65,7 +65,7 @@ def _class_with_absent_ben():
 def test_missing_get_x_and_absent_follow_the_choice(mark_absent, ben_gets_x):
     plan, anna, ben, cem = _class_with_absent_ben()
     result = apply_missing_submissions(
-        plan, DATE, [anna.student_id], NAMES, absent_symbol=ABSENT, mark_absent=mark_absent, mode="replace"
+        plan, COURSE, DATE, [anna.student_id], NAMES, absent_symbol=ABSENT, mark_absent=mark_absent, mode="replace"
     )
     assert _symbols(result, anna.student_id) == {}
     assert _symbols(result, cem.student_id) == {"Nicht abgegeben / verweigert": 1}
@@ -75,13 +75,13 @@ def test_missing_get_x_and_absent_follow_the_choice(mark_absent, ben_gets_x):
 
 def test_replace_clears_old_ratings_complement_keeps_them():
     plan, anna, ben, cem = _class_with_absent_ben()
-    plan = set_submission_status(plan, cem.student_id, DATE, SubmissionStatus.COMPLETE, NAMES)
+    plan = set_submission_status(plan, COURSE, cem.student_id, DATE, SubmissionStatus.COMPLETE, NAMES)
     kwargs = dict(absent_symbol=ABSENT, mark_absent=True)
 
-    replaced = apply_missing_submissions(plan, DATE, [anna.student_id], NAMES, mode="replace", **kwargs)
+    replaced = apply_missing_submissions(plan, COURSE, DATE, [anna.student_id], NAMES, mode="replace", **kwargs)
     assert _symbols(replaced, cem.student_id) == {"Nicht abgegeben / verweigert": 1}
 
-    complemented = apply_missing_submissions(plan, DATE, [anna.student_id], NAMES, mode="complement", **kwargs)
+    complemented = apply_missing_submissions(plan, COURSE, DATE, [anna.student_id], NAMES, mode="complement", **kwargs)
     assert _symbols(complemented, cem.student_id) == {"Abgabe vollständig": 1}
     assert "Nicht abgegeben / verweigert" in _symbols(complemented, ben.student_id)
 
@@ -95,9 +95,9 @@ def test_counts_days_per_status_across_sessions():
         ("2026-10-03", SubmissionStatus.COMPLETE),
         ("2026-10-04", SubmissionStatus.PARTIAL),
     ]:
-        plan = set_submission_status(plan, anna.student_id, date, status, NAMES)
+        plan = set_submission_status(plan, COURSE, anna.student_id, date, status, NAMES)
     # Statuswechsel am selben Tag zählt nur den letzten Status.
-    plan = set_submission_status(plan, anna.student_id, "2026-10-04", SubmissionStatus.COMPLETE, NAMES)
-    counts = count_submission_statuses_by_student(plan, NAMES)
+    plan = set_submission_status(plan, COURSE, anna.student_id, "2026-10-04", SubmissionStatus.COMPLETE, NAMES)
+    counts = count_submission_statuses_by_student(plan, COURSE, NAMES)
     assert counts[anna.student_id] == {SubmissionStatus.MISSING: 2, SubmissionStatus.COMPLETE: 2}
     assert ben.student_id not in counts

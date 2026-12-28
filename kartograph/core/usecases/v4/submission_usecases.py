@@ -13,6 +13,7 @@ from typing import Iterable, Literal, Mapping
 
 from kartograph.core.domain.models_v4 import SeatingPlan
 from kartograph.core.domain.permanent_absence import is_active
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.domain.submission_status import SubmissionStatus
 from kartograph.core.usecases.v4._shared import _normalize_doc_date
@@ -24,7 +25,7 @@ SubmissionMode = Literal["replace", "complement"]
 
 
 def count_submission_statuses_by_student(
-    plan: SeatingPlan, names: Mapping[SubmissionStatus, str]
+    plan: SeatingPlan, course: PlanCourse | None, names: Mapping[SubmissionStatus, str]
 ) -> dict[StudentId, dict[SubmissionStatus, int]]:
     """Zählt je Person die Doku-Tage mit ✓, ◐ bzw. X (Abgabenbilanz der Zusammenfassung).
 
@@ -33,6 +34,7 @@ def count_submission_statuses_by_student(
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         names: Status → gespeicherter Symbolname (``submission_symbol_names``).
 
     Returns:
@@ -40,7 +42,7 @@ def count_submission_statuses_by_student(
         ohne jede Abgabebewertung fehlen.
     """
     counts: dict[StudentId, dict[SubmissionStatus, int]] = {}
-    for session in plan.documentation.sessions:
+    for session in plan.documentation_or_empty(course).sessions:
         for student_id, entry in session.entries.items():
             for status in SubmissionStatus:
                 if entry.symbols.get(names[status]):
@@ -50,7 +52,7 @@ def count_submission_statuses_by_student(
 
 
 def rated_statuses(
-    plan: SeatingPlan, date: str, names: Mapping[SubmissionStatus, str]
+    plan: SeatingPlan, course: PlanCourse | None, date: str, names: Mapping[SubmissionStatus, str]
 ) -> dict[StudentId, SubmissionStatus]:
     """Gibt den eingetragenen Abgabestatus aller Personen an *date* zurück.
 
@@ -60,10 +62,11 @@ def rated_statuses(
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         date: Doku-Tag (YYYY-MM-DD).
         names: Status → Symbolname.
     """
-    session = plan.documentation.session_for_date(_normalize_doc_date(date))
+    session = plan.documentation_or_empty(course).session_for_date(_normalize_doc_date(date))
     if session is None:
         return {}
     result: dict[StudentId, SubmissionStatus] = {}
@@ -77,6 +80,7 @@ def rated_statuses(
 
 def set_submission_status(
     plan: SeatingPlan,
+    course: PlanCourse,
     student_id: StudentId,
     date: str,
     status: SubmissionStatus | None,
@@ -86,6 +90,7 @@ def set_submission_status(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         student_id: Betroffene Person.
         date: Doku-Tag (YYYY-MM-DD).
         status: Neuer Status; ``None`` entfernt alle drei.
@@ -94,14 +99,15 @@ def set_submission_status(
     Returns:
         Neuer Plan.
     """
-    next_plan = ensure_session(plan, date)
+    next_plan = ensure_session(plan, course, date)
     for candidate in SubmissionStatus:
-        apply_symbol_strength_in_place(next_plan, student_id, date, names[candidate], 1 if candidate is status else 0)
+        apply_symbol_strength_in_place(next_plan, course, student_id, date, names[candidate], 1 if candidate is status else 0)
     return next_plan
 
 
 def apply_missing_submissions(
     plan: SeatingPlan,
+    course: PlanCourse,
     date: str,
     submitted: Iterable[StudentId],
     names: Mapping[SubmissionStatus, str],
@@ -114,6 +120,7 @@ def apply_missing_submissions(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         date: Doku-Tag (YYYY-MM-DD).
         submitted: Personen mit (zugeordnetem) Abgabeordner.
         names: Status → Symbolname.
@@ -125,20 +132,20 @@ def apply_missing_submissions(
     Returns:
         Neuer Plan (ein Undo-Schritt für den ganzen Lauf).
     """
-    next_plan = ensure_session(plan, date)
-    session = next_plan.documentation.session_for_date(_normalize_doc_date(date))
-    already_rated = set(rated_statuses(next_plan, date, names)) if mode == "complement" else set()
+    next_plan = ensure_session(plan, course, date)
+    session = next_plan.documentation_of(course).session_for_date(_normalize_doc_date(date))
+    already_rated = set(rated_statuses(next_plan, course, date, names)) if mode == "complement" else set()
     submitted_ids = set(submitted)
     for student in next_plan.classroom.students:
         if not is_active(student) or student.student_id in already_rated:
             continue
         if mode == "replace":
             for status in SubmissionStatus:
-                apply_symbol_strength_in_place(next_plan, student.student_id, date, names[status], 0)
+                apply_symbol_strength_in_place(next_plan, course, student.student_id, date, names[status], 0)
         if student.student_id in submitted_ids:
             continue
         entry = session.entry_for(student.student_id) if session else None
         if not mark_absent and entry is not None and entry.symbols.get(absent_symbol):
             continue
-        apply_symbol_strength_in_place(next_plan, student.student_id, date, names[SubmissionStatus.MISSING], 1)
+        apply_symbol_strength_in_place(next_plan, course, student.student_id, date, names[SubmissionStatus.MISSING], 1)
     return next_plan

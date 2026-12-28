@@ -12,12 +12,16 @@ from kartograph.application.app_state import AppState, PlanListEntry
 from kartograph.application.handler_context import HandlerContext
 from kartograph.application.plan_listing import build_plan_list
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE, PlanCourse
 from kartograph.core.domain.settings import resolve_plans_dir
 from kartograph.core.usecases.v4.color_usecases import drop_abandoned_palette_entries
 from kartograph.core.usecases.v4.student_usecases import drop_unnamed_desk_data
 from kartograph.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
 
 IntentT = TypeVar("IntentT")
+
+NO_COURSE_MESSAGE = "Erst einen Kurs wählen"
+"""Hinweis, wenn Noten oder Tagesdoku ohne gewählten Kurs geändert werden sollen."""
 
 
 def requires_open_plan(
@@ -40,6 +44,44 @@ def requires_open_plan(
         return handler(intent, state, ctx)
 
     return guarded
+
+
+def requires_course(
+    handler: Callable[[IntentT, AppState, HandlerContext], AppState],
+) -> Callable[[IntentT, AppState, HandlerContext], AppState]:
+    """Lässt einen Handler nur mit geöffnetem Plan **und** gewähltem Kurs laufen.
+
+    Einzige Sperre für Noten und Tagesdoku: Ohne Kurs bleibt der Zustand
+    unverändert und die Statuszeile nennt den Grund.
+
+    Args:
+        handler: Handler, der ``state.active_course`` beschreibt.
+
+    Returns:
+        Der abgesicherte Handler.
+    """
+
+    @requires_open_plan
+    @wraps(handler)
+    def guarded(intent: IntentT, state: AppState, ctx: HandlerContext) -> AppState:
+        """Prüft den gewählten Kurs und ruft erst dann den eigentlichen Handler auf."""
+        if state.active_course is None:
+            return dataclasses.replace(state, status_message=NO_COURSE_MESSAGE)
+        return handler(intent, state, ctx)
+
+    return guarded
+
+
+def _course_on_open(plan: SeatingPlan) -> PlanCourse | None:
+    """Kurs, der nach dem Öffnen eines Plans gewählt ist.
+
+    Args:
+        plan: Gerade geöffneter Plan.
+
+    Returns:
+        Das eine Notenbuch eines Plans im Format v4, sonst ``None`` (nur Sitzplan).
+    """
+    return UNASSIGNED_COURSE if plan.has_course(UNASSIGNED_COURSE) else None
 
 
 def _record_and_save(
@@ -130,15 +172,20 @@ def _with_plan(
 ) -> AppState:
     """Gibt einen neuen AppState mit dem aktualisierten Plan zurück.
 
+    Führt der neue Plan den gewählten Kurs nicht mehr (z. B. nach Undo), ist
+    danach keiner gewählt.
+
     Args:
         state: Bisheriger AppState.
         plan: Neuer Planzustand, der in den State übernommen wird.
         ctx: Handler-Kontext, aus dem ``can_undo``/``can_redo`` abgeleitet werden.
         status: Statusmeldung für die GUI.
     """
+    course = state.active_course
     return dataclasses.replace(
         state,
         current_plan=plan,
+        active_course=course if course is not None and plan.has_course(course) else None,
         can_undo=ctx.history.can_undo,
         can_redo=ctx.history.can_redo,
         status_message=status,

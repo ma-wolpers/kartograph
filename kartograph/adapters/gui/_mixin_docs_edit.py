@@ -56,7 +56,7 @@ class DocsEditMixin:
             return False
         replace_with_typed = initial_text is not None
         if not replace_with_typed:
-            initial_text = cell_text(self.current_plan, target)
+            initial_text = cell_text(self.current_plan, self.active_course, target)
 
         editor = tui.Entry(host)
         editor.insert(0, initial_text)
@@ -110,7 +110,7 @@ class DocsEditMixin:
                 Meaning-Text oder eigene Symbol-ID).
         """
         current_strength = 0
-        session = self.current_plan.documentation.session_for_date(target.date)
+        session = self.active_documentation.session_for_date(target.date)
         if session is not None:
             entry = session.entry_for(target.student_id)
             if entry is not None:
@@ -155,7 +155,7 @@ class DocsEditMixin:
             return
         if self._doc_axis.is_inline_editable(key):
             target = self._cell_edit_target(str(student.student_id), key)
-            commit = commit_cell_text(self.current_plan, target, "") if target is not None else None
+            commit = commit_cell_text(self.current_plan, self.active_course, target, "") if target is not None else None
             if commit is not None and commit.intent is not None:
                 self._controller.dispatch(commit.intent)
                 self.status_var.set(commit.message)

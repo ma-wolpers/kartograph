@@ -8,7 +8,8 @@ import kartograph.adapters.gui._mixin_menu as menu_module
 from kartograph.adapters.gui._mixin_menu import MenuMixin
 from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1_6
 from kartograph.core.intents.grade_intents import SetGradeScaleIntent
-from tests.conftest import make_plan, make_student
+from tests.active_course_stub import ActiveCourseStub
+from tests.conftest import COURSE, make_plan, make_student
 
 
 class _Var:
@@ -27,7 +28,7 @@ class _Controller:
         self.intents.append(intent)
 
 
-class _Window(MenuMixin):
+class _Window(ActiveCourseStub, MenuMixin):
     def __init__(self, plan):
         self.current_plan = plan
         self.current_plan_path = Path("test.json") if plan else None
@@ -38,7 +39,7 @@ class _Window(MenuMixin):
 def _plan_with_grade():
     student = make_student()
     plan = make_plan(students=[student])
-    plan.documentation.grades[student.student_id] = {"c1": 3.2}
+    plan.documentation_of(COURSE).grades[student.student_id] = {"c1": 3.2}
     return plan
 
 

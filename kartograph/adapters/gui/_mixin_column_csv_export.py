@@ -45,7 +45,7 @@ class ColumnCsvExportMixin:
         value_of = column_csv_value_of(
             lambda student: self._docs_cell_value_text(student, column_key),
             holds_grade=self._doc_axis.holds_grade_value(column_key),
-            scale_id=plan.documentation.grade_scale,
+            scale_id=self.active_documentation.grade_scale,
         )
         rows = build_column_csv_rows(plan.classroom.students, column_title, value_of)
         result = export_column_csv(rows, Path(output))

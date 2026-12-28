@@ -20,6 +20,7 @@ from typing import Literal, get_args
 
 from kartograph.core.domain.grade_scale import DEFAULT_SCALE_ID
 from kartograph.core.domain.note_column_kinds import NoteValueKind
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_id import StudentId
 
 GradeCategory = Literal["schriftlich", "sonstig"]
@@ -124,7 +125,7 @@ class Student:
 
         Einzige Definition "Schüler:in statt leerer Tisch" -- nur benannte Tische
         tragen Personendaten (``permanent_absence``, ``drop_unnamed_desk_data``).
-        Ein Nachname allein genügt (Entscheidung der Nutzerin 2026-11-17).
+        Ein Nachname allein genügt (Entscheidung vom 2026-11-17).
         """
         return bool(self.first_name.strip() or self.last_name.strip())
 
@@ -337,7 +338,7 @@ class Session:
 
 @dataclass(frozen=True, slots=True)
 class GradeConflict:
-    """Mehrere Altnoten derselben Person in einer Spalte, bis die Nutzerin entschieden hat.
+    """Mehrere Altnoten derselben Person in einer Spalte, bis eine davon gewählt ist.
 
     Entsteht nur beim Lesen alter Pläne (s. ``grade_store_codec``). Bis dahin gilt
     in ``DocumentationBlock.grades`` die neueste Note.
@@ -355,11 +356,11 @@ class GradeConflict:
 
 @dataclass(slots=True)
 class DocumentationBlock:
-    """Alle Dokumentationsdaten eines Plans: Spalten, Gewichtung, Skala, Noten, Sessions.
+    """Alle Dokumentationsdaten eines Kurses: Spalten, Gewichtung, Skala, Noten, Sessions.
 
     ``grades`` hält genau eine Note je Person und Spalte -- unabhängig von den
     Sessions: Datum löschen oder Tageseintrag leeren berührt keine Noten.
-    ``grade_scale`` ist die planweite Notenskala (ID aus
+    ``grade_scale`` ist die Notenskala des Kurses (ID aus
     ``kartograph/core/domain/grade_scale.py``); alle Notenwerte sind in dieser Skala
     gespeichert. Ein Wechsel läuft ausschließlich über ``set_grade_scale``, das
     alle Werte mitkonvertiert.
@@ -448,6 +449,19 @@ class DocumentationBlock:
         return None
 
 
+@dataclass(slots=True)
+class CourseBook:
+    """Notenbuch eines Kurses: Noten und Tagesdoku, getrennt von allen anderen Kursen der Lerngruppe.
+
+    Attributes:
+        course: Kurs, zu dem das Notenbuch gehört; je Plan höchstens einmal.
+        documentation: Noten und Tagesdoku dieses Kurses.
+    """
+
+    course: PlanCourse
+    documentation: DocumentationBlock = field(default_factory=DocumentationBlock)
+
+
 # ---------------------------------------------------------------------------
 # Snapshots: Momentaufnahmen der Tischkoordinaten
 # ---------------------------------------------------------------------------
@@ -501,8 +515,44 @@ class SeatingPlan:
     custom_symbols: dict[str, CustomSymbolDefinition] = field(default_factory=dict)
     symbol_overrides: dict[str, SymbolOverride] = field(default_factory=dict)
     note_columns: list[NoteColumn] = field(default_factory=list)
-    documentation: DocumentationBlock = field(default_factory=DocumentationBlock)
+    course_books: list[CourseBook] = field(default_factory=list)
     snapshots: list[SeatingSnapshot] = field(default_factory=list)
+
+    # --- Notenbücher -----------------------------------------------------
+
+    def has_course(self, course: PlanCourse) -> bool:
+        """Ob der Plan ein Notenbuch für *course* führt.
+
+        Args:
+            course: Gesuchter Kurs.
+        """
+        return any(book.course == course for book in self.course_books)
+
+    def documentation_of(self, course: PlanCourse) -> DocumentationBlock:
+        """Noten und Tagesdoku von *course* (Zugriff für alles, was schreibt).
+
+        Args:
+            course: Kurs, der im Plan ein Notenbuch hat.
+
+        Raises:
+            KeyError: Der Plan hat kein Notenbuch für *course*. Es wird nie ein
+                anderes genommen, sonst landeten Noten im falschen Kurs.
+        """
+        for book in self.course_books:
+            if book.course == course:
+                return book.documentation
+        raise KeyError(f"Kein Notenbuch für {course}")
+
+    def documentation_or_empty(self, course: PlanCourse | None) -> DocumentationBlock:
+        """Wie ``documentation_of``, aber ein leerer Block, solange kein Kurs gewählt ist.
+
+        Nur zum Lesen: Der leere Block gehört nicht zum Plan, Änderungen daran
+        gingen verloren.
+
+        Args:
+            course: Gewählter Kurs oder ``None``.
+        """
+        return DocumentationBlock() if course is None else self.documentation_of(course)
 
     # --- Convenience-Shortcuts auf Classroom-Methoden --------------------
 

@@ -27,7 +27,7 @@ from kartograph.core.usecases.v4.symbol_usecases import record_symbol
 from kartograph.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx
 
 
@@ -93,10 +93,10 @@ def test_invariant_drops_all_person_data_of_unnamed_desks() -> None:
     named = _with_person_data(make_student(x=1, first_name="Anna"))
     empty = _with_person_data(make_student(x=2, first_name="Ben"))
     empty.permanently_absent = False  # Eintragen erst erlauben, Altdaten wie aus einer alten Datei
-    plan = record_symbol(make_plan(students=[named, empty]), empty.student_id, "2026-11-17", "Abwesend", 1)
-    plan, column = add_grade_column(plan, "schriftlich", "KA")
-    plan.documentation.set_grade(empty.student_id, column, 2.0)
-    assert any(empty.student_id in session.entries for session in plan.documentation.sessions)
+    plan = record_symbol(make_plan(students=[named, empty]), COURSE, empty.student_id, "2026-11-17", "Abwesend", 1)
+    plan, column = add_grade_column(plan, COURSE, "schriftlich", "KA")
+    plan.documentation_of(COURSE).set_grade(empty.student_id, column, 2.0)
+    assert any(empty.student_id in session.entries for session in plan.documentation_of(COURSE).sessions)
     plan.student_by_id(empty.student_id).first_name_official = ""  # Name weg, Daten noch da
     plan.student_by_id(empty.student_id).last_name = ""
     plan.student_by_id(empty.student_id).permanently_absent = True
@@ -105,8 +105,8 @@ def test_invariant_drops_all_person_data_of_unnamed_desks() -> None:
 
     cleared = plan.student_by_id(empty.student_id)
     assert cleared.diagnostic == DiagnosticProfile() and not cleared.permanently_absent
-    assert all(empty.student_id not in session.entries for session in plan.documentation.sessions)
-    assert plan.documentation.grade_of(empty.student_id, column) is None
+    assert all(empty.student_id not in session.entries for session in plan.documentation_of(COURSE).sessions)
+    assert plan.documentation_of(COURSE).grade_of(empty.student_id, column) is None
     kept = plan.student_by_id(named.student_id)
     assert kept.diagnostic.notes == ["Absprache"] and kept.permanently_absent
 

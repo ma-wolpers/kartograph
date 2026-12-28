@@ -10,6 +10,7 @@ from copy import deepcopy
 
 from kartograph.core.domain.models_v4 import SeatingPlan
 from kartograph.core.domain.permanent_absence import accepts_entries
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.domain.symbol_catalog import symbol_level
 from kartograph.core.domain.symbol_toggle import next_symbol_toggle_strength
@@ -18,7 +19,7 @@ from kartograph.core.usecases.v4.session_usecases import ensure_session
 
 
 def toggle_diagnostic_symbol(
-    plan: SeatingPlan, student_id: StudentId, date: str | None, symbol: str
+    plan: SeatingPlan, course: PlanCourse, student_id: StudentId, date: str | None, symbol: str
 ) -> SeatingPlan:
     """Wechselt den Zähler eines diagnostischen Symbols zyklisch (0→1→2→3→0) und dokumentiert ihn.
 
@@ -27,6 +28,7 @@ def toggle_diagnostic_symbol(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         student_id: ID des betroffenen Schülers.
         date: Datum des Doku-Eintrags im Format YYYY-MM-DD (None = heute).
         symbol: Symbolname (z.B. ``"Laptop"``).
@@ -40,7 +42,7 @@ def toggle_diagnostic_symbol(
     current = int(student.diagnostic.symbols.get(symbol, 0))
     next_count = next_symbol_toggle_strength(current, is_diagnostic=True)
 
-    next_plan = record_symbol(plan, student_id, date, symbol, next_count)
+    next_plan = record_symbol(plan, course, student_id, date, symbol, next_count)
     symbols = next_plan.classroom.student_by_id(student_id).diagnostic.symbols
     if next_count == 0:
         symbols.pop(symbol, None)
@@ -51,6 +53,7 @@ def toggle_diagnostic_symbol(
 
 def record_symbol(
     plan: SeatingPlan,
+    course: PlanCourse,
     student_id: StudentId,
     date: str | None,
     symbol: str,
@@ -63,6 +66,7 @@ def record_symbol(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         student_id: ID des betroffenen Schülers.
         date: Datum im Format YYYY-MM-DD (None = heute).
         symbol: Symbolname.
@@ -75,13 +79,14 @@ def record_symbol(
     if not clean_symbol:
         return deepcopy(plan)
 
-    next_plan = ensure_session(plan, date)
-    apply_symbol_strength_in_place(next_plan, student_id, date, clean_symbol, strength)
+    next_plan = ensure_session(plan, course, date)
+    apply_symbol_strength_in_place(next_plan, course, student_id, date, clean_symbol, strength)
     return next_plan
 
 
 def apply_symbol_strength_in_place(
     plan: SeatingPlan,
+    course: PlanCourse,
     student_id: StudentId,
     date: str | None,
     symbol: str,
@@ -98,6 +103,7 @@ def apply_symbol_strength_in_place(
 
     Args:
         plan: Bereits kopierter Plan, der verändert wird.
+        course: Kurs, dessen Notenbuch geändert wird.
         student_id: ID des betroffenen Schülers.
         date: Datum im Format YYYY-MM-DD (None = heute).
         symbol: Bereits bereinigter Symbolname.
@@ -106,7 +112,7 @@ def apply_symbol_strength_in_place(
     student = plan.classroom.student_by_id(student_id)
     if student is None or not accepts_entries(student):
         return
-    session = plan.documentation.session_for_date(_normalize_doc_date(date))
+    session = plan.documentation_of(course).session_for_date(_normalize_doc_date(date))
     if session is None:
         return
 
@@ -125,7 +131,7 @@ def apply_symbol_strength_in_place(
         session.entries.pop(student_id, None)
 
 
-def summarize_latest_symbols(plan: SeatingPlan, student_id: StudentId) -> dict[str, int]:
+def summarize_latest_symbols(plan: SeatingPlan, course: PlanCourse | None, student_id: StudentId) -> dict[str, int]:
     """Gibt die jeweils neuesten Symbol-Stärken eines Schülers zurück.
 
     Iteriert alle Sessions chronologisch; spätere Einträge überschreiben
@@ -133,6 +139,7 @@ def summarize_latest_symbols(plan: SeatingPlan, student_id: StudentId) -> dict[s
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         student_id: ID des Schülers.
 
     Returns:
@@ -143,14 +150,14 @@ def summarize_latest_symbols(plan: SeatingPlan, student_id: StudentId) -> dict[s
         return {}
 
     summary: dict[str, int] = {}
-    for session in sorted(plan.documentation.sessions, key=lambda s: s.date):
+    for session in sorted(plan.documentation_or_empty(course).sessions, key=lambda s: s.date):
         entry = session.entry_for(student_id)
         if entry is not None:
             summary.update(entry.symbols)
     return summary
 
 
-def summarize_latest_symbols_by_student(plan: SeatingPlan) -> dict[StudentId, dict[str, int]]:
+def summarize_latest_symbols_by_student(plan: SeatingPlan, course: PlanCourse | None) -> dict[StudentId, dict[str, int]]:
     """Berechnet für alle Schüler gleichzeitig die jeweils neuesten Symbol-Stärken.
 
     Iteriert alle Sessions genau einmal in Datumsreihenfolge, statt (wie ein
@@ -162,13 +169,14 @@ def summarize_latest_symbols_by_student(plan: SeatingPlan) -> dict[StudentId, di
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
 
     Returns:
         Dict von StudentId → (Dict von Symbolname → neueste Stärke). Schüler
         ohne jegliche Symbol-Einträge fehlen im Ergebnis.
     """
     summaries: dict[StudentId, dict[str, int]] = {}
-    for session in sorted(plan.documentation.sessions, key=lambda s: s.date):
+    for session in sorted(plan.documentation_or_empty(course).sessions, key=lambda s: s.date):
         for student_id, entry in session.entries.items():
             if not entry.symbols:
                 continue

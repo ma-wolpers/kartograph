@@ -14,6 +14,7 @@ from functools import cached_property
 from typing import Mapping
 
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_naming import compute_display_names
 from kartograph.core.domain.submission_status import SubmissionStatus
 from kartograph.core.domain.table_groups import build_seat_geometries_v4
@@ -29,13 +30,15 @@ from kartograph.core.usecases.v4.symbol_usecases import summarize_latest_symbols
 class PlanDerivedData:
     """Lazily berechnete Ableitungen eines Plans (unveränderlich für einen Inhaltsstand)."""
 
-    def __init__(self, plan: SeatingPlan) -> None:
+    def __init__(self, plan: SeatingPlan, course: PlanCourse | None) -> None:
         """Bindet die Ableitungen an *plan* (wird nicht kopiert und nicht verändert).
 
         Args:
             plan: Aktueller Plan dieses Inhaltsstands.
+            course: Gewählter Kurs; ``None`` lässt alle Noten- und Doku-Werte leer.
         """
         self.plan = plan
+        self.course = course
         self._names: dict[tuple[str, bool], dict] = {}
         self._subtotals: dict[str, dict] = {}
         self._submission_counts: dict[tuple[str, ...], dict] = {}
@@ -48,23 +51,23 @@ class PlanDerivedData:
         """
         key = tuple(names[status] for status in SubmissionStatus)
         if key not in self._submission_counts:
-            self._submission_counts[key] = count_submission_statuses_by_student(self.plan, names)
+            self._submission_counts[key] = count_submission_statuses_by_student(self.plan, self.course, names)
         return self._submission_counts[key]
 
     @cached_property
     def latest_symbols(self) -> dict:
         """Neueste Symbolstärken je Schüler (``summarize_latest_symbols_by_student``)."""
-        return summarize_latest_symbols_by_student(self.plan)
+        return summarize_latest_symbols_by_student(self.plan, self.course)
 
     @cached_property
     def grade_value_lists(self) -> dict:
         """Alle Notenwerte je Schüler und Kategorie (gemeinsame Basis aller Notenanzeigen)."""
-        return collect_grade_value_lists_by_student(self.plan)
+        return collect_grade_value_lists_by_student(self.plan, self.course)
 
     @cached_property
     def grade_display(self) -> dict:
         """Gesamtnoten-Anzeige je Schüler (inkl. vorläufiger Klammernoten)."""
-        return compute_grade_display_by_student(self.plan, value_lists=self.grade_value_lists)
+        return compute_grade_display_by_student(self.plan, self.course, value_lists=self.grade_value_lists)
 
     @cached_property
     def seat_geometries(self) -> list:
@@ -79,7 +82,7 @@ class PlanDerivedData:
         """
         if category not in self._subtotals:
             self._subtotals[category] = compute_grade_subtotal_display_by_student(
-                self.plan, category, value_lists=self.grade_value_lists
+                self.plan, self.course, category, value_lists=self.grade_value_lists
             )
         return self._subtotals[category]
 

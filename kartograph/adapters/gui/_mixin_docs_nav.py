@@ -54,7 +54,7 @@ class DocsNavMixin:
             return True
         commit = None
         if apply_changes and target is not None and self.current_plan and editor.winfo_exists():
-            commit = commit_cell_text(self.current_plan, target, editor.get())
+            commit = commit_cell_text(self.current_plan, self.active_course, target, editor.get())
             if commit.intent is None:
                 self.status_var.set(commit.message)
                 if keep_open_on_invalid:

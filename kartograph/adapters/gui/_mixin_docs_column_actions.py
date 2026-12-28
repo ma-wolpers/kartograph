@@ -111,7 +111,7 @@ class DocsColumnActionsMixin:
         plan = self.current_plan
         if target.kind == "grade":
             column_id = grade_column_id(target.key)
-            title = next(c.title for c in plan.documentation.grade_columns if c.column_id == column_id)
+            title = next(c.title for c in self.active_documentation.grade_columns if c.column_id == column_id)
             return title, lambda text: RenameGradeColumnIntent(column_id=column_id, title=text)
         if target.kind == "note":
             column_id = note_column_id(target.key)
@@ -130,7 +130,7 @@ class DocsColumnActionsMixin:
             self.delete_selected_documentation_date_dialog()
         elif target.kind == "grade":
             column_id = grade_column_id(target.key)
-            column = next(c for c in self.current_plan.documentation.grade_columns if c.column_id == column_id)
+            column = next(c for c in self.active_documentation.grade_columns if c.column_id == column_id)
             self._confirm_and_delete_grade_column(column)
         else:
             self.delete_note_column_dialog()

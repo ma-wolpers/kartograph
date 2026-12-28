@@ -22,7 +22,7 @@ from kartograph.core.usecases.v4.submission_usecases import apply_missing_submis
 from kartograph.core.usecases.v4.symbol_usecases import record_symbol, toggle_diagnostic_symbol
 from kartograph.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
 from kartograph.infrastructure.exporters.pdf_exporter import PdfSeatingPlanExporter
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 from tests.test_submission_usecases import ABSENT, DATE, NAMES
 
 
@@ -70,7 +70,7 @@ def test_pdf_draws_no_absent_names_and_skips_the_lone_desk(class_plan, tmp_path,
     exporter = PdfSeatingPlanExporter(symbol_definitions=[])
     drawn: list = []
     monkeypatch.setattr(exporter._desk_renderer, "render_desk", lambda c, colors, pdfm, seat, *rest: drawn.append((seat, rest[-1])))
-    exporter.export_plan(plan, tmp_path / "plan.pdf", TEACHER_BOTTOM)
+    exporter.export_plan(plan, COURSE, tmp_path / "plan.pdf", TEACHER_BOTTOM)
 
     display_names = drawn[0][1]
     assert set(display_names.values()) == {"Anna Alt"}
@@ -82,8 +82,8 @@ def test_submission_matching_and_missing_marks_skip_absent_students(class_plan):
     match = match_submission_folders(["Ben Berg"], plan.classroom.students)
     assert match.matched == {} and tuple(match.unknown) == ("Ben Berg",)
 
-    result = apply_missing_submissions(plan, DATE, [], NAMES, absent_symbol=ABSENT, mark_absent=True, mode="replace")
-    session = result.documentation.session_for_date(DATE)
+    result = apply_missing_submissions(plan, COURSE, DATE, [], NAMES, absent_symbol=ABSENT, mark_absent=True, mode="replace")
+    session = result.documentation_of(COURSE).session_for_date(DATE)
     assert session.entry_for(anna.student_id).symbols
     assert session.entry_for(ben.student_id) is None or not session.entry_for(ben.student_id).symbols
 
@@ -91,13 +91,13 @@ def test_submission_matching_and_missing_marks_skip_absent_students(class_plan):
 def test_entries_for_absent_students_are_locked(class_plan):
     plan, _anna, ben, _cem = class_plan
     sid = ben.student_id
-    plan, column = add_grade_column(plan, "schriftlich", "KA 1")
+    plan, column = add_grade_column(plan, COURSE, "schriftlich", "KA 1")
 
-    assert record_grade(plan, sid, column, 2.0).documentation.grade_of(sid, column) is None
+    assert record_grade(plan, COURSE, sid, column, 2.0).documentation_of(COURSE).grade_of(sid, column) is None
     assert toggle_color_tag(plan, sid, "gelb").student_by_id(sid).diagnostic.color_tags == []
-    assert toggle_diagnostic_symbol(plan, sid, DATE, "Beteiligung").student_by_id(sid).diagnostic.symbols == {}
-    for changed in (record_symbol(plan, sid, DATE, ABSENT, 1), set_participation_rating(plan, sid, DATE, "+")):
-        session = changed.documentation.session_for_date(DATE)
+    assert toggle_diagnostic_symbol(plan, COURSE, sid, DATE, "Beteiligung").student_by_id(sid).diagnostic.symbols == {}
+    for changed in (record_symbol(plan, COURSE, sid, DATE, ABSENT, 1), set_participation_rating(plan, COURSE, sid, DATE, "+")):
+        session = changed.documentation_of(COURSE).session_for_date(DATE)
         entry = session.entry_for(sid) if session else None
         assert entry is None or not entry.has_content()
 
@@ -116,7 +116,7 @@ def test_empty_desks_get_no_person_data():
     sid = empty.student_id
     assert toggle_color_tag(plan, sid, "gelb").student_by_id(sid).diagnostic.color_tags == []
     assert set_notes(plan, sid, ["Notiz"]).student_by_id(sid).diagnostic.notes == []
-    assert toggle_diagnostic_symbol(plan, sid, DATE, "Beteiligung").student_by_id(sid).diagnostic.symbols == {}
+    assert toggle_diagnostic_symbol(plan, COURSE, sid, DATE, "Beteiligung").student_by_id(sid).diagnostic.symbols == {}
 
 
 def test_absent_students_keep_editable_notes(class_plan):

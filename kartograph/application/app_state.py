@@ -14,6 +14,7 @@ from enum import Enum, auto
 from pathlib import Path
 
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.plan_selection import RectSelection
 from kartograph.core.domain.settings import KartographSettings
 from kartograph.core.domain.student_id import StudentId
@@ -52,6 +53,8 @@ class AppState:
     # --- Plan -----------------------------------------------------------------
     current_plan: SeatingPlan | None = None
     current_plan_path: Path | None = None
+    # Kurs, dessen Notenbuch gezeigt und bearbeitet wird; None = nur Sitzplan. Reiner Ansichtszustand.
+    active_course: PlanCourse | None = None
     plan_list: list[PlanListEntry] = field(default_factory=list)
 
     # --- Selektion & Modus ---------------------------------------------------

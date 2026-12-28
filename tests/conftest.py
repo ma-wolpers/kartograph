@@ -17,6 +17,7 @@ from kartograph.infrastructure.exporters.export_service import EXPORT_KINDS
 
 from kartograph.core.domain.models_v4 import (
     Classroom,
+    CourseBook,
     DiagnosticProfile,
     DocumentationBlock,
     PlanMeta,
@@ -26,7 +27,11 @@ from kartograph.core.domain.models_v4 import (
     Student,
     TeacherSeat,
 )
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
 from kartograph.core.domain.student_id import StudentId
+
+COURSE = UNASSIGNED_COURSE
+"""Kurs des einzigen Notenbuchs aller Testpläne aus ``make_plan``."""
 
 
 def make_plan(
@@ -43,7 +48,7 @@ def make_plan(
             teacher_seat=TeacherSeat(x=0, y=0),
             students=students or [],
         ),
-        documentation=DocumentationBlock(),
+        course_books=[CourseBook(COURSE, DocumentationBlock())],
     )
 
 

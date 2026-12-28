@@ -44,7 +44,7 @@ class DocsClipboardMixin:
 
     def _doc_entry_of(self, student: Student) -> SessionEntry:
         """Tageseintrag der Person am Datumsanker (leer, wenn es keinen gibt)."""
-        session = self.current_plan.documentation.session_for_date(self._doc_anchor_date())
+        session = self.active_documentation.session_for_date(self._doc_anchor_date())
         entry = session.entry_for(student.student_id) if session is not None else None
         return deepcopy(entry) if entry is not None else SessionEntry()
 
@@ -79,7 +79,7 @@ class DocsClipboardMixin:
             target = self._cell_edit_target(row_id, key)
             if target is None:
                 return
-            intent = commit_cell_text(self.current_plan, target, "").intent
+            intent = commit_cell_text(self.current_plan, self.active_course, target, "").intent
         else:
             self.status_var.set(_NOT_WRITABLE)
             return
@@ -109,7 +109,7 @@ class DocsClipboardMixin:
             target = self._cell_edit_target(row_id, key)
             if target is None:
                 return
-            commit = commit_cell_text(self.current_plan, target, clipboard_text)
+            commit = commit_cell_text(self.current_plan, self.active_course, target, clipboard_text)
             if commit.intent is None:
                 self.status_var.set(commit.message)
                 return

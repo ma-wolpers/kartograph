@@ -5,7 +5,7 @@ import logging
 
 from kartograph.application.app_state import AppState, InteractionMode
 from kartograph.application.handler_context import HandlerContext
-from kartograph.application.handlers._shared import _apply_plan_invariants, _refresh_plan_list
+from kartograph.application.handlers._shared import _apply_plan_invariants, _course_on_open, _refresh_plan_list
 from kartograph.core.domain.list_action_history import DeletePlanAction, DuplicatePlanAction, RenamePlanAction
 from kartograph.core.domain.plan_selection import RectSelection
 from kartograph.core.domain.settings import resolve_plans_dir
@@ -63,6 +63,7 @@ def handle_open_plan(intent: OpenPlanIntent, state: AppState, ctx: HandlerContex
         state,
         current_plan=plan,
         current_plan_path=intent.plan_path,
+        active_course=_course_on_open(plan),
         plan_list=plan_list,
         selection=RectSelection(0, 0),
         interaction_mode=InteractionMode.GRID,
@@ -93,6 +94,7 @@ def handle_create_plan(intent: CreatePlanIntent, state: AppState, ctx: HandlerCo
         state,
         current_plan=plan,
         current_plan_path=plan_path,
+        active_course=_course_on_open(plan),
         plan_list=plan_list,
         selection=RectSelection(0, 0),
         interaction_mode=InteractionMode.GRID,
@@ -185,6 +187,7 @@ def handle_delete_plan(intent: DeletePlanIntent, state: AppState, ctx: HandlerCo
             state,
             current_plan=None,
             current_plan_path=None,
+            active_course=None,
             plan_list=plan_list,
             interaction_mode=InteractionMode.LIST,
             can_undo=False,
@@ -214,6 +217,7 @@ def handle_archive_plan(intent: ArchivePlanIntent, state: AppState, ctx: Handler
             state,
             current_plan=None,
             current_plan_path=None,
+            active_course=None,
             plan_list=plan_list,
             interaction_mode=InteractionMode.LIST,
             can_undo=False,

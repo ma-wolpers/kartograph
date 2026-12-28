@@ -1,7 +1,7 @@
 """Änderungen am Register (rein): jede Funktion liefert ein neues ``Register``.
 
 Gleiche Namen werden nie zusammengelegt: Zwei „Anna“ sind zwei Personen, bis die
-Nutzerin etwas anderes sagt. Wer in keiner Lerngruppe mehr steht, verschwindet
+Lehrkraft etwas anderes sagt. Wer in keiner Lerngruppe mehr steht, verschwindet
 aus dem Register (``_with_groups``), damit keine Namen ohne Zweck liegen bleiben.
 """
 
@@ -150,7 +150,7 @@ def merge_group_edit(
     (Umbenennung aus einer anderen Lerngruppe oder vom zweiten Rechner,
     Mitglieder ohne Platz) bleibt unberührt. Wer anderswo entfernt wurde, kommt
     durch das Speichern eines noch offenen Plans nicht zurück, außer die
-    Nutzerin benennt die Person dort neu.
+    Lehrkraft benennt die Person dort neu.
 
     Wurde dieselbe Person hier und dort verschieden umbenannt, bleibt der Name
     im Register stehen und der hier eingegebene wird als Konflikt gemeldet.

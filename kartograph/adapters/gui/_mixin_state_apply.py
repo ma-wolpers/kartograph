@@ -12,6 +12,7 @@ from kartograph.adapters.gui.main_window_constants import LIST_ACTIVE, GRID_SELE
 from kartograph.adapters.gui.ui_theme import normalize_theme_key
 from kartograph.application.app_state import AppState, EditorSurface, InteractionMode, PlanListEntry
 from kartograph.core.domain.data_view_areas import shown_areas
+from kartograph.core.domain.models_v4 import DocumentationBlock
 from kartograph.core.domain.settings import resolve_plans_dir
 from bw_gui.runtime import BwBaseWindow
 
@@ -47,6 +48,14 @@ class StateApplyMixin:
             return GRID_SELECTED
         return LIST_ACTIVE
 
+    @property
+    def active_documentation(self) -> DocumentationBlock:
+        """Noten und Tagesdoku des gewählten Kurses zum Lesen; leer, solange keiner gewählt ist.
+
+        Setzt einen geöffneten Plan voraus.
+        """
+        return self.current_plan.documentation_or_empty(self.active_course)
+
     def apply_state(self, state: AppState) -> None:
         """Synct einen neuen AppState in die GUI und löst alle nötigen Re-Renders aus.
 
@@ -61,6 +70,7 @@ class StateApplyMixin:
         # Nur Auswahl/Status geändert? Dann bleiben Tische, Doku-Modell und Details stehen.
         content_same = self._controller.content_version == self._applied_content_version
         self.current_plan = state.current_plan
+        self.active_course = state.active_course
         self.current_plan_path = state.current_plan_path
         self._close_submission_viewer_if_plan_changed()
         self._apply_symbol_view_if_changed()

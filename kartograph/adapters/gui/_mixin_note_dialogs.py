@@ -50,10 +50,10 @@ class NoteDialogsMixin:
         field = WrappedTextField(frame, height=8)
         field.pack(fill="both", expand=True)
         target = CellEditTarget(student.student_id, NOTES_KEY)
-        field.set(cell_text(self.current_plan, target))
+        field.set(cell_text(self.current_plan, self.active_course, target))
 
         def confirm() -> None:
-            commit = commit_cell_text(self.current_plan, target, field.get())
+            commit = commit_cell_text(self.current_plan, self.active_course, target, field.get())
             dialog.destroy()
             self._controller.dispatch(commit.intent)
 

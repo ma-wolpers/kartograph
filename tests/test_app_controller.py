@@ -76,7 +76,7 @@ from kartograph.application.handlers.view_handlers import (
     handle_zoom_in,
     handle_zoom_out,
 )
-from kartograph.core.domain.models_v4 import Seat, Session, SessionEntry
+from kartograph.core.domain.models_v4 import CourseBook, Seat, Session, SessionEntry
 from kartograph.core.domain.plan_history import PlanHistory
 from kartograph.core.domain.plan_selection import RectSelection
 from kartograph.core.domain.settings import KartographSettings
@@ -138,7 +138,7 @@ from kartograph.core.intents.view_intents import (
     ZoomInIntent,
     ZoomOutIntent,
 )
-from tests.conftest import make_plan, make_snapshot, make_student
+from tests.conftest import COURSE, make_plan, make_snapshot, make_student
 
 
 # ---------------------------------------------------------------------------
@@ -209,6 +209,7 @@ class FakePlanRepository:
             plan_id="fakeid",
             meta=self._PlanMeta(name=name),
             classroom=self._Classroom(teacher_seat=self._TeacherSeat(x=0, y=0)),
+            course_books=[CourseBook(COURSE)],
         )
         self._plans[path] = plan
         return path, plan
@@ -280,6 +281,7 @@ def make_state_with_plan(plan=None, path: Path | None = None) -> AppState:
     return AppState(
         current_plan=p,
         current_plan_path=pt,
+        active_course=COURSE,
         interaction_mode=InteractionMode.GRID,
     )
 
@@ -976,6 +978,7 @@ class TestHandleStudentHandlers:
         ctx = make_ctx({path: plan})
         state = AppState(
             current_plan=plan,
+            active_course=COURSE,
             current_plan_path=path,
             interaction_mode=InteractionMode.NAME_EDIT,
         )
@@ -1134,8 +1137,8 @@ class TestHandleGradeColumnHandlers:
             AddGradeColumnIntent(category="schriftlich", title="Mathearbeit 1"), state, ctx
         )
 
-        assert len(result.current_plan.documentation.grade_columns) == 1
-        assert result.current_plan.documentation.grade_columns[0].title == "Mathearbeit 1"
+        assert len(result.current_plan.documentation_of(COURSE).grade_columns) == 1
+        assert result.current_plan.documentation_of(COURSE).grade_columns[0].title == "Mathearbeit 1"
 
     def test_delete_grade_column_removes_column(self):
         plan = make_plan()
@@ -1145,11 +1148,11 @@ class TestHandleGradeColumnHandlers:
         state = handle_add_grade_column(
             AddGradeColumnIntent(category="schriftlich", title="Mathearbeit 1"), state, ctx
         )
-        column_id = state.current_plan.documentation.grade_columns[0].column_id
+        column_id = state.current_plan.documentation_of(COURSE).grade_columns[0].column_id
 
         result = handle_delete_grade_column(DeleteGradeColumnIntent(column_id=column_id), state, ctx)
 
-        assert result.current_plan.documentation.grade_columns == []
+        assert result.current_plan.documentation_of(COURSE).grade_columns == []
 
     def test_delete_grade_column_purges_recorded_grades_from_sessions(self):
         student = make_student(x=1, y=0)
@@ -1160,12 +1163,12 @@ class TestHandleGradeColumnHandlers:
         state = handle_add_grade_column(
             AddGradeColumnIntent(category="schriftlich", title="Mathearbeit 1"), state, ctx
         )
-        column_id = state.current_plan.documentation.grade_columns[0].column_id
-        state.current_plan.documentation.set_grade(student.student_id, column_id, 2.0)
+        column_id = state.current_plan.documentation_of(COURSE).grade_columns[0].column_id
+        state.current_plan.documentation_of(COURSE).set_grade(student.student_id, column_id, 2.0)
 
         result = handle_delete_grade_column(DeleteGradeColumnIntent(column_id=column_id), state, ctx)
 
-        assert result.current_plan.documentation.grade_of(student.student_id, column_id) is None
+        assert result.current_plan.documentation_of(COURSE).grade_of(student.student_id, column_id) is None
 
     def test_delete_grade_column_clears_selected_column_in_state(self):
         plan = make_plan()
@@ -1175,7 +1178,7 @@ class TestHandleGradeColumnHandlers:
         state = handle_add_grade_column(
             AddGradeColumnIntent(category="schriftlich", title="Mathearbeit 1"), state, ctx
         )
-        column_id = state.current_plan.documentation.grade_columns[0].column_id
+        column_id = state.current_plan.documentation_of(COURSE).grade_columns[0].column_id
         state = dataclasses.replace(state, doc_selected_column_id=column_id)
 
         result = handle_delete_grade_column(DeleteGradeColumnIntent(column_id=column_id), state, ctx)
@@ -1201,7 +1204,7 @@ class TestHandleGradeScale:
         state = handle_add_grade_column(
             AddGradeColumnIntent(category="schriftlich", title="Arbeit 1"), state, ctx
         )
-        column_id = state.current_plan.documentation.grade_columns[0].column_id
+        column_id = state.current_plan.documentation_of(COURSE).grade_columns[0].column_id
         state = handle_record_grade(
             RecordGradeIntent(student_id=student.student_id, column_id=column_id, grade=grade),
             state,
@@ -1211,17 +1214,17 @@ class TestHandleGradeScale:
 
     @staticmethod
     def _grade(state, sid, column_id):
-        return state.current_plan.documentation.grade_of(sid, column_id)
+        return state.current_plan.documentation_of(COURSE).grade_of(sid, column_id)
 
     def test_set_grade_scale_converts_and_is_undoable(self):
         state, ctx, sid, col = self._state_with_grade(3.15)
 
         switched = handle_set_grade_scale(SetGradeScaleIntent(scale_id=SCALE_POINTS_0_15), state, ctx)
-        assert switched.current_plan.documentation.grade_scale == SCALE_POINTS_0_15
+        assert switched.current_plan.documentation_of(COURSE).grade_scale == SCALE_POINTS_0_15
         assert self._grade(switched, sid, col) == 7.5
 
         undone = handle_undo(UndoIntent(), switched, ctx)
-        assert undone.current_plan.documentation.grade_scale == SCALE_SCHOOL_1_6
+        assert undone.current_plan.documentation_of(COURSE).grade_scale == SCALE_SCHOOL_1_6
         assert self._grade(undone, sid, col) == 3.15
 
     def test_zero_points_is_stored_and_none_deletes(self):
@@ -1308,14 +1311,14 @@ class TestHandleCustomSymbolHandlers:
             AddCustomSymbolIntent(glyph="☕", meaning="Kaffee vergessen", shortcut="K"), state, ctx
         )
         symbol_id = next(iter(state.current_plan.custom_symbols))
-        state.current_plan.documentation.sessions.append(
+        state.current_plan.documentation_of(COURSE).sessions.append(
             Session(date="2025-09-01", entries={student.student_id: SessionEntry(symbols={symbol_id: 1})})
         )
 
         result = handle_delete_custom_symbol(DeleteCustomSymbolIntent(symbol_id=symbol_id), state, ctx)
 
         assert symbol_id not in result.current_plan.custom_symbols
-        session = result.current_plan.documentation.session_for_date("2025-09-01")
+        session = result.current_plan.documentation_of(COURSE).session_for_date("2025-09-01")
         assert session.entry_for(student.student_id).symbols[symbol_id] == 1
 
     def test_delete_custom_symbol_without_plan_is_noop(self):
@@ -1463,7 +1466,7 @@ class TestHandleParticipationHandlers:
             ctx,
         )
 
-        entry = result.current_plan.documentation.session_for_date("2025-09-01").entries[student.student_id]
+        entry = result.current_plan.documentation_of(COURSE).session_for_date("2025-09-01").entries[student.student_id]
         assert entry.participation == "+"
 
     def test_without_plan_is_noop(self):
@@ -1499,7 +1502,7 @@ class TestHandleParticipationHandlers:
         )
         assert len(ctx.history._states) == before + 1
 
-        entry = result.current_plan.documentation.session_for_date("2025-09-01").entries[student.student_id]
+        entry = result.current_plan.documentation_of(COURSE).session_for_date("2025-09-01").entries[student.student_id]
         assert entry.participation == "+"
 
     def test_rating_change_from_plus_to_minus_is_one_dispatch_one_entry(self):
@@ -1512,7 +1515,7 @@ class TestHandleParticipationHandlers:
         plan = make_plan(students=[student])
         # Ausgangslage direkt gesetzt (nicht ueber einen vorherigen Dispatch),
         # damit dieser Test ausschliesslich den EINEN "+ -> -"-Dispatch misst.
-        plan.documentation.sessions.append(
+        plan.documentation_of(COURSE).sessions.append(
             Session(date="2025-09-01", entries={student.student_id: SessionEntry(participation="+")})
         )
         path = PLANS_DIR / "test.json"
@@ -1528,7 +1531,7 @@ class TestHandleParticipationHandlers:
         )
 
         assert len(ctx.history._states) == before + 1
-        entry = result.current_plan.documentation.session_for_date("2025-09-01").entries[student.student_id]
+        entry = result.current_plan.documentation_of(COURSE).session_for_date("2025-09-01").entries[student.student_id]
         assert entry.participation == "-"
 
 
@@ -1615,7 +1618,7 @@ class TestHandleSessionHandlers:
 
         result = handle_add_session(AddSessionIntent(date="2025-09-01"), state, ctx)
 
-        assert result.current_plan.documentation.session_for_date("2025-09-01") is not None
+        assert result.current_plan.documentation_of(COURSE).session_for_date("2025-09-01") is not None
         assert result.doc_selected_date == "2025-09-01"
 
     def test_add_session_without_plan_is_noop(self):
@@ -1628,7 +1631,7 @@ class TestHandleSessionHandlers:
 
     def test_navigate_session_next_moves_to_later_date(self):
         plan = make_plan()
-        plan.documentation.sessions = [Session(date="2025-09-01"), Session(date="2025-09-03")]
+        plan.documentation_of(COURSE).sessions = [Session(date="2025-09-01"), Session(date="2025-09-03")]
         ctx = make_ctx()
         state = make_state_with_plan(plan)
         state = dataclasses.replace(state, doc_selected_date="2025-09-01")
@@ -1639,7 +1642,7 @@ class TestHandleSessionHandlers:
 
     def test_navigate_session_prev_moves_to_earlier_date(self):
         plan = make_plan()
-        plan.documentation.sessions = [Session(date="2025-09-01"), Session(date="2025-09-03")]
+        plan.documentation_of(COURSE).sessions = [Session(date="2025-09-01"), Session(date="2025-09-03")]
         ctx = make_ctx()
         state = make_state_with_plan(plan)
         state = dataclasses.replace(state, doc_selected_date="2025-09-03")
@@ -1651,7 +1654,7 @@ class TestHandleSessionHandlers:
     def test_navigate_session_includes_virtual_today_date(self):
         """Heute ist immer navigierbar, auch ohne gespeicherte Session (s. GUI-_doc_dates)."""
         plan = make_plan()
-        plan.documentation.sessions = [Session(date="2025-09-01"), Session(date="2025-09-03")]
+        plan.documentation_of(COURSE).sessions = [Session(date="2025-09-01"), Session(date="2025-09-03")]
         ctx = make_ctx()
         state = make_state_with_plan(plan)
         state = dataclasses.replace(state, doc_selected_date="2025-09-03")
@@ -1731,7 +1734,7 @@ class TestHandleUndoRedo:
         student = make_student(x=1, y=0)
         plan_v2 = make_plan(students=[student])
         ctx.history.record(plan_v2)
-        return AppState(current_plan=plan_v2, current_plan_path=path)
+        return AppState(current_plan=plan_v2, current_plan_path=path, active_course=COURSE)
 
     def test_undo_restores_previous_plan(self):
         ctx = make_ctx()
@@ -1772,7 +1775,7 @@ class TestHandleUndoRedo:
         path = PLANS_DIR / "test.json"
         ctx.history.reset(plan, path)
         ctx.plan_repository.save_plan(plan, path)
-        state = AppState(current_plan=plan, current_plan_path=path)
+        state = AppState(current_plan=plan, current_plan_path=path, active_course=COURSE)
 
         result = handle_undo(UndoIntent(), state, ctx)
 

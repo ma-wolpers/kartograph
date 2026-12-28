@@ -10,6 +10,7 @@ from __future__ import annotations
 from kartograph.core.domain.color_order import FALLBACK_COLOR_HEX, order_color_keys, palette_by_key, palette_color, palette_order
 from kartograph.core.domain.grade_display_mode import GradeDisplayMode, provisional_policy
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.table_groups import SeatGeometryV4
 from kartograph.core.usecases.v4.grade_usecases import compute_grade_display
 from kartograph.core.usecases.v4.symbol_usecases import summarize_latest_symbols
@@ -66,6 +67,7 @@ class PdfDeskRenderer:
         center: tuple[float, float],
         cell_size: float,
         export_plan: SeatingPlan,
+        course: PlanCourse | None,
         grade_mode: GradeDisplayMode,
         visible_symbols: set[str] | None,
         include_color_markers: bool,
@@ -90,6 +92,7 @@ class PdfDeskRenderer:
             center: Mittelpunkt in PDF-Koordinaten.
             cell_size: Zellenbreite in Punkten (beeinflusst Schriftgröße).
             export_plan: Plan (für Notenberechnung).
+            course: Kurs, dessen Noten und Symbole gedruckt werden; ``None`` druckt keine.
             grade_mode: Notenanzeige-Modus (``grade_display_mode.GRADE_DISPLAY_MODES``).
             visible_symbols: Sichtbare Symbole; None = alle.
             include_color_markers: Farbpunkte zeichnen.
@@ -138,7 +141,7 @@ class PdfDeskRenderer:
         allow_provisional = provisional_policy(grade_mode)
         overall_grade = (
             "" if allow_provisional is None
-            else compute_grade_display(export_plan, student.student_id, allow_provisional=allow_provisional)
+            else compute_grade_display(export_plan, course, student.student_id, allow_provisional=allow_provisional)
         )
 
         if overall_grade:
@@ -164,7 +167,7 @@ class PdfDeskRenderer:
             c.setFillColor(colors.black)
             c.setStrokeColor(colors.black)
 
-        effective_symbols = summarize_latest_symbols(export_plan, student.student_id)
+        effective_symbols = summarize_latest_symbols(export_plan, course, student.student_id)
         source_symbols = effective_symbols if effective_symbols else student.diagnostic.symbols
         symbol_entries = ordered_symbol_counts(list(self._symbols_by_key), source_symbols, visible_symbols)
         lines: list[str] = []

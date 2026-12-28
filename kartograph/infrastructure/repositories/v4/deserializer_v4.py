@@ -13,6 +13,7 @@ from kartograph.infrastructure.repositories.v4.note_column_codec import deserial
 from kartograph.infrastructure.repositories.v4.symbol_override_codec import deserialize_symbol_overrides
 from kartograph.core.domain.grade_weighting import normalize_factor, normalized_category_percents
 from kartograph.core.domain.models_v4 import (
+    CourseBook,
     GRADE_CATEGORIES,
     Classroom,
     CustomSymbolDefinition,
@@ -33,6 +34,7 @@ from kartograph.core.domain.models_v4 import (
     TeacherSeat,
 )
 from kartograph.core.domain.grade_scale import scale_for
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.domain.student_notes import LEGACY_NOTES_KEY, normalize_note_lines
 from kartograph.core.domain.symbol_renames import merge_symbol_strength
@@ -79,7 +81,7 @@ def deserialize_plan(payload: dict) -> SeatingPlan:
         custom_symbols=custom_symbols,
         symbol_overrides=deserialize_symbol_overrides(payload.get("symbol_overrides")),
         note_columns=deserialize_note_columns(payload.get("note_columns")),
-        documentation=documentation,
+        course_books=[CourseBook(UNASSIGNED_COURSE, documentation)],
         snapshots=snapshots,
     )
 

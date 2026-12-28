@@ -24,6 +24,7 @@ from kartograph.adapters.gui.docs_table_model import NOTES_KEY, grade_column_id,
 from kartograph.core.domain.grade_scale import parse_grade_input, scale_for
 from kartograph.core.domain.models_v4 import NoteColumn, SeatingPlan, StudentId
 from kartograph.core.domain.note_column_kinds import NOTE_VALUE_KINDS, format_date_value, parse_note_value
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_notes import normalize_note_lines
 from kartograph.core.intents.base import Intent
 from kartograph.core.intents.grade_intents import RecordGradeIntent
@@ -67,11 +68,12 @@ def _single_line(text: str) -> str:
     return " ".join(line.strip() for line in str(text).splitlines() if line.strip())
 
 
-def cell_text(plan: SeatingPlan, target: CellEditTarget) -> str:
+def cell_text(plan: SeatingPlan, course: PlanCourse | None, target: CellEditTarget) -> str:
     """Bisheriger Wert der Zelle in Eingabeform (leer, wenn es keinen gibt).
 
     Args:
         plan: Aktueller Plan.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         target: Zelle.
 
     Returns:
@@ -80,7 +82,7 @@ def cell_text(plan: SeatingPlan, target: CellEditTarget) -> str:
     """
     grade_id = grade_column_id(target.column_key)
     if grade_id is not None:
-        doc = plan.documentation
+        doc = plan.documentation_or_empty(course)
         value = doc.grade_of(target.student_id, grade_id)
         return "" if value is None else scale_for(doc.grade_scale).format_input(value)
     student = plan.classroom.student_by_id(target.student_id)
@@ -95,11 +97,12 @@ def cell_text(plan: SeatingPlan, target: CellEditTarget) -> str:
     return format_date_value(stored) if stored and column.kind == "date" else stored
 
 
-def commit_cell_text(plan: SeatingPlan, target: CellEditTarget, text: str) -> CellCommit:
+def commit_cell_text(plan: SeatingPlan, course: PlanCourse | None, target: CellEditTarget, text: str) -> CellCommit:
     """Prüft *text* für *target* und baut den Intent (leerer Text löscht den Wert).
 
     Args:
         plan: Aktueller Plan.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         target: Zelle.
         text: Eingabe (Editor, Dialog oder Zwischenablage).
 
@@ -113,7 +116,7 @@ def commit_cell_text(plan: SeatingPlan, target: CellEditTarget, text: str) -> Ce
     text = _single_line(text)
     grade_id = grade_column_id(target.column_key)
     if grade_id is not None:
-        scale = scale_for(plan.documentation.grade_scale)
+        scale = scale_for(plan.documentation_or_empty(course).grade_scale)
         valid, value = parse_grade_input(text, scale)
         if not valid:
             return CellCommit(None, scale.input_hint)

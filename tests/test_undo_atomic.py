@@ -31,7 +31,7 @@ from kartograph.core.intents.session_intents import RenameSessionIntent
 from kartograph.core.intents.student_intents import DeleteStudentsIntent, RenameStudentIntent, SetNicknameIntent
 from kartograph.core.intents.symbol_intents import RecordDocumentationSymbolIntent, ToggleDiagnosticSymbolIntent
 from kartograph.core.usecases.v4.grade_usecases import add_grade_column
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx, make_state_with_plan
 
 DATE = "2025-09-01"
@@ -43,7 +43,7 @@ PATH = PLANS_DIR / "test.json"
 def setup():
     """Plan mit zwei benannten Personen, einer Notenspalte und frischem Verlauf."""
     first, second = make_student(first_name="Anna", last_name="A"), make_student(first_name="Ben", last_name="B")
-    plan, column_id = add_grade_column(make_plan(students=[first, second]), "schriftlich", "Arbeit")
+    plan, column_id = add_grade_column(make_plan(students=[first, second]), COURSE, "schriftlich", "Arbeit")
     ctx = make_ctx({PATH: plan})
     ctx.history.reset(plan, PATH)
     return ctx, make_state_with_plan(plan, PATH), first.student_id, second.student_id, column_id
@@ -56,7 +56,7 @@ def _symbol(state, ctx, student_id, strength=1):
 
 
 def _doc_strength(state, student_id):
-    session = state.current_plan.documentation.session_for_date(DATE)
+    session = state.current_plan.documentation_of(COURSE).session_for_date(DATE)
     entry = session.entry_for(student_id) if session else None
     return entry.symbols.get(SYMBOL, 0) if entry else 0
 
@@ -88,7 +88,7 @@ def test_every_grade_is_its_own_step_also_for_the_same_person(setup):
         state = handle_record_grade(RecordGradeIntent(student_id=student_id, column_id=column_id, grade=grade), state, ctx)
 
     def grades(current):
-        documentation = current.current_plan.documentation
+        documentation = current.current_plan.documentation_of(COURSE)
         return documentation.grade_of(first, column_id), documentation.grade_of(second, column_id)
 
     state = _undo(state, ctx)
@@ -190,11 +190,11 @@ def test_notes_changes_outside_typing_are_separate_steps(setup):
 def test_renaming_a_grade_column_is_one_step_and_rejects_empty_titles(setup):
     ctx, state, _, _, column_id = setup
     state = handle_rename_grade_column(RenameGradeColumnIntent(column_id=column_id, title=" Test 1 "), state, ctx)
-    assert state.current_plan.documentation.grade_columns[0].title == "Test 1"
+    assert state.current_plan.documentation_of(COURSE).grade_columns[0].title == "Test 1"
     rejected = handle_rename_grade_column(RenameGradeColumnIntent(column_id=column_id, title="  "), state, ctx)
     assert rejected.current_plan is state.current_plan and "leer" in rejected.status_message
     state = _undo(state, ctx)
-    assert state.current_plan.documentation.grade_columns[0].title == "Arbeit"
+    assert state.current_plan.documentation_of(COURSE).grade_columns[0].title == "Arbeit"
 
 
 def test_renaming_note_and_flag_columns_are_single_steps(setup):
@@ -216,8 +216,8 @@ def test_moving_a_date_is_one_step_and_moves_the_entries(setup):
     ctx, state, first, _, _ = setup
     state = _symbol(state, ctx, first)
     state = handle_rename_session(RenameSessionIntent(old_date=DATE, new_date="2025-09-03"), state, ctx)
-    assert state.current_plan.documentation.session_for_date(DATE) is None
-    assert state.current_plan.documentation.session_for_date("2025-09-03").entry_for(first) is not None
+    assert state.current_plan.documentation_of(COURSE).session_for_date(DATE) is None
+    assert state.current_plan.documentation_of(COURSE).session_for_date("2025-09-03").entry_for(first) is not None
     assert state.doc_selected_date == "2025-09-03"
     state = _undo(state, ctx)
     assert _doc_strength(state, first) == 1
@@ -226,7 +226,7 @@ def test_moving_a_date_is_one_step_and_moves_the_entries(setup):
 def test_moving_a_date_without_session_creates_the_new_one(setup):
     ctx, state, _, _, _ = setup
     state = handle_rename_session(RenameSessionIntent(old_date="2025-09-10", new_date="2025-09-11"), state, ctx)
-    assert state.current_plan.documentation.session_for_date("2025-09-11") is not None
+    assert state.current_plan.documentation_of(COURSE).session_for_date("2025-09-11") is not None
 
 
 def test_undo_and_redo_replace_a_pending_delayed_save(setup):

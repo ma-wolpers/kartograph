@@ -84,8 +84,8 @@ class GradeDialogsMixin:
         """
         if not self.current_plan or not self.current_plan_path:
             return
-        columns = list(self.current_plan.documentation.grade_columns)
-        weighting = self.current_plan.documentation.weighting
+        columns = list(self.active_documentation.grade_columns)
+        weighting = self.active_documentation.weighting
         dialog = self._create_overlay_dialog("Gewichtung", "500x560")
         frame = tui.Frame(dialog)
         frame.pack(fill="both", expand=True, padx=12, pady=12)
@@ -136,7 +136,7 @@ class GradeDialogsMixin:
     def _preselected_grade_category(self) -> str:
         """Kategorie der markierten Notenspalte, sonst die erste aus ``GRADE_CATEGORIES``."""
         raw_id = grade_column_id(self._doc_selected_nondate_column_id)
-        column = self.current_plan.documentation.column_by_id(raw_id) if raw_id else None
+        column = self.active_documentation.column_by_id(raw_id) if raw_id else None
         return column.category if column is not None else GRADE_CATEGORIES[0]
 
     def _build_percent_row(self, frame: ui.Widget, written_var: ui.StringVar, sonstige_var: ui.StringVar) -> ui.Widget:

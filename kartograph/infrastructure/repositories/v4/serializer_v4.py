@@ -10,6 +10,7 @@ from __future__ import annotations
 from kartograph.infrastructure.repositories.v4.note_column_codec import serialize_note_columns
 from kartograph.infrastructure.repositories.v4.symbol_override_codec import serialize_symbol_overrides
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
 from kartograph.infrastructure.repositories.v4.grade_store_codec import serialize_grade_store
 
 
@@ -150,7 +151,7 @@ def _serialize_documentation(plan: SeatingPlan) -> dict:
     Args:
         plan: Sitzplan, dessen Dokumentation serialisiert wird.
     """
-    doc = plan.documentation
+    doc = plan.documentation_of(UNASSIGNED_COURSE)  # Format v4 kennt genau ein Notenbuch ohne Kurs
     return {
         "grade_columns": [
             {

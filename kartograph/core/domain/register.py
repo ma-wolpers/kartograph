@@ -22,7 +22,7 @@ from kartograph.core.domain.student_id import StudentId
 
 
 class RegisterError(ValueError):
-    """Eine Änderung am Register ist nicht möglich; der Text ist für die Nutzerin bestimmt."""
+    """Eine Änderung am Register ist nicht möglich; der Text ist für die Oberfläche bestimmt."""
 
 
 class GroupKind(Enum):

@@ -70,6 +70,7 @@ def handle_clear_selection(intent: ClearSelectionIntent, state: AppState, ctx: H
         plan_list=plan_list,
         current_plan=None,
         current_plan_path=None,
+        active_course=None,
         can_undo=False,
         can_redo=False,
     )

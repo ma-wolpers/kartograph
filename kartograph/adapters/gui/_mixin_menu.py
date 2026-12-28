@@ -114,7 +114,7 @@ class MenuMixin:
         """
         if not self.current_plan:
             return SharedMenuItem(type="disabled", label="Notenskala (kein Plan geöffnet)")
-        current = self.current_plan.documentation.grade_scale
+        current = self.active_documentation.grade_scale
         return SharedMenuItem(
             type="submenu",
             label="Notenskala",
@@ -143,9 +143,9 @@ class MenuMixin:
         if not self.current_plan or not self.current_plan_path:
             return
         target = scale_for(scale_id)
-        if target.scale_id == scale_for(self.current_plan.documentation.grade_scale).scale_id:
+        if target.scale_id == scale_for(self.active_documentation.grade_scale).scale_id:
             return
-        grade_count = count_grades(self.current_plan)
+        grade_count = count_grades(self.current_plan, self.active_course)
         if grade_count and not messagebox.askyesno(
             "Notenskala wechseln",
             f"In diesem Plan sind bereits {grade_count} Noten eingetragen.\n\n"

@@ -13,7 +13,7 @@ from kartograph.core.usecases.v4.custom_symbol_usecases import (
 )
 from kartograph.core.domain.symbol_view import custom_symbol_for_letter
 from kartograph.core.usecases.v4.symbol_usecases import record_symbol
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 
 
 class TestAddCustomSymbol:
@@ -120,11 +120,11 @@ class TestUpdateCustomSymbol:
         student = make_student(x=0, y=0, first_name="Anna")
         plan = make_plan(students=[student])
         plan, symbol_id = add_custom_symbol(plan, "☕", "Kaffee vergessen", "K")
-        plan = record_symbol(plan, student.student_id, "2026-01-15", symbol_id, 1)
+        plan = record_symbol(plan, COURSE, student.student_id, "2026-01-15", symbol_id, 1)
 
         plan = update_custom_symbol(plan, symbol_id, "☕", "Kaffeetasse vergessen", "K")
 
-        session = plan.documentation.session_for_date("2026-01-15")
+        session = plan.documentation_of(COURSE).session_for_date("2026-01-15")
         assert session is not None
         entry = session.entry_for(student.student_id)
         assert entry is not None
@@ -145,12 +145,12 @@ class TestDeleteCustomSymbol:
         student = make_student(x=0, y=0, first_name="Anna")
         plan = make_plan(students=[student])
         plan, symbol_id = add_custom_symbol(plan, "☕", "Kaffee vergessen", "K")
-        plan = record_symbol(plan, student.student_id, "2026-01-15", symbol_id, 2)
+        plan = record_symbol(plan, COURSE, student.student_id, "2026-01-15", symbol_id, 2)
 
         next_plan = delete_custom_symbol(plan, symbol_id)
 
         assert symbol_id not in next_plan.custom_symbols
-        session = next_plan.documentation.session_for_date("2026-01-15")
+        session = next_plan.documentation_of(COURSE).session_for_date("2026-01-15")
         assert session is not None
         entry = session.entry_for(student.student_id)
         assert entry is not None

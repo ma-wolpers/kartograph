@@ -30,6 +30,7 @@ from kartograph.core.domain.models_v4 import (
     SeatingPlan,
 )
 from kartograph.core.domain.permanent_absence import accepts_entries
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.short_id import new_short_id
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.usecases.v4._shared import (
@@ -42,7 +43,7 @@ GradePairs = list[tuple[float, float]]
 
 
 def add_grade_column(
-    plan: SeatingPlan, category: str, title: str, weight: float = DEFAULT_COLUMN_WEIGHT
+    plan: SeatingPlan, course: PlanCourse, category: str, title: str, weight: float = DEFAULT_COLUMN_WEIGHT
 ) -> tuple[SeatingPlan, str]:
     """Legt eine neue Notenspalte an.
 
@@ -50,6 +51,7 @@ def add_grade_column(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         category: Eine von ``GRADE_CATEGORIES`` (``"schriftlich"``/``"sonstig"``).
         title: Anzeigetitel; leer ergibt einen Standardtitel.
         weight: Faktor der Spalte innerhalb ihrer Kategorie (bereinigt über
@@ -64,11 +66,11 @@ def add_grade_column(
 
     clean_title = (
         str(title or "").strip()
-        or f"{GRADE_CATEGORY_LABELS[clean_cat]} {len(plan.documentation.grade_columns) + 1}"  # type: ignore[index]
+        or f"{GRADE_CATEGORY_LABELS[clean_cat]} {len(plan.documentation_of(course).grade_columns) + 1}"  # type: ignore[index]
     )
     next_plan = deepcopy(plan)
-    column_id = new_short_id(c.column_id for c in plan.documentation.grade_columns)
-    next_plan.documentation.grade_columns.append(
+    column_id = new_short_id(c.column_id for c in plan.documentation_of(course).grade_columns)
+    next_plan.documentation_of(course).grade_columns.append(
         GradeColumn(
             column_id=column_id,
             category=clean_cat,  # type: ignore[arg-type]
@@ -79,11 +81,12 @@ def add_grade_column(
     return next_plan, column_id
 
 
-def rename_grade_column(plan: SeatingPlan, column_id: str, title: str) -> SeatingPlan:
+def rename_grade_column(plan: SeatingPlan, course: PlanCourse, column_id: str, title: str) -> SeatingPlan:
     """Gibt der Notenspalte *column_id* einen neuen Titel (Kategorie, Faktor und Noten bleiben).
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         column_id: ID der Spalte; unbekannt = Plan unverändert.
         title: Neuer Titel (außen getrimmt).
 
@@ -97,7 +100,7 @@ def rename_grade_column(plan: SeatingPlan, column_id: str, title: str) -> Seatin
     if not clean_title:
         raise ValueError("Der Titel darf nicht leer sein")
     next_plan = deepcopy(plan)
-    for column in next_plan.documentation.grade_columns:
+    for column in next_plan.documentation_of(course).grade_columns:
         if column.column_id == column_id:
             column.title = clean_title
     return next_plan
@@ -105,6 +108,7 @@ def rename_grade_column(plan: SeatingPlan, column_id: str, title: str) -> Seatin
 
 def record_grade(
     plan: SeatingPlan,
+    course: PlanCourse,
     student_id: StudentId,
     column_id: str,
     grade: float | None,
@@ -118,6 +122,7 @@ def record_grade(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         student_id: ID des betroffenen Schülers.
         column_id: ID der Notenspalte.
         grade: Neue Note oder None zum Löschen.
@@ -126,7 +131,7 @@ def record_grade(
         Neuer Plan mit der aktualisierten Note.
     """
     next_plan = deepcopy(plan)
-    doc = next_plan.documentation
+    doc = next_plan.documentation_of(course)
     clean_col = str(column_id or "").strip()
     student = next_plan.classroom.student_by_id(student_id)
     if doc.column_by_id(clean_col) is None or student is None or not accepts_entries(student):
@@ -136,12 +141,13 @@ def record_grade(
 
 
 def resolve_grade_conflicts(
-    plan: SeatingPlan, choices: Iterable[tuple[StudentId, str, float]]
+    plan: SeatingPlan, course: PlanCourse, choices: Iterable[tuple[StudentId, str, float]]
 ) -> SeatingPlan:
     """Übernimmt die gewählten Noten für alte Mehrfachnoten; die Konflikte sind damit erledigt.
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         choices: ``(Schüler, Spalte, gewählte Note)``.
 
     Returns:
@@ -149,12 +155,13 @@ def resolve_grade_conflicts(
     """
     next_plan = deepcopy(plan)
     for student_id, column_id, value in choices:
-        next_plan.documentation.set_grade(student_id, column_id, value)
+        next_plan.documentation_of(course).set_grade(student_id, column_id, value)
     return next_plan
 
 
 def set_grade_weighting(
     plan: SeatingPlan,
+    course: PlanCourse,
     written_percent: int,
     sonstige_percent: int,
     column_weights: Mapping[str, float] | None = None,
@@ -167,6 +174,7 @@ def set_grade_weighting(
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         written_percent: Anteil der schriftlichen Note.
         sonstige_percent: Anteil der sonstigen Note.
         column_weights: ``column_id → Faktor`` (optional).
@@ -175,7 +183,7 @@ def set_grade_weighting(
         Neuer Plan mit der aktualisierten Gewichtung.
     """
     next_plan = deepcopy(plan)
-    doc = next_plan.documentation
+    doc = next_plan.documentation_of(course)
     written, sonstige = normalized_category_percents(written_percent, sonstige_percent)
     doc.weighting = GradeWeighting(written_percent=written, sonstige_percent=sonstige)
     for column_id, weight in (column_weights or {}).items():
@@ -187,6 +195,7 @@ def set_grade_weighting(
 
 def compute_grade_display(
     plan: SeatingPlan,
+    course: PlanCourse | None,
     student_id: StudentId,
     allow_provisional: bool = True,
 ) -> str:
@@ -198,6 +207,7 @@ def compute_grade_display(
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         student_id: ID des Schülers.
         allow_provisional: Vorläufige Noten in Klammern zurückgeben.
 
@@ -207,17 +217,18 @@ def compute_grade_display(
     student = plan.classroom.student_by_id(student_id)
     if student is None or not student.is_named():
         return ""
-    lists = _value_lists_for_student(plan, student_id)
-    return _overall_display(lists, plan.documentation.weighting, allow_provisional)
+    lists = _value_lists_for_student(plan, course, student_id)
+    return _overall_display(lists, plan.documentation_or_empty(course).weighting, allow_provisional)
 
 
 def compute_grade_subtotal_display(
-    plan: SeatingPlan, student_id: StudentId, category: str
+    plan: SeatingPlan, course: PlanCourse | None, student_id: StudentId, category: str
 ) -> str:
     """Berechnet den (gewichteten) Durchschnitt einer Notenkategorie für einen Schüler.
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         student_id: ID des Schülers.
         category: Eine von ``GRADE_CATEGORIES``.
 
@@ -232,7 +243,7 @@ def compute_grade_subtotal_display(
     if clean_cat not in GRADE_CATEGORIES:
         return ""
 
-    return _subtotal_display(_value_lists_for_student(plan, student_id)[clean_cat])  # type: ignore[index]
+    return _subtotal_display(_value_lists_for_student(plan, course, student_id)[clean_cat])  # type: ignore[index]
 
 
 def _column_info(doc: DocumentationBlock) -> dict[str, tuple[GradeCategory, float]]:
@@ -269,18 +280,19 @@ def _lists_by_category(
 
 
 def _value_lists_for_student(
-    plan: SeatingPlan, student_id: StudentId
+    plan: SeatingPlan, course: PlanCourse | None, student_id: StudentId
 ) -> dict[GradeCategory, GradePairs]:
     """Sammelt alle ``(Note, Faktor)``-Paare eines Schülers je Kategorie.
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         student_id: ID des Schülers.
 
     Returns:
         Dict mit allen Kategorien als Schlüssel (ggf. leere Listen).
     """
-    doc = plan.documentation
+    doc = plan.documentation_or_empty(course)
     return _lists_by_category(doc.grades.get(student_id, {}), _column_info(doc))
 
 
@@ -336,7 +348,7 @@ def _subtotal_display(pairs: GradePairs) -> str:
 
 
 def collect_grade_value_lists_by_student(
-    plan: SeatingPlan,
+    plan: SeatingPlan, course: PlanCourse | None,
 ) -> dict[StudentId, dict[GradeCategory, GradePairs]]:
     """Sammelt für alle Schüler gleichzeitig alle ``(Note, Faktor)``-Paare je Kategorie (ein Durchlauf).
 
@@ -347,17 +359,19 @@ def collect_grade_value_lists_by_student(
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
 
     Returns:
         Dict von StudentId → (Dict von Kategorie → ``(Note, Faktor)``-Paaren).
     """
-    doc = plan.documentation
+    doc = plan.documentation_or_empty(course)
     column_info = _column_info(doc)
     return {sid: _lists_by_category(columns, column_info) for sid, columns in doc.grades.items()}
 
 
 def compute_grade_display_by_student(
     plan: SeatingPlan,
+    course: PlanCourse | None,
     allow_provisional: bool = True,
     *,
     value_lists: dict[StudentId, dict[GradeCategory, GradePairs]] | None = None,
@@ -366,6 +380,7 @@ def compute_grade_display_by_student(
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         allow_provisional: Vorläufige Noten in Klammern zurückgeben.
         value_lists: Optional vorberechnetes Ergebnis von
             :func:`collect_grade_value_lists_by_student`, um einen erneuten
@@ -378,8 +393,8 @@ def compute_grade_display_by_student(
         für Schüler ohne Note, damit Aufrufer nicht zwischen "fehlt im Dict"
         und "keine Note" unterscheiden müssen).
     """
-    value_lists = value_lists if value_lists is not None else collect_grade_value_lists_by_student(plan)
-    weighting = plan.documentation.weighting
+    value_lists = value_lists if value_lists is not None else collect_grade_value_lists_by_student(plan, course)
+    weighting = plan.documentation_or_empty(course).weighting
     results: dict[StudentId, str] = {}
     for student in plan.classroom.students:
         if not student.is_named():
@@ -392,6 +407,7 @@ def compute_grade_display_by_student(
 
 def compute_grade_subtotal_display_by_student(
     plan: SeatingPlan,
+    course: PlanCourse | None,
     category: str,
     *,
     value_lists: dict[StudentId, dict[GradeCategory, GradePairs]] | None = None,
@@ -400,6 +416,7 @@ def compute_grade_subtotal_display_by_student(
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
         category: Eine von ``GRADE_CATEGORIES``.
         value_lists: Optional vorberechnetes Ergebnis von
             :func:`collect_grade_value_lists_by_student` (siehe dortige
@@ -423,8 +440,8 @@ def compute_grade_subtotal_display_by_student(
     if value_lists is not None:
         resolved_lists = value_lists
     else:
-        has_columns = any(col.category == clean_cat for col in plan.documentation.grade_columns)
-        resolved_lists = collect_grade_value_lists_by_student(plan) if has_columns else {}
+        has_columns = any(col.category == clean_cat for col in plan.documentation_or_empty(course).grade_columns)
+        resolved_lists = collect_grade_value_lists_by_student(plan, course) if has_columns else {}
     for student in plan.classroom.students:
         if not student.is_named():
             continue

@@ -21,6 +21,7 @@ from kartograph.core.intents.symbol_intents import RecordDocumentationSymbolInte
 from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
 from kartograph.tools.isolated_window import open_isolated_window
 from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
+from tests.conftest import COURSE
 from bw_gui.testing.keys import press_key
 
 
@@ -36,7 +37,7 @@ def window(tmp_path):
 
 def _grade(app, row_id: str, column: str = "col0"):
     student = next(s for s in app.current_plan.classroom.students if str(s.student_id) == row_id)
-    return app.current_plan.documentation.grade_of(student.student_id, column)
+    return app.current_plan.documentation_of(COURSE).grade_of(student.student_id, column)
 
 
 def _open_editor(app, row_id: str, text: str):
@@ -112,12 +113,12 @@ class TestUndoIsAtomicInTheRealWindow:
         window._toggle_selected_symbol(symbol)
         current = window.current_plan.student_by_id(student.student_id)
         assert current.diagnostic.symbols[symbol] == 1
-        assert window.current_plan.documentation.session_for_date(date).entry_for(student.student_id).symbols[symbol] == 1
+        assert window.current_plan.documentation_of(COURSE).session_for_date(date).entry_for(student.student_id).symbols[symbol] == 1
 
         window.undo_last_change()
         current = window.current_plan.student_by_id(student.student_id)
         assert symbol not in current.diagnostic.symbols
-        session = window.current_plan.documentation.session_for_date(date)
+        session = window.current_plan.documentation_of(COURSE).session_for_date(date)
         entry = session.entry_for(student.student_id) if session else None
         assert entry is None or symbol not in entry.symbols
 
@@ -133,7 +134,7 @@ class TestUndoIsAtomicInTheRealWindow:
         window._flush_pending_plan_save()  # das, was der Timer sonst danach täte
 
         saved = window._controller.plan_repository.load_plan(window.current_plan_path)
-        assert saved.documentation.grade_of(student.student_id, "col0") == before
+        assert saved.documentation_of(COURSE).grade_of(student.student_id, "col0") == before
 
 
 class TestTypingOnAGradeCellStartsTheEditor:
@@ -177,7 +178,7 @@ class TestTypingOnAGradeCellStartsTheEditor:
 
     def test_enter_still_preselects_the_old_grade(self, window):
         row, _pane = self._select_grade_cell(window)
-        doc = window.current_plan.documentation
+        doc = window.current_plan.documentation_of(COURSE)
         assert window._activate_selected_docs_cell()
         editor = window._docs_inline_editor
         assert editor.get() == scale_for(doc.grade_scale).format_input(_grade(window, row))
@@ -188,7 +189,7 @@ class TestTypingOnAGradeCellStartsTheEditor:
 class TestDeleteActsOnTheActiveCell:
     def _entry(self, app, row_id, date):
         student = next(s for s in app.current_plan.classroom.students if str(s.student_id) == row_id)
-        session = app.current_plan.documentation.session_for_date(date)
+        session = app.current_plan.documentation_of(COURSE).session_for_date(date)
         return session.entry_for(student.student_id) if session else None
 
     def _with_symbol(self, app, row_id):
@@ -248,8 +249,8 @@ class TestConflictDialog:
     def conflicted(self, tmp_path):
         plan = build_synthetic_plan(3, 2, 1)
         sid = plan.classroom.students[0].student_id
-        plan.documentation.set_grade(sid, "col0", 4.0)
-        plan.documentation.grade_conflicts.append(GradeConflict(sid, "col0", (("2026-01-01", 2.0), ("2026-01-02", 4.0))))
+        plan.documentation_of(COURSE).set_grade(sid, "col0", 4.0)
+        plan.documentation_of(COURSE).grade_conflicts.append(GradeConflict(sid, "col0", (("2026-01-01", 2.0), ("2026-01-02", 4.0))))
         app, close = open_isolated_window(tmp_path, plan)
         yield app, sid
         close()
@@ -264,17 +265,17 @@ class TestConflictDialog:
     def test_later_changes_nothing(self, conflicted):
         app, sid = conflicted
         self._press(app, "Später")
-        assert len(app.current_plan.documentation.grade_conflicts) == 1
-        assert app.current_plan.documentation.grade_of(sid, "col0") == 4.0
+        assert len(app.current_plan.documentation_of(COURSE).grade_conflicts) == 1
+        assert app.current_plan.documentation_of(COURSE).grade_of(sid, "col0") == 4.0
 
     def test_choice_is_applied_and_can_be_undone(self, conflicted):
         app, sid = conflicted
         box = next(w for w in _widgets(self._dialog(app)) if isinstance(w, ttk.Combobox))
-        assert box.get().startswith(scale_for(app.current_plan.documentation.grade_scale).format_value(4.0))  # neueste vorbelegt
+        assert box.get().startswith(scale_for(app.current_plan.documentation_of(COURSE).grade_scale).format_value(4.0))  # neueste vorbelegt
         box.current(1)
         self._press(app, "Übernehmen")
-        assert app.current_plan.documentation.grade_of(sid, "col0") == 2.0
-        assert app.current_plan.documentation.grade_conflicts == []
+        assert app.current_plan.documentation_of(COURSE).grade_of(sid, "col0") == 2.0
+        assert app.current_plan.documentation_of(COURSE).grade_conflicts == []
         app._controller.dispatch(UndoIntent())
-        assert app.current_plan.documentation.grade_of(sid, "col0") == 4.0
-        assert len(app.current_plan.documentation.grade_conflicts) == 1
+        assert app.current_plan.documentation_of(COURSE).grade_of(sid, "col0") == 4.0
+        assert len(app.current_plan.documentation_of(COURSE).grade_conflicts) == 1

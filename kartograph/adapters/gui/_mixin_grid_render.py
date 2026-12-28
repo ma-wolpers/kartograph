@@ -115,7 +115,7 @@ class GridRenderMixin:
         geometry_by_coord = {(g.x, g.y): g for g in geometries if not g.is_teacher}
         self._draw_desk_cells(
             start_x, end_x, start_y, end_y, theme, viewport, geometry_by_coord, self._grid_font_size_cache_value,
-            self.current_plan.documentation.session_for_date(today), derived.latest_symbols, derived.grade_display,
+            self.active_documentation.session_for_date(today), derived.latest_symbols, derived.grade_display,
         )
 
     def _draw_desk_cells(

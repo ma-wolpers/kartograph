@@ -313,7 +313,7 @@ class KartographAppController:
         if plan is None:
             return None
         if self._derived is None or self._derived[0] != self._content_version or self._derived[1].plan is not plan:
-            self._derived = (self._content_version, PlanDerivedData(plan))
+            self._derived = (self._content_version, PlanDerivedData(plan, self._state.active_course))
         return self._derived[1]
 
     @property

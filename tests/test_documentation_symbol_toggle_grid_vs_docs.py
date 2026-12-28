@@ -23,7 +23,7 @@ from kartograph.core.domain.settings import KartographSettings
 from kartograph.adapters.gui.main_window import KartographMainWindow
 from kartograph.core.domain.plan_selection import RectSelection
 from kartograph.core.usecases.v4.symbol_usecases import record_symbol
-from tests.conftest import make_plan, make_student
+from tests.conftest import COURSE, make_plan, make_student
 
 DOC_SYMBOL = "Nicht abgegeben / verweigert"
 DIAGNOSTIC_SYMBOL = "Beteiligung"
@@ -56,6 +56,7 @@ class _FakeStatusVar:
 def _window(*, plan, diagnostic_symbol_catalog=None) -> KartographMainWindow:
     window = KartographMainWindow.__new__(KartographMainWindow)
     window.__dict__["current_plan"] = plan
+    window.__dict__["active_course"] = COURSE
     window.__dict__["_controller"] = _RecordingController()
     window.__dict__["diagnostic_symbol_catalog"] = diagnostic_symbol_catalog or []
     window.__dict__["status_var"] = _FakeStatusVar()
@@ -135,7 +136,7 @@ class TestToggleDocumentationSymbolAt:
 
     def test_documentation_symbol_one_to_zero(self):
         student = make_student()
-        plan = record_symbol(make_plan(students=[student]), student.student_id, "2026-01-15", DOC_SYMBOL, 1)
+        plan = record_symbol(make_plan(students=[student]), COURSE, student.student_id, "2026-01-15", DOC_SYMBOL, 1)
         window = _window(plan=plan)
 
         window._toggle_documentation_symbol_at(DocActionTarget(student.student_id, "2026-01-15"), DOC_SYMBOL)
@@ -144,7 +145,7 @@ class TestToggleDocumentationSymbolAt:
 
     def test_diagnostic_symbol_cycles_instead_of_toggling_binary(self):
         student = make_student()
-        plan = record_symbol(make_plan(students=[student]), student.student_id, "2026-01-15", DIAGNOSTIC_SYMBOL, 2)
+        plan = record_symbol(make_plan(students=[student]), COURSE, student.student_id, "2026-01-15", DIAGNOSTIC_SYMBOL, 2)
         window = _window(plan=plan, diagnostic_symbol_catalog=[DIAGNOSTIC_SYMBOL])
 
         window._toggle_documentation_symbol_at(DocActionTarget(student.student_id, "2026-01-15"), DIAGNOSTIC_SYMBOL)

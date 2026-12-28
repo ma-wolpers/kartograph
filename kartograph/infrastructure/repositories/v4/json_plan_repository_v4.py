@@ -33,10 +33,12 @@ from bw_gui.files import (
 
 from kartograph.core.domain.models_v4 import (
     Classroom,
+    CourseBook,
     PlanMeta,
     SeatingPlan,
     TeacherSeat,
 )
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
 from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
 from kartograph.infrastructure.repositories.v4.grade_store_codec import has_legacy_session_grades
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import (
@@ -293,6 +295,7 @@ class JsonSeatingPlanRepositoryV4:
             plan_id=uuid.uuid4().hex,
             meta=PlanMeta(name=clean_name, created_at=now, last_modified=now),
             classroom=Classroom(teacher_seat=TeacherSeat(x=0, y=0)),
+            course_books=[CourseBook(UNASSIGNED_COURSE)],
         )
         self.save_plan(plan, plan_path)
         return plan_path, plan

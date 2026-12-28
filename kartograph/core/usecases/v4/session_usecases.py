@@ -11,11 +11,12 @@ from copy import deepcopy
 
 from kartograph.core.domain.models_v4 import SeatingPlan, Session, SessionEntry
 from kartograph.core.domain.permanent_absence import accepts_entries
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.usecases.v4._shared import _normalize_doc_date
 
 
-def ensure_session(plan: SeatingPlan, date: str | None = None) -> SeatingPlan:
+def ensure_session(plan: SeatingPlan, course: PlanCourse, date: str | None = None) -> SeatingPlan:
     """Stellt sicher, dass eine Session für *date* im Plan vorhanden ist.
 
     Ist die Session bereits vorhanden, wird der Plan unverändert zurückgegeben.
@@ -23,21 +24,22 @@ def ensure_session(plan: SeatingPlan, date: str | None = None) -> SeatingPlan:
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         date: Datum im Format YYYY-MM-DD (optional).
 
     Returns:
         Neuer Plan mit der sichergestellten Session.
     """
     date_key = _normalize_doc_date(date)
-    if plan.documentation.session_for_date(date_key) is not None:
+    if plan.documentation_of(course).session_for_date(date_key) is not None:
         return deepcopy(plan)
     next_plan = deepcopy(plan)
-    next_plan.documentation.sessions.append(Session(date=date_key))
-    next_plan.documentation.sessions.sort(key=lambda s: s.date)
+    next_plan.documentation_of(course).sessions.append(Session(date=date_key))
+    next_plan.documentation_of(course).sessions.sort(key=lambda s: s.date)
     return next_plan
 
 
-def set_entry(plan: SeatingPlan, student_id: StudentId, date: str | None, entry: SessionEntry) -> SeatingPlan:
+def set_entry(plan: SeatingPlan, course: PlanCourse, student_id: StudentId, date: str | None, entry: SessionEntry) -> SeatingPlan:
     """Ersetzt den Doku-Eintrag einer Person an *date* vollständig (Einfügen, Löschen).
 
     Einzige Regel für "ganzen Tageseintrag schreiben": ein Eintrag mit Inhalt
@@ -49,6 +51,7 @@ def set_entry(plan: SeatingPlan, student_id: StudentId, date: str | None, entry:
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         student_id: Betroffene Person.
         date: Datum im Format YYYY-MM-DD (None = heute).
         entry: Neuer Eintrag (Symbole, Notiz, Mitarbeit); leer = löschen.
@@ -62,16 +65,16 @@ def set_entry(plan: SeatingPlan, student_id: StudentId, date: str | None, entry:
     date_key = _normalize_doc_date(date)
     if not entry.has_content():
         next_plan = deepcopy(plan)
-        session = next_plan.documentation.session_for_date(date_key)
+        session = next_plan.documentation_of(course).session_for_date(date_key)
         if session is not None:
             session.entries.pop(student_id, None)
         return next_plan
-    next_plan = ensure_session(plan, date_key)
-    next_plan.documentation.session_for_date(date_key).entries[student_id] = deepcopy(entry)
+    next_plan = ensure_session(plan, course, date_key)
+    next_plan.documentation_of(course).session_for_date(date_key).entries[student_id] = deepcopy(entry)
     return next_plan
 
 
-def rename_session_date(plan: SeatingPlan, old_date: str, new_date: str) -> SeatingPlan:
+def rename_session_date(plan: SeatingPlan, course: PlanCourse, old_date: str, new_date: str) -> SeatingPlan:
     """Benennt eine Session um und migriert alle Einträge auf das neue Datum.
 
     Existiert unter *new_date* bereits eine Session, werden Symbole, Noten,
@@ -83,6 +86,7 @@ def rename_session_date(plan: SeatingPlan, old_date: str, new_date: str) -> Seat
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         old_date: Bisheriger Datumstring.
         new_date: Neuer Datumstring; leer/None ergibt das heutige Datum.
 
@@ -95,14 +99,14 @@ def rename_session_date(plan: SeatingPlan, old_date: str, new_date: str) -> Seat
         return deepcopy(plan)
 
     next_plan = deepcopy(plan)
-    old_session = next_plan.documentation.session_for_date(clean_old)
+    old_session = next_plan.documentation_of(course).session_for_date(clean_old)
     if old_session is None:
         return next_plan
 
-    new_session = next_plan.documentation.session_for_date(clean_new)
+    new_session = next_plan.documentation_of(course).session_for_date(clean_new)
     if new_session is None:
         old_session.date = clean_new
-        next_plan.documentation.sessions.sort(key=lambda s: s.date)
+        next_plan.documentation_of(course).sessions.sort(key=lambda s: s.date)
         return next_plan
 
     # Merge old into existing new
@@ -117,8 +121,8 @@ def rename_session_date(plan: SeatingPlan, old_date: str, new_date: str) -> Seat
             if old_entry.participation is not None and existing.participation is None:
                 existing.participation = old_entry.participation
 
-    next_plan.documentation.sessions = [
-        s for s in next_plan.documentation.sessions if s.date != clean_old
+    next_plan.documentation_of(course).sessions = [
+        s for s in next_plan.documentation_of(course).sessions if s.date != clean_old
     ]
-    next_plan.documentation.sessions.sort(key=lambda s: s.date)
+    next_plan.documentation_of(course).sessions.sort(key=lambda s: s.date)
     return next_plan

@@ -56,12 +56,12 @@ class DocsTableMixin:
         ]
 
         all_dates = sorted(
-            set(s.date for s in self.current_plan.documentation.sessions) | {self._today_doc_date()}
+            set(s.date for s in self.active_documentation.sessions) | {self._today_doc_date()}
         )
         self._doc_dates = all_dates
         self._doc_date_column_ids = [f"date_{index}" for index in range(len(all_dates))]
 
-        grade_columns = self.current_plan.documentation.grade_columns
+        grade_columns = self.active_documentation.grade_columns
         # Teilnote "… gesamt" nur für Kategorien mit mehr als einer Spalte.
         total_categories = [
             category for category in GRADE_CATEGORIES
@@ -82,13 +82,13 @@ class DocsTableMixin:
         self.docs_grid.set_columns(self._doc_grid_columns())
 
         # Einmalig vorberechnet statt pro Schüler x Spalte: session_for_date() als Dict.
-        sessions_by_date = {s.date: s for s in self.current_plan.documentation.sessions}
+        sessions_by_date = {s.date: s for s in self.active_documentation.sessions}
         students_by_coord = {(s.seat.x, s.seat.y): s for s in self.current_plan.classroom.students}
         # Abgeleitete Notendaten aus der gemeinsamen Quelle (eine Berechnung pro
         # content_version, geteilt mit dem Raster) statt eigener Bulk-Aufrufe.
         derived = self._controller.derived()
-        grades_by_student = self.current_plan.documentation.grades
-        grade_scale = scale_for(self.current_plan.documentation.grade_scale)
+        grades_by_student = self.active_documentation.grades
+        grade_scale = scale_for(self.active_documentation.grade_scale)
         latest_symbols_by_student = derived.latest_symbols
         try:
             submission_names = submission_symbol_names(self._controller.state.symbol_catalog)

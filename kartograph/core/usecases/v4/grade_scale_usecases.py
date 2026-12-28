@@ -12,9 +12,10 @@ from dataclasses import replace
 
 from kartograph.core.domain.grade_scale import convert_value, scale_for
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_course import PlanCourse
 
 
-def count_grades(plan: SeatingPlan) -> int:
+def count_grades(plan: SeatingPlan, course: PlanCourse | None) -> int:
     """Zählt alle eingetragenen Noten des Plans.
 
     Grundlage für die Warnung vor einem Skalenwechsel: bei ``0`` kann ohne
@@ -22,11 +23,12 @@ def count_grades(plan: SeatingPlan) -> int:
 
     Args:
         plan: Plan, aus dem gelesen wird.
+        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
     """
-    return sum(len(columns) for columns in plan.documentation.grades.values())
+    return sum(len(columns) for columns in plan.documentation_or_empty(course).grades.values())
 
 
-def set_grade_scale(plan: SeatingPlan, scale_id: str) -> SeatingPlan:
+def set_grade_scale(plan: SeatingPlan, course: PlanCourse, scale_id: str) -> SeatingPlan:
     """Stellt die Notenskala des Plans um und rechnet alle Werte mit um.
 
     Jede Note und jeder Wert offener Konflikte wird über
@@ -38,17 +40,18 @@ def set_grade_scale(plan: SeatingPlan, scale_id: str) -> SeatingPlan:
 
     Args:
         plan: Ausgangsplan.
+        course: Kurs, dessen Notenbuch geändert wird.
         scale_id: ID der Zielskala.
 
     Returns:
         Neuer Plan in der Zielskala.
     """
     next_plan = deepcopy(plan)
-    source = scale_for(plan.documentation.grade_scale).scale_id
+    source = scale_for(plan.documentation_of(course).grade_scale).scale_id
     target = scale_for(scale_id).scale_id
     if source == target:
         return next_plan
-    doc = next_plan.documentation
+    doc = next_plan.documentation_of(course)
     doc.grades = {
         sid: {col_id: convert_value(value, source, target) for col_id, value in columns.items()}
         for sid, columns in doc.grades.items()
