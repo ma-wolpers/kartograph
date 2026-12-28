@@ -12,11 +12,12 @@ from collections.abc import Mapping
 from datetime import date
 
 from stammbuch.retention import Deferral, Remainder, RetentionPolicy
+from stammbuch.retention_texts import hint, nothing_due
 
 from kartograph.adapters.gui._local_keys import ENTER, bind_action, dialog_keys
 from kartograph.adapters.gui.dialog_services import messagebox
 from kartograph.adapters.gui.main_window_constants import LOGGER
-from kartograph.adapters.gui.retention_texts import NOTICE, SCRAMBLED_NOTICE, dialog_items, list_hint, nothing_due
+from kartograph.adapters.gui.retention_texts import NOTICE, SCRAMBLED_NOTICE, dialog_items
 from kartograph.core.intents.retention_intents import ApplySeatingTemplateIntent, RunRetentionIntent
 from bw_gui.dialogs import RETENTION_KEYS, RetentionDialogService, retention_settings_section
 from bw_gui.dialogs import SettingsSectionSpec as SharedSettingsSectionSpec
@@ -75,7 +76,7 @@ class RetentionMixin:
         try:
             finished = self._controller.retention.resume(self.plans_dir, date.today())
             overview = self._controller.retention.overview(self.plans_dir, self._retention_policy(), date.today())
-            self._retention_hint = list_hint(overview.items)
+            self._retention_hint = hint(item.status for item in overview.items)
         except (FileServiceError, ValueError) as error:
             LOGGER.exception("_check_retention failed")
             finished, self._retention_hint = 0, f"Löschfristen konnten nicht geprüft werden: {error}"
@@ -99,7 +100,7 @@ class RetentionMixin:
         items = dialog_items(overview.items, overview.names_in_titles, policy, today)
         unreadable = f"Nicht lesbar und deshalb nicht geprüft: {', '.join(overview.unreadable)}. " if overview.unreadable else ""
         if not items:
-            messagebox.showinfo("Löschfristen", unreadable + nothing_due(overview.items), parent=self)
+            messagebox.showinfo("Löschfristen", unreadable + nothing_due(item.status for item in overview.items), parent=self)
             return
         decision = RetentionDialogService().ask(
             "Löschfristen",

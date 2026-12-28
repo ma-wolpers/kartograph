@@ -1,24 +1,16 @@
-"""Texte zu den Löschfristen: Dialogeinträge und Hinweis über der Planliste (ohne Tk)."""
+"""Texte zu den Löschfristen: Dialogeinträge (ohne Tk); was aus der Frist selbst folgt, steht in `stammbuch.retention_texts`."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from datetime import date, timedelta
+from datetime import date
 
 from stammbuch.retention import Remainder, RetentionPolicy, RetentionState
+from stammbuch.retention_texts import is_shown, state_text, suggested_deferral, urgency
 
 from bw_gui.dialogs import RetentionItem as DialogItem
 
 from kartograph.core.domain.retention_items import RetentionItem, RetentionKind
-
-_DATE = "%d.%m.%Y"
-_SUGGESTED_DEFERRAL = timedelta(days=90)
-_STATE_TEXTS = {
-    RetentionState.DUE: "fällig seit {}",
-    RetentionState.ANNOUNCED: "wird fällig am {}",
-    RetentionState.DEFERRED: "zurückgestellt bis {}",
-}
-_ORDER = tuple(_STATE_TEXTS)
 
 NOTICE = (
     "Nicht erreicht werden: exportierte PDF-, Bild- und CSV-Dateien (auch für Namenfit und Mappenblick), "
@@ -39,19 +31,16 @@ def dialog_items(
         policy: Eingestellte Fristen.
         today: Heutiger Tag.
     """
-    shown = sorted(
-        (item for item in items if item.status.state in _STATE_TEXTS),
-        key=lambda item: (_ORDER.index(item.status.state), item.status.due_on, item.label.casefold()),
-    )
+    shown = sorted((item for item in items if is_shown(item.status)), key=lambda item: (*urgency(item.status), item.label.casefold()))
     return [
         DialogItem(
             key=item.key,
             label=item.label,
-            state=_STATE_TEXTS[item.status.state].format(item.status.due_on.strftime(_DATE)),
+            state=state_text(item.status),
             deleted=_deleted(item),
             remains=_remains(item, names_in_titles.get(item.key, ()), policy),
             can_delete=item.status.state is RetentionState.DUE,
-            suggested_until=max(today, item.status.due_on) + _SUGGESTED_DEFERRAL,
+            suggested_until=suggested_deferral(item.status, today),
         )
         for item in shown
     ]
@@ -78,26 +67,3 @@ def _remains(item: RetentionItem, replaced: Sequence[str], policy: RetentionPoli
     if replaced:
         remains.append(f"Überschriften, darin ersetzt: {', '.join(replaced)}")
     return tuple(remains)
-
-
-def list_hint(items: Iterable[RetentionItem]) -> str:
-    """Zeile über der Planliste; leer, solange nichts fällig oder angekündigt ist.
-
-    Args:
-        items: Alle Einträge.
-    """
-    states = [item.status.state for item in items]
-    due, announced = states.count(RetentionState.DUE), states.count(RetentionState.ANNOUNCED)
-    parts = [text for count, text in ((due, f"{due} fällig"), (announced, f"{announced} bald fällig")) if count]
-    return f"Personenbezogene Daten: {', '.join(parts)}. Entscheiden unter Datei → Löschfristen." if parts else ""
-
-
-def nothing_due(items: Iterable[RetentionItem]) -> str:
-    """Meldung, wenn es nichts zu entscheiden gibt; nennt den nächsten Termin.
-
-    Args:
-        items: Alle Einträge.
-    """
-    days = [item.status.due_on for item in items]
-    following = f" Nächster Termin: {min(days).strftime(_DATE)}." if days else ""
-    return f"Löschfristen: Zurzeit ist nichts zu löschen.{following}"
