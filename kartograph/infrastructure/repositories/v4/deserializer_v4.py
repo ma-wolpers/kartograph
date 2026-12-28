@@ -58,6 +58,23 @@ def deserialize_plan(payload: dict) -> SeatingPlan:
     Raises:
         ValueError: Bei strukturellen Fehlern (fehlendes Pflichtfeld, falscher Typ).
     """
+    plan = deserialize_shared(payload)
+    student_ids = [student.student_id for student in plan.classroom.students]
+    plan.course_books = [
+        CourseBook(UNASSIGNED_COURSE, deserialize_documentation(payload.get("documentation") or {}, student_ids))
+    ]
+    return plan
+
+
+def deserialize_shared(payload: dict) -> SeatingPlan:
+    """Liest alles, was in Format v4 und v5 gleich aussieht; der Plan hat danach noch kein Notenbuch.
+
+    Args:
+        payload: Geparster JSON-Inhalt der Plandatei.
+
+    Raises:
+        ValueError: Bei strukturellen Fehlern.
+    """
     format_version = _coerce_int(payload.get("format_version"), 4)
     plan_id = str(payload.get("plan_id") or uuid.uuid4().hex)
 
@@ -66,9 +83,6 @@ def deserialize_plan(payload: dict) -> SeatingPlan:
     tablegroups = _deserialize_tablegroups(payload.get("tablegroups") or [])
     color_palette = _deserialize_color_palette(payload.get("color_palette") or {})
     custom_symbols = _deserialize_custom_symbols(payload.get("custom_symbols") or {})
-    documentation = _deserialize_documentation(
-        payload.get("documentation") or {}, [student.student_id for student in classroom.students]
-    )
     snapshots, _issues = _deserialize_snapshots(payload.get("snapshots") or [])
 
     return SeatingPlan(
@@ -81,7 +95,6 @@ def deserialize_plan(payload: dict) -> SeatingPlan:
         custom_symbols=custom_symbols,
         symbol_overrides=deserialize_symbol_overrides(payload.get("symbol_overrides")),
         note_columns=deserialize_note_columns(payload.get("note_columns")),
-        course_books=[CourseBook(UNASSIGNED_COURSE, documentation)],
         snapshots=snapshots,
     )
 
@@ -315,7 +328,7 @@ def _deserialize_custom_symbols(raw: dict) -> dict[str, CustomSymbolDefinition]:
 # Dokumentation
 # ---------------------------------------------------------------------------
 
-def _deserialize_documentation(raw: dict, student_ids: list[StudentId]) -> DocumentationBlock:
+def deserialize_documentation(raw: dict, student_ids: list[StudentId]) -> DocumentationBlock:
     """Liest Notenspalten, Gewichtung, Notenskala und Sessions aus *raw* zu einem ``DocumentationBlock`` zusammen.
 
     Fehlt ``grade_scale`` (Pläne vor Einführung der Skala) oder ist die ID
@@ -365,6 +378,7 @@ def _deserialize_grade_columns(raw_list: list) -> list[GradeColumn]:
             title=title or col_id,
             created_at=str(item.get("created_at") or "").strip(),
             weight=normalize_factor(item.get("weight")),
+            exam_id=str(item.get("exam_id") or "").strip(),
         ))
         seen.add(col_id)
     return columns

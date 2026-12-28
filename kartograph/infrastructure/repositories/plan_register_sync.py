@@ -1,0 +1,77 @@
+"""Überträgt Namensänderungen eines geöffneten Plans ins Register.
+
+Merkt sich je Plan, welche Namen beim Öffnen oder letzten Speichern galten, und
+gibt beim Speichern nur den Unterschied weiter (``merge_group_edit``). Ein Plan,
+an dem kein Name geändert wurde, rührt das Register nicht an.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_names import plan_names
+from kartograph.core.domain.register import PersonName, Register
+from kartograph.core.domain.student_id import StudentId
+from kartograph.core.usecases.register_usecases import NamesNotTransferredError, merge_group_edit
+from kartograph.infrastructure.repositories.register_repository import JsonRegisterRepository
+
+
+class PlanRegisterSync:
+    """Hält den Vergleichsstand der geöffneten Pläne (nur im Speicher)."""
+
+    def __init__(
+        self, registers: JsonRegisterRepository, *, on_names_not_transferred: Callable[[NamesNotTransferredError], None]
+    ) -> None:
+        """Verdrahtet Register und Meldeweg.
+
+        Args:
+            registers: Zugriff auf die Registerdatei.
+            on_names_not_transferred: Erhält Namen, die nicht übernommen wurden, weil die
+                Person inzwischen anderswo anders umbenannt wurde.
+        """
+        self._registers = registers
+        self._on_names_not_transferred = on_names_not_transferred
+        self._synced: dict[str, dict[StudentId, PersonName]] = {}
+
+    def load_register(self, plans_dir: Path) -> Register:
+        """Liest das Register zu *plans_dir* (s. ``JsonRegisterRepository.load``).
+
+        Args:
+            plans_dir: Normaler Planordner.
+        """
+        return self._registers.load(plans_dir)
+
+    def remember(self, plan: SeatingPlan) -> None:
+        """Nimmt die Namen des gerade geöffneten *plan* als Vergleichsstand.
+
+        Args:
+            plan: Frisch geladener Plan. Nur beim Öffnen aufrufen: Ein Laden für
+                die Planliste würde sonst den Stand eines offenen Plans verschieben.
+        """
+        self._synced[plan.plan_id] = plan_names(plan)
+
+    def transfer(self, plan: SeatingPlan, plans_dir: Path) -> None:
+        """Schreibt die seit dem Vergleichsstand geänderten Namen und Mitglieder ins Register.
+
+        Ohne Vergleichsstand (Plan nie geöffnet) gelten alle Namen als neu; das
+        Zusammenführen lässt gleiche unberührt.
+
+        Args:
+            plan: Zu speichernder Plan mit Lerngruppe.
+            plans_dir: Normaler Planordner.
+
+        Raises:
+            RegisterError: Die Lerngruppe gibt es nicht mehr.
+            FileServiceError: Das Register ist nicht les- oder schreibbar.
+        """
+        before, after = self._synced.get(plan.plan_id, {}), plan_names(plan)
+        if before == after:
+            return
+        _register, conflicts = self._registers.update(
+            plans_dir, lambda register: merge_group_edit(register, plan.group_id, before, after)
+        )
+        self._synced[plan.plan_id] = after
+        if conflicts:
+            self._on_names_not_transferred(NamesNotTransferredError(conflicts))

@@ -1,7 +1,8 @@
-"""JSON-basiertes Repository für Sitzplandateien (Format v4).
+"""JSON-basiertes Repository für Sitzplandateien (Formate v4 und v5).
 
-Dieselbe Schnittstelle wie ``JsonSeatingPlanRepository`` (v3), arbeitet aber
-ausschließlich mit dem v4-Domänenmodell und dem v4-Schema.
+Ein Plan mit Lerngruppe (``group_id``) wird im Format v5 gespeichert, jeder andere
+weiter in v4. Bei v5 kommen die Namen aus dem Register und gehen dorthin zurück
+(``plan_register_sync``); in der Plandatei stehen keine.
 ``last_modified`` wird beim Speichern automatisch aktualisiert.
 
 Alle Dateizugriffe laufen über ``bw_gui.files`` (Prinzip F): Plandateien werden
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Callable
+from functools import cache
 from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,7 +41,9 @@ from kartograph.core.domain.models_v4 import (
     TeacherSeat,
 )
 from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
+from kartograph.core.domain.register import Register
 from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
+from kartograph.infrastructure.repositories.plan_register_sync import PlanRegisterSync
 from kartograph.infrastructure.repositories.v4.grade_store_codec import has_legacy_session_grades
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import (
     deserialize_plan,
@@ -47,6 +51,11 @@ from kartograph.infrastructure.repositories.v4.deserializer_v4 import (
 )
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from kartograph.infrastructure.repositories.v4.snapshot_load_issue import SnapshotLoadIssue
+from kartograph.infrastructure.repositories.v5.plan_codec_v5 import (
+    PLAN_FORMAT_V5,
+    deserialize_plan_v5,
+    serialize_plan_v5,
+)
 
 
 LEGACY_GRADES_BACKUP_LABEL = "vor-notenumstellung"
@@ -56,8 +65,13 @@ def _now_iso() -> str:
     return datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _serialize(plan: SeatingPlan) -> dict:
+    """Inhalt der Plandatei: v5 für Pläne mit Lerngruppe, sonst v4."""
+    return serialize_plan_v5(plan) if plan.group_id else serialize_plan(plan)
+
+
 class JsonSeatingPlanRepositoryV4:
-    """Liest und schreibt Sitzpläne (v4) als JSON-Dateien auf der Festplatte.
+    """Liest und schreibt Sitzpläne (v4 und v5) als JSON-Dateien auf der Festplatte.
 
     Beim Speichern wird ``plan.meta.last_modified`` auf den aktuellen UTC-Zeitstempel
     gesetzt und anschließend automatisch ein Backup-Snapshot angelegt.
@@ -66,18 +80,24 @@ class JsonSeatingPlanRepositoryV4:
     ARCHIVE_DIRNAME = "ALT"
 
     def __init__(
-        self, backup: PlanBackupWriter, *, on_backup_error: Callable[[FileServiceError], None]
+        self,
+        backup: PlanBackupWriter,
+        names: PlanRegisterSync,
+        *,
+        on_backup_error: Callable[[FileServiceError], None],
     ) -> None:
         """Verdrahtet Sicherung und Fehlermeldung.
 
         Args:
             backup: Schreibt Snapshots und Originalsicherungen.
+            names: Holt und überträgt die Namen der Pläne im Format v5.
             on_backup_error: Pflicht (keine stille Voreinstellung): erhält jeden
                 Fehler eines Snapshots nach erfolgreichem Speichern. Die Plandatei
                 ist dann bereits geschrieben; die GUI meldet den Fehler in der
                 Statuszeile, das Log hält ihn fest.
         """
         self._backup = backup
+        self._names = names
         self._on_backup_error = on_backup_error
 
     def _archive_dir(self, plans_dir: Path) -> Path:
@@ -96,6 +116,15 @@ class JsonSeatingPlanRepositoryV4:
         """
         return plans_dir / self.ARCHIVE_DIRNAME
 
+    def _plans_dir_of(self, plan_path: Path) -> Path:
+        """Normaler Planordner zu *plan_path*, auch für eine archivierte Datei (dort liegt das Register).
+
+        Args:
+            plan_path: Plandatei im Planordner oder in dessen Archiv.
+        """
+        parent = plan_path.parent
+        return parent.parent if parent.name == self.ARCHIVE_DIRNAME else parent
+
     # ------------------------------------------------------------------
     # Lesen
     # ------------------------------------------------------------------
@@ -113,10 +142,20 @@ class JsonSeatingPlanRepositoryV4:
             Liste von (Pfad, Plan)-Tupeln, alphabetisch nach Dateiname sortiert.
         """
         ensure_dir(plans_dir)
+        return self._load_all(plans_dir, plans_dir)
+
+    def _load_all(self, directory: Path, plans_dir: Path) -> list[tuple[Path, SeatingPlan]]:
+        """Lädt alle lesbaren Pläne aus *directory*; das Register wird dabei höchstens einmal gelesen.
+
+        Args:
+            directory: Planordner oder Archiv; fehlt er, ist die Liste leer.
+            plans_dir: Normaler Planordner, in dem das Register liegt.
+        """
+        register = cache(lambda: self._names.load_register(plans_dir))
         plans: list[tuple[Path, SeatingPlan]] = []
-        for path in find_files(plans_dir, "*.json"):
+        for path in find_files(directory, "*.json"):
             try:
-                plans.append((path, self.load_plan(path)))
+                plans.append((path, self._read_plan(path, register)))
             except Exception:
                 continue
         return plans
@@ -137,35 +176,53 @@ class JsonSeatingPlanRepositoryV4:
             Liste von (Pfad, Plan)-Tupeln aus dem Archiv, alphabetisch nach
             Dateiname sortiert; ``[]``, wenn kein Archiv-Unterordner existiert.
         """
-        archive_dir = self._archive_dir(plans_dir)
-        plans: list[tuple[Path, SeatingPlan]] = []
-        for path in find_files(archive_dir, "*.json"):  # fehlender Ordner → []
-            try:
-                plans.append((path, self.load_plan(path)))
-            except Exception:
-                continue
-        return plans
+        return self._load_all(self._archive_dir(plans_dir), plans_dir)
 
     def load_plan(self, plan_path: Path) -> SeatingPlan:
-        """Lädt und deserialisiert einen v4-Plan aus *plan_path*.
+        """Lädt und deserialisiert einen Plan aus *plan_path*, ohne ihn zu öffnen (s. ``open_plan``).
 
         Args:
             plan_path: Pfad zur JSON-Plandatei.
 
         Returns:
-            Deserialisierter ``SeatingPlan`` (v4).
+            Deserialisierter ``SeatingPlan``; bei v5 mit den Namen aus dem Register.
 
         Raises:
             ValueError: Bei strukturellen Fehlern.
             FileServiceError: Datei fehlt, ist nicht lesbar oder kein gültiges
                 JSON (``FileParseError``); die Meldung nennt die Datei.
         """
+        return self._read_plan(plan_path, lambda: self._names.load_register(self._plans_dir_of(plan_path)))
+
+    def open_plan(self, plan_path: Path) -> SeatingPlan:
+        """Lädt einen Plan zum Bearbeiten und merkt sich seine Namen als Vergleichsstand.
+
+        Beim Speichern geht nur ins Register, was seitdem geändert wurde. Alles,
+        was einen Plan nur liest (Planliste, Umbenennen), nimmt ``load_plan``.
+
+        Args:
+            plan_path: Pfad zur JSON-Plandatei.
+
+        Returns:
+            Wie ``load_plan``; dieselben Ausnahmen.
+        """
+        plan = self.load_plan(plan_path)
+        self._names.remember(plan)
+        return plan
+
+    def _read_plan(self, plan_path: Path, register: Callable[[], Register]) -> SeatingPlan:
+        """Liest eine Plandatei im Format v4 oder v5.
+
+        Args:
+            plan_path: Pfad zur JSON-Plandatei.
+            register: Liefert das Register; nur für v5 aufgerufen.
+        """
         payload = read_json(plan_path)
-        if payload.get("format_version") != 4:
-            raise ValueError(
-                f"{plan_path.name}: format_version muss 4 sein "
-                f"(gefunden: {payload.get('format_version')!r})"
-            )
+        version = payload.get("format_version")
+        if version == PLAN_FORMAT_V5:
+            return deserialize_plan_v5(payload, register(), fallback_name=plan_path.stem)
+        if version != 4:
+            raise ValueError(f"{plan_path.name}: format_version muss 4 oder 5 sein (gefunden: {version!r})")
         return deserialize_plan(payload)
 
     def load_snapshot_load_issues(self, plan_path: Path) -> dict[str, list[SnapshotLoadIssue]]:
@@ -204,7 +261,9 @@ class JsonSeatingPlanRepositoryV4:
             plan_path: Zieldatei.
 
         Raises:
-            FileServiceError: Die Plandatei (oder die nötige Originalsicherung
+            RegisterError: Ein Name wurde geändert, aber die Lerngruppe steht nicht
+                mehr im Register. Die Plandatei bleibt dann unverändert.
+            FileServiceError: Register oder Plandatei (oder die nötige Originalsicherung
                 vor der Notenumstellung) konnte nicht geschrieben werden. Ein
                 Fehler des Snapshots danach geht an ``on_backup_error``.
         """
@@ -222,7 +281,9 @@ class JsonSeatingPlanRepositoryV4:
             Das geschriebene JSON-Dict (für den Snapshot).
         """
         plan.meta.last_modified = _now_iso()
-        payload = serialize_plan(plan)
+        payload = _serialize(plan)
+        if plan.group_id:  # zuerst das Register: ein Abbruch danach verliert keinen Namen
+            self._names.transfer(plan, self._plans_dir_of(plan_path))
         self._keep_legacy_grades_original(plan_path)
         atomic_write_json(plan_path, payload)
         return payload
@@ -263,7 +324,7 @@ class JsonSeatingPlanRepositoryV4:
             plan: Sitzplan, dessen aktueller Stand gesichert wird.
             plan_path: Pfad der zugehörigen Plandatei (bestimmt das Backup-Ziel).
         """
-        self._write_backup(plan_path, serialize_plan(plan))
+        self._write_backup(plan_path, _serialize(plan))
 
     # ------------------------------------------------------------------
     # CRUD

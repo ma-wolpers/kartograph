@@ -106,21 +106,25 @@ def plan_with_anna(anna_id: StudentId) -> SeatingPlan:
     return make_plan(students=[make_student(student_id=anna_id)])
 
 
-def make_plan_repository(backup_root, on_backup_error=None):
+def make_plan_repository(backup_root, on_backup_error=None, on_names_not_transferred=None):
     """Plan-Repository mit Sicherungen unter *backup_root* (nie im echten Datenordner).
 
     Args:
         backup_root: Sicherungsordner (in Tests unter ``tmp_path``).
         on_backup_error: Fehlerweg; Standard: Fehler laut weiterreichen, damit ein
             Test nie still an einer kaputten Sicherung vorbeiläuft.
+        on_names_not_transferred: Meldeweg für Namenskonflikte; Standard wie oben.
     """
-    from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
-    from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
+    from kartograph.infrastructure.repositories.plan_repository_factory import build_plan_repository
 
     def _raise(error):
         raise error
 
-    return JsonSeatingPlanRepositoryV4(PlanBackupWriter(backup_root), on_backup_error=on_backup_error or _raise)
+    return build_plan_repository(
+        backup_root,
+        on_backup_error=on_backup_error or _raise,
+        on_names_not_transferred=on_names_not_transferred or _raise,
+    )
 
 
 @pytest.fixture(autouse=True)

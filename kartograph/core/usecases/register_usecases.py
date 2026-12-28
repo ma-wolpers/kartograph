@@ -33,6 +33,25 @@ class NameConflict:
     rejected: PersonName
 
 
+class NamesNotTransferredError(Exception):
+    """Namen blieben im Register, wie sie waren, weil sie anderswo anders geändert wurden.
+
+    Der Ausnahmetext nennt absichtlich keine Namen: Er landet im Log.
+
+    Attributes:
+        conflicts: Die einzelnen Fälle für die Anzeige.
+    """
+
+    def __init__(self, conflicts: tuple[NameConflict, ...]) -> None:
+        """Legt die Meldung an.
+
+        Args:
+            conflicts: Nicht übernommene Umbenennungen.
+        """
+        super().__init__(f"{len(conflicts)} Umbenennung(en) nicht ins Register übernommen")
+        self.conflicts = conflicts
+
+
 def create_group(register: Register, name: str, kind: GroupKind) -> tuple[Register, LearningGroup]:
     """Legt eine leere Lerngruppe an.
 

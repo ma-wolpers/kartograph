@@ -28,6 +28,14 @@ class SeatingPlanRepository(Protocol):
         """
         ...
 
+    def open_plan(self, plan_path: Path) -> SeatingPlan:
+        """Wie ``load_plan``, aber zum Bearbeiten: Der Stand der Namen wird für das Speichern gemerkt.
+
+        Args:
+            plan_path: Pfad der zu öffnenden Plandatei.
+        """
+        ...
+
     def save_plan(self, plan: SeatingPlan, plan_path: Path) -> None:
         """Speichert *plan* unter *plan_path*.
 

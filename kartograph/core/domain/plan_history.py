@@ -24,6 +24,11 @@ class PlanHistory:
         self._open_merge_key: Hashable | None = None
 
     @property
+    def current(self) -> SeatingPlan | None:
+        """Jüngster aufgezeichneter Zustand, ``None`` ohne Verlauf (nur lesen)."""
+        return self._states[-1] if self._states else None
+
+    @property
     def can_undo(self) -> bool:
         """Ob es mehr als den Ausgangszustand gibt, also etwas rückgängig zu machen ist."""
         return len(self._states) > 1

@@ -196,6 +196,8 @@ class FakePlanRepository:
             raise FileNotFoundError(f"Plan nicht gefunden: {plan_path}")
         return self._plans[plan_path]
 
+    open_plan = load_plan
+
     def save_plan(self, plan: object, plan_path: Path) -> None:
         self._plans[plan_path] = plan
 

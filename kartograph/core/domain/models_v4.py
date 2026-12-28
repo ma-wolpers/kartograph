@@ -280,6 +280,7 @@ class GradeColumn:
     title: str
     created_at: str = ""   # ISO-8601-Datum der Erstellung
     weight: float = DEFAULT_COLUMN_WEIGHT
+    exam_id: str = ""     # Prüfung im Korrektor, aus der die Noten stammen; leer ohne
 
 
 @dataclass(slots=True)
@@ -456,10 +457,12 @@ class CourseBook:
     Attributes:
         course: Kurs, zu dem das Notenbuch gehört; je Plan höchstens einmal.
         documentation: Noten und Tagesdoku dieses Kurses.
+        grade_level: Jahrgangsstufe; bleibt nach dem Verwürfeln erhalten, ``None`` solange unbekannt.
     """
 
     course: PlanCourse
     documentation: DocumentationBlock = field(default_factory=DocumentationBlock)
+    grade_level: int | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -499,7 +502,7 @@ class SeatingSnapshot:
 
 @dataclass(slots=True)
 class SeatingPlan:
-    """Aggregat-Root eines Kartograph-Sitzplans (Format v4).
+    """Aggregat-Root eines Kartograph-Sitzplans (Dateiformate v4 und v5).
 
     Alle Mutationen erfolgen über Usecases, die eine neue Instanz
     zurückgeben (immutable-update-Muster). Direkte Zuweisung auf Felder
@@ -517,6 +520,8 @@ class SeatingPlan:
     note_columns: list[NoteColumn] = field(default_factory=list)
     course_books: list[CourseBook] = field(default_factory=list)
     snapshots: list[SeatingSnapshot] = field(default_factory=list)
+    # Lerngruppe im Register; leer bei Plänen im Format v4.
+    group_id: str = ""
 
     # --- Notenbücher -----------------------------------------------------
 

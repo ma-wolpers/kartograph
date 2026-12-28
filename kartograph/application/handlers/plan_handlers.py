@@ -7,6 +7,8 @@ from kartograph.application.app_state import AppState, InteractionMode
 from kartograph.application.handler_context import HandlerContext
 from kartograph.application.handlers._shared import _apply_plan_invariants, _course_on_open, _refresh_plan_list
 from kartograph.core.domain.list_action_history import DeletePlanAction, DuplicatePlanAction, RenamePlanAction
+from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.plan_names import plan_names
 from kartograph.core.domain.plan_selection import RectSelection
 from kartograph.core.domain.settings import resolve_plans_dir
 from kartograph.core.intents.plan_intents import (
@@ -22,6 +24,16 @@ from kartograph.core.intents.plan_intents import (
 _log = logging.getLogger("kartograph.handlers.plan")
 
 
+def _same_names(known: SeatingPlan | None, loaded: SeatingPlan) -> bool:
+    """Ob der Verlauf dieselben Namen führt wie der gerade geladene Plan.
+
+    Args:
+        known: Jüngster Zustand im Verlauf.
+        loaded: Frisch geladener Plan.
+    """
+    return known is not None and plan_names(known) == plan_names(loaded)
+
+
 def handle_open_plan(intent: OpenPlanIntent, state: AppState, ctx: HandlerContext) -> AppState:
     """Lädt den Plan aus *intent* und macht ihn zum aktuellen Plan.
 
@@ -29,6 +41,8 @@ def handle_open_plan(intent: OpenPlanIntent, state: AppState, ctx: HandlerContex
     (z. B. weil der Kurs nur kurz verlassen und wieder betreten wurde), bleibt
     dessen Undo/Redo-Verlauf erhalten statt verworfen zu werden. Bei einem
     Wechsel auf einen anderen Plan wird der Verlauf wie bisher zurückgesetzt.
+    Ebenso, wenn inzwischen anderswo ein Name geändert wurde: Ein Undo brächte
+    sonst den alten Namen ins Register zurück.
 
     Der geladene Plan durchläuft alle Plan-Invarianten (``_apply_plan_invariants``:
     keine Personendaten an leeren Tischen, Tischgruppen passend zur
@@ -44,13 +58,13 @@ def handle_open_plan(intent: OpenPlanIntent, state: AppState, ctx: HandlerContex
         ctx: Handler-Kontext (Repository, History, Plan-Verzeichnis).
     """
     try:
-        plan = ctx.plan_repository.load_plan(intent.plan_path)
+        plan = ctx.plan_repository.open_plan(intent.plan_path)
     except Exception:
         _log.exception("handle_open_plan: load failed for %s", intent.plan_path)
         return dataclasses.replace(state, status_message=f"Fehler beim Öffnen: {intent.plan_path.name}")
     _apply_plan_invariants(plan)
 
-    if ctx.history.plan_path == intent.plan_path:
+    if ctx.history.plan_path == intent.plan_path and _same_names(ctx.history.current, plan):
         can_undo = ctx.history.can_undo
         can_redo = ctx.history.can_redo
     else:

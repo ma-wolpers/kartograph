@@ -13,16 +13,16 @@ import os
 from pathlib import Path
 from typing import Callable
 
-from bw_gui.files import FileServiceError, atomic_write_json, ensure_dir
+from bw_gui.files import atomic_write_json, ensure_dir
 from bw_gui.testing.tk_root import create_tk_root
 
 from kartograph.adapters.gui.main_window import KartographMainWindow
 from kartograph.gui_module import build_window
-from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
+from kartograph.infrastructure.repositories.plan_repository_factory import build_plan_repository
 from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 
-def _raise(error: FileServiceError) -> None:
-    """Fehlerweg für Tests und Benchmarks: ein Sicherungsfehler bricht laut ab."""
+def _raise(error: Exception) -> None:
+    """Meldeweg für Tests und Benchmarks: jeder gemeldete Fehler bricht laut ab."""
     raise error
 
 
@@ -35,8 +35,8 @@ def isolated_plan_repository(workspace: Path) -> JsonSeatingPlanRepositoryV4:
     Returns:
         Repository, das Sicherungsfehler als Ausnahme weiterreicht.
     """
-    return JsonSeatingPlanRepositoryV4(
-        PlanBackupWriter(workspace / "appdata" / "Kartograph" / "backups"), on_backup_error=_raise
+    return build_plan_repository(
+        workspace / "appdata" / "Kartograph" / "backups", on_backup_error=_raise, on_names_not_transferred=_raise
     )
 
 

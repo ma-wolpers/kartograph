@@ -11,10 +11,10 @@ from kartograph.adapters.bootstrap.error_relay import ErrorRelay
 from kartograph.adapters.gui.main_window_constants import MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH
 from kartograph.application.app_controller import KartographAppController
 from kartograph.infrastructure.exporters.export_service import EXPORT_KINDS
-from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
+from kartograph.core.usecases.register_usecases import NamesNotTransferredError
+from kartograph.infrastructure.repositories.plan_repository_factory import build_plan_repository
 from kartograph.infrastructure.repositories.settings_repository import JsonSettingsRepository
 from kartograph.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
-from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,7 @@ class AppDependencies:
     controller: KartographAppController
     settings_save_errors: ErrorRelay[FileServiceError]
     backup_errors: ErrorRelay[FileServiceError]
+    register_conflicts: ErrorRelay[NamesNotTransferredError]
 
 
 def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
@@ -52,11 +53,12 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
     configure_app(APP_INFO.name, EXPORT_KINDS)
     settings_save_errors: ErrorRelay[FileServiceError] = ErrorRelay("Einstellungen speichern")
     backup_errors: ErrorRelay[FileServiceError] = ErrorRelay("Sicherung")
+    register_conflicts: ErrorRelay[NamesNotTransferredError] = ErrorRelay("Übertragen ins Register")
     data_dir = AppPaths.discover(APP_INFO.appdata_folder, start_dir=workspace_root, ensure=False).data_dir
 
     settings_repository = JsonSettingsRepository(config_path=config_path, on_save_error=settings_save_errors)
-    plan_repository = JsonSeatingPlanRepositoryV4(
-        PlanBackupWriter(data_dir / "backups"), on_backup_error=backup_errors
+    plan_repository = build_plan_repository(
+        data_dir / "backups", on_backup_error=backup_errors, on_names_not_transferred=register_conflicts
     )
 
     controller = KartographAppController(
@@ -79,4 +81,5 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
         controller=controller,
         settings_save_errors=settings_save_errors,
         backup_errors=backup_errors,
+        register_conflicts=register_conflicts,
     )

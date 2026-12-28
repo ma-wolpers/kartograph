@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from kartograph.infrastructure.repositories.v4.note_column_codec import serialize_note_columns
 from kartograph.infrastructure.repositories.v4.symbol_override_codec import serialize_symbol_overrides
-from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.models_v4 import DocumentationBlock, SeatingPlan
 from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
 from kartograph.infrastructure.repositories.v4.grade_store_codec import serialize_grade_store
 
@@ -23,8 +23,18 @@ def serialize_plan(plan: SeatingPlan) -> dict:
     Returns:
         Dict, das direkt via ``json.dumps`` gespeichert werden kann.
     """
+    # Format v4 kennt genau ein Notenbuch ohne Kurs.
+    documentation = serialize_documentation(plan.documentation_of(UNASSIGNED_COURSE))
+    return {"format_version": 4, **serialize_shared(plan), "documentation": documentation}
+
+
+def serialize_shared(plan: SeatingPlan) -> dict:
+    """Teile der Plandatei, die in Format v4 und v5 gleich aussehen (v5 entfernt daraus die Namen).
+
+    Args:
+        plan: Zu serialisierender Sitzplan.
+    """
     return {
-        "format_version": 4,
         "plan_id": plan.plan_id,
         "meta": _serialize_meta(plan),
         "classroom": _serialize_classroom(plan),
@@ -33,7 +43,6 @@ def serialize_plan(plan: SeatingPlan) -> dict:
         "custom_symbols": _serialize_custom_symbols(plan),
         "symbol_overrides": serialize_symbol_overrides(plan.symbol_overrides),
         "note_columns": serialize_note_columns(plan.note_columns),
-        "documentation": _serialize_documentation(plan),
         "snapshots": _serialize_snapshots(plan),
     }
 
@@ -145,13 +154,12 @@ def _serialize_custom_symbols(plan: SeatingPlan) -> dict:
     }
 
 
-def _serialize_documentation(plan: SeatingPlan) -> dict:
-    """Wandelt Notenspalten, Gewichtung und Sessions von *plan* in ein JSON-Dict um.
+def serialize_documentation(doc: DocumentationBlock) -> dict:
+    """Wandelt Notenspalten, Gewichtung, Noten und Sessions eines Notenbuchs in ein JSON-Dict um.
 
     Args:
-        plan: Sitzplan, dessen Dokumentation serialisiert wird.
+        doc: Noten und Tagesdoku eines Kurses.
     """
-    doc = plan.documentation_of(UNASSIGNED_COURSE)  # Format v4 kennt genau ein Notenbuch ohne Kurs
     return {
         "grade_columns": [
             {
@@ -160,6 +168,7 @@ def _serialize_documentation(plan: SeatingPlan) -> dict:
                 "title": col.title,
                 "created_at": col.created_at,
                 "weight": col.weight,
+                **({"exam_id": col.exam_id} if col.exam_id else {}),
             }
             for col in doc.grade_columns
         ],

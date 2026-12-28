@@ -39,10 +39,11 @@ def build_window(workspace_root: Path) -> KartographMainWindow:
         workspace_root: Kartograph's program folder (see the module docstring).
 
     Returns:
-        The main window with the settings-save and backup error relays bound.
+        The main window with the settings-save, backup and register-conflict relays bound.
     """
     dependencies = build_gui_dependencies(workspace_root)
     window = KartographMainWindow(controller=dependencies.controller, shell_config=dependencies.shell_config)
     dependencies.settings_save_errors.bind(window.report_settings_save_error)
     dependencies.backup_errors.bind(window.report_backup_error)
+    dependencies.register_conflicts.bind(window.report_names_not_transferred)
     return window
