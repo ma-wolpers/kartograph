@@ -323,5 +323,5 @@ class EditMixin:
         if action == ESCAPE_POP_PARENT:
             self._return_to_plan_list()
             return
-        self._ensure_list_selection(preferred_path=self.current_plan_path)
+        self._ensure_list_selection()
         self.plan_listbox.focus_set()

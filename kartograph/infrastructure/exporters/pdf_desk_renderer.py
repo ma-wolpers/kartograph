@@ -13,7 +13,6 @@ from kartograph.core.domain.models_v4 import SeatingPlan
 from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.table_groups import SeatGeometryV4
 from kartograph.core.usecases.v4.grade_usecases import compute_grade_display
-from kartograph.core.usecases.v4.symbol_usecases import summarize_latest_symbols
 from kartograph.infrastructure.exporters.pdf_font_utils import (
     build_symbol_token,
     fit_multi_line_font,
@@ -68,6 +67,7 @@ class PdfDeskRenderer:
         cell_size: float,
         export_plan: SeatingPlan,
         course: PlanCourse | None,
+        desk_symbols: dict,
         grade_mode: GradeDisplayMode,
         visible_symbols: set[str] | None,
         include_color_markers: bool,
@@ -92,7 +92,8 @@ class PdfDeskRenderer:
             center: Mittelpunkt in PDF-Koordinaten.
             cell_size: Zellenbreite in Punkten (beeinflusst Schriftgröße).
             export_plan: Plan (für Notenberechnung).
-            course: Kurs, dessen Noten und Symbole gedruckt werden; ``None`` druckt keine.
+            course: Kurs, dessen Noten gedruckt werden; ``None`` druckt keine.
+            desk_symbols: Symbole am Tisch je Person (``desk_symbols_by_student``).
             grade_mode: Notenanzeige-Modus (``grade_display_mode.GRADE_DISPLAY_MODES``).
             visible_symbols: Sichtbare Symbole; None = alle.
             include_color_markers: Farbpunkte zeichnen.
@@ -167,9 +168,9 @@ class PdfDeskRenderer:
             c.setFillColor(colors.black)
             c.setStrokeColor(colors.black)
 
-        effective_symbols = summarize_latest_symbols(export_plan, course, student.student_id)
-        source_symbols = effective_symbols if effective_symbols else student.diagnostic.symbols
-        symbol_entries = ordered_symbol_counts(list(self._symbols_by_key), source_symbols, visible_symbols)
+        symbol_entries = ordered_symbol_counts(
+            list(self._symbols_by_key), desk_symbols.get(student.student_id, {}), visible_symbols
+        )
         lines: list[str] = []
         line_tokens: list[str] = []
         used_slots = 0

@@ -10,11 +10,13 @@ als einzige, reine Funktion.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Protocol
 
 from kartograph.application.app_state import PlanListEntry
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.usecases.course_usecases import sorted_courses
 
 
 class _PlanRepository(Protocol):
@@ -40,19 +42,22 @@ def build_plan_list(
             aufgenommen werden.
 
     Returns:
-        Normale Pläne zuerst (Repository-Sortierung), danach — falls
-        *include_archived* — archivierte Pläne (dieselbe Sortierung,
-        ``is_archived=True``).
+        Normale Pläne zuerst (Repository-Sortierung), je Lerngruppe eine Zeile und
+        darunter ihre Kurse (``sorted_courses``). Danach, falls *include_archived*,
+        archivierte Pläne ohne ihre Kurse, weil man sie nur wiederherstellen kann.
     """
-    entries = [
-        PlanListEntry(path=p, name=plan.meta.name, student_count=len(plan.classroom.students))
-        for p, plan in plan_repository.list_plans(plans_dir)
-    ]
+    entries: list[PlanListEntry] = []
+    for path, plan in plan_repository.list_plans(plans_dir):
+        group_row = _group_row(path, plan)
+        entries += [group_row, *(replace(group_row, course=course) for course in sorted_courses(plan))]
     if include_archived:
         entries += [
-            PlanListEntry(
-                path=p, name=plan.meta.name, student_count=len(plan.classroom.students), is_archived=True
-            )
-            for p, plan in plan_repository.list_archived_plans(plans_dir)
+            replace(_group_row(path, plan), is_archived=True)
+            for path, plan in plan_repository.list_archived_plans(plans_dir)
         ]
     return entries
+
+
+def _group_row(path: Path, plan: SeatingPlan) -> PlanListEntry:
+    """Zeile der Lerngruppe von *plan*."""
+    return PlanListEntry(path=path, name=plan.meta.name, student_count=len(plan.classroom.students))

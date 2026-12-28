@@ -210,7 +210,7 @@ class SubmissionsMixin:
         self._submission_viewer = open_viewer_window(
             self,
             archive,
-            title=f"Abgaben {date} – {self.current_plan.meta.name}",
+            title=f"Abgaben {date} – {self.current_plan.title_for(self.active_course)}",
             folders=[f for f, sid in assigned.items() if not (keep_existing and sid in existing)],
             labels={f: students[sid].display_name() for f, sid in assigned.items()},
             initial={f: existing[sid] for f, sid in assigned.items() if keep_existing and sid in existing},

@@ -36,9 +36,10 @@ class ColumnCsvExportMixin:
         if plan is None or not self._doc_axis.has(column_key):
             return False
         column_title = self._doc_column_label(column_key)
+        course = self.active_course if self._doc_axis.area_of(column_key).needs_course else None
         output = filedialog.asksaveasfilename(
             parent=self, defaultextension=".csv", filetypes=[("CSV", "*.csv")],
-            initialfile=f"{plan.meta.name} – {column_title}.csv",
+            initialfile=f"{plan.title_for(course)} – {column_title}.csv",
         )
         if not output:
             return False

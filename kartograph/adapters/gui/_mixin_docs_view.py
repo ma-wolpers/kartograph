@@ -7,7 +7,6 @@ heutige Datumsauswahl.
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Mapping
 
 from kartograph.adapters.gui.docs_cell_editing import CellEditTarget, cell_text
@@ -33,7 +32,6 @@ from kartograph.core.domain.submission_status import SubmissionStatus
 from kartograph.core.domain.symbol_catalog import symbol_level
 from kartograph.core.intents.navigation_intents import ClearSelectionIntent
 from kartograph.core.intents.session_intents import GoToTodayIntent
-from bw_gui.runtime import listbox_selection
 
 
 def _resolve_doc_student_index_for_cell(
@@ -76,36 +74,12 @@ def _resolve_grid_cell_for_doc_index(
 class DocsViewMixin:
     """Mixin: Ansichtswechsel, Dokumentations-Text-Helfer und Dokumentations-Sortierung."""
 
-    def _ensure_list_selection(self, preferred_path: Path | None = None) -> None:
-        """Stellt sicher, dass in der Planliste eine Zeile ausgewählt ist.
-
-        Args:
-            preferred_path: Pfad, der bevorzugt ausgewählt werden soll. Wenn ``None``,
-                wird die aktuelle Auswahl beibehalten oder auf Index 0 zurückgefallen.
-        """
-        if not self._plan_index:
-            return
-
-        desired_index = 0
-        if preferred_path is not None:
-            for idx, entry in enumerate(self._plan_index):
-                if entry.path == preferred_path:
-                    desired_index = idx
-                    break
-        elif self.plan_listbox.curselection():
-            desired_index = int(self.plan_listbox.curselection()[0])
-
-        desired_index = max(0, min(desired_index, len(self._plan_index) - 1))
-        listbox_selection.set(self.plan_listbox, [desired_index])
-        self.plan_listbox.activate(desired_index)
-        self.plan_listbox.see(desired_index)
-
     def show_plan_list_view(self) -> None:
         """Wechselt zur Planlisten-Ansicht und gibt der Listbox den Fokus."""
         self._close_tablegroup_overlay()
         self.editor_view.pack_forget()
         self.list_view.pack(fill="both", expand=True)
-        self._ensure_list_selection(preferred_path=self.current_plan_path)
+        self._ensure_list_selection()
         self.plan_listbox.focus_set()
 
     def _return_to_plan_list(self) -> None:

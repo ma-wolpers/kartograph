@@ -15,7 +15,7 @@ from kartograph.core.domain.plan_names import plan_names
 from kartograph.core.domain.register import PersonName, Register
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.usecases.register_usecases import NamesNotTransferredError, merge_group_edit
-from kartograph.infrastructure.repositories.register_repository import JsonRegisterRepository
+from kartograph.infrastructure.repositories.register_repository import JsonRegisterRepository, ResultT
 
 
 class PlanRegisterSync:
@@ -34,6 +34,15 @@ class PlanRegisterSync:
         self._registers = registers
         self._on_names_not_transferred = on_names_not_transferred
         self._synced: dict[str, dict[StudentId, PersonName]] = {}
+
+    def update_register(self, plans_dir: Path, change: Callable[[Register], tuple[Register, ResultT]]) -> ResultT:
+        """Ändert das Register und liefert das Ergebnis (s. ``JsonRegisterRepository.update``).
+
+        Args:
+            plans_dir: Normaler Planordner.
+            change: Reine Änderung aus ``register_usecases``.
+        """
+        return self._registers.update(plans_dir, change)[1]
 
     def load_register(self, plans_dir: Path) -> Register:
         """Liest das Register zu *plans_dir* (s. ``JsonRegisterRepository.load``).

@@ -21,6 +21,7 @@ from typing import Literal, get_args
 from kartograph.core.domain.grade_scale import DEFAULT_SCALE_ID
 from kartograph.core.domain.note_column_kinds import NoteValueKind
 from kartograph.core.domain.plan_course import PlanCourse
+from kartograph.core.domain.register import PersonName
 from kartograph.core.domain.student_id import StudentId
 
 GradeCategory = Literal["schriftlich", "sonstig"]
@@ -522,6 +523,8 @@ class SeatingPlan:
     snapshots: list[SeatingSnapshot] = field(default_factory=list)
     # Lerngruppe im Register; leer bei Plänen im Format v4.
     group_id: str = ""
+    # Mitglieder der Lerngruppe ohne Tisch; steht nur im Register, nicht in der Plandatei.
+    members_without_seat: dict[StudentId, PersonName] = field(default_factory=dict)
 
     # --- Notenbücher -----------------------------------------------------
 
@@ -558,6 +561,17 @@ class SeatingPlan:
             course: Gewählter Kurs oder ``None``.
         """
         return DocumentationBlock() if course is None else self.documentation_of(course)
+
+    def title_for(self, course: PlanCourse | None) -> str:
+        """Titel für Exporte und Fenster: mit Kurs, wenn dessen Noten oder Tagesdoku darin stehen.
+
+        Args:
+            course: Betroffener Kurs; ``None``, wenn nur Angaben der Lerngruppe vorkommen.
+
+        Returns:
+            Kursschlüssel wie ``Mat gr6 26-2``, sonst der Name der Lerngruppe.
+        """
+        return str(course.key(self.meta.name)) if course is not None and course.is_assigned else self.meta.name
 
     # --- Convenience-Shortcuts auf Classroom-Methoden --------------------
 

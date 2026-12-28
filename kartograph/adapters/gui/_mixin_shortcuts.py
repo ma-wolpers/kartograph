@@ -52,6 +52,9 @@ class ShortcutMixin:
             UiIntent.DELETE_SELECTED_PLAN: lambda: self.delete_selected_plan_dialog(),
             UiIntent.DUPLICATE_SELECTED_PLAN: lambda: self.duplicate_selected_plan_dialog(),
             UiIntent.ARCHIVE_SELECTED_PLAN: lambda: self.archive_or_restore_selected_plan_dialog(),
+            UiIntent.NEW_COURSE: lambda: self.new_course_dialog(),
+            UiIntent.REMOVE_COURSE: lambda: self.remove_course_dialog(),
+            UiIntent.UNSEATED_MEMBERS: lambda: self.unseated_members_dialog(),
             UiIntent.OPEN_SETTINGS: lambda: self.open_settings_dialog(),
             UiIntent.DELETE_DESK: lambda: self.delete_selected_desk(),
             UiIntent.SET_TEACHER_DESK: lambda: self.set_selected_as_teacher_desk(),
@@ -186,7 +189,7 @@ class ShortcutMixin:
             return None
         if intent in DOCS_INTENT_AREAS:
             docs_area = DOCS_INTENT_AREAS[intent]
-            if not self._shortcut_scope_allows("docs") or (docs_area is not None and self._report_hidden_area(docs_area)):
+            if not self._shortcut_scope_allows("docs") or (docs_area is not None and self._report_blocked_area(docs_area)):
                 self._record_laufkern_intent_dispatch(intent, success=False)
                 return None
 

@@ -91,10 +91,13 @@ class MenuMixin:
     def _menu_items_file(self):
         """Liefert die Menüeinträge für das Datei-Menü."""
         return (
-            SharedMenuItem(type="command", label=self._menu_label("Neu", UiIntent.NEW_PLAN), command=lambda: self._handle_intent(UiIntent.NEW_PLAN)),
-            SharedMenuItem(type="command", label=self._menu_label("Plan umbenennen", UiIntent.RENAME_SELECTED_PLAN), command=lambda: self._handle_intent(UiIntent.RENAME_SELECTED_PLAN)),
-            SharedMenuItem(type="command", label=self._menu_label("Plan löschen", UiIntent.GLOBAL_DELETE), command=lambda: self._handle_intent(UiIntent.DELETE_SELECTED_PLAN)),
-            SharedMenuItem(type="command", label=self._menu_label("Plan duplizieren", UiIntent.DUPLICATE_SELECTED_PLAN), command=lambda: self._handle_intent(UiIntent.DUPLICATE_SELECTED_PLAN)),
+            SharedMenuItem(type="command", label=self._menu_label("Neue Lerngruppe", UiIntent.NEW_PLAN), command=lambda: self._handle_intent(UiIntent.NEW_PLAN)),
+            SharedMenuItem(type="command", label=self._menu_label("Lerngruppe umbenennen", UiIntent.RENAME_SELECTED_PLAN), command=lambda: self._handle_intent(UiIntent.RENAME_SELECTED_PLAN)),
+            SharedMenuItem(type="command", label=self._menu_label("Lerngruppe löschen", UiIntent.GLOBAL_DELETE), command=lambda: self._handle_intent(UiIntent.DELETE_SELECTED_PLAN)),
+            SharedMenuItem(type="command", label=self._menu_label("Lerngruppe duplizieren", UiIntent.DUPLICATE_SELECTED_PLAN), command=lambda: self._handle_intent(UiIntent.DUPLICATE_SELECTED_PLAN)),
+            SharedMenuItem(type="separator"),
+            SharedMenuItem(type="command", label="Neuer Kurs …", command=lambda: self._handle_intent(UiIntent.NEW_COURSE)),
+            SharedMenuItem(type="command", label="Kurs entfernen …", command=lambda: self._handle_intent(UiIntent.REMOVE_COURSE)),
             self._grade_scale_menu_item(),
             SharedMenuItem(type="separator"),
             SharedMenuItem(type="command", label=self._menu_label("Export PDF", UiIntent.EXPORT_PDF), command=lambda: self._handle_intent(UiIntent.EXPORT_PDF)),
@@ -110,10 +113,10 @@ class MenuMixin:
 
         Wird bei jedem Öffnen des Datei-Menüs neu gebaut (``items_provider``),
         der Radio-Zustand folgt daher automatisch Planwechseln und Undo.
-        Ohne geöffneten Plan erscheint nur ein deaktivierter Hinweis.
+        Ohne gewählten Kurs erscheint nur ein deaktivierter Hinweis.
         """
-        if not self.current_plan:
-            return SharedMenuItem(type="disabled", label="Notenskala (kein Plan geöffnet)")
+        if not self.current_plan or self.active_course is None:
+            return SharedMenuItem(type="disabled", label="Notenskala (kein Kurs gewählt)")
         current = self.active_documentation.grade_scale
         return SharedMenuItem(
             type="submenu",
@@ -130,7 +133,7 @@ class MenuMixin:
         )
 
     def _set_grade_scale(self, scale_id: str) -> None:
-        """Stellt die Notenskala des Plans um; warnt vorher, wenn schon Noten eingetragen sind.
+        """Stellt die Notenskala des gewählten Kurses um; warnt vorher, wenn schon Noten eingetragen sind.
 
         Ohne eingetragene Noten wird direkt umgeschaltet. Sonst erst nach
         Bestätigung — die Umrechnung selbst (``set_grade_scale``) ist
@@ -148,7 +151,7 @@ class MenuMixin:
         grade_count = count_grades(self.current_plan, self.active_course)
         if grade_count and not messagebox.askyesno(
             "Notenskala wechseln",
-            f"In diesem Plan sind bereits {grade_count} Noten eingetragen.\n\n"
+            f"In diesem Kurs sind bereits {grade_count} Noten eingetragen.\n\n"
             f"Beim Wechsel zu „{target.label}“ werden alle Werte umgerechnet "
             "(z. B. 3,2 → 7 Punkte, 3,15 → 7,5 Punkte).\n"
             "Mit Strg+Z lässt sich der Wechsel rückgängig machen.\n\nFortfahren?",
@@ -170,6 +173,7 @@ class MenuMixin:
             SharedMenuItem(type="command", label=self._menu_label("Einfügen", UiIntent.PASTE), command=lambda: self._handle_intent(UiIntent.PASTE)),
             SharedMenuItem(type="separator"),
             self._permanent_absence_menu_item(),
+            SharedMenuItem(type="command", label="Personen ohne Platz …", command=lambda: self._handle_intent(UiIntent.UNSEATED_MEMBERS)),
         )
 
     def _permanent_absence_menu_item(self):

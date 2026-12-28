@@ -12,16 +12,13 @@ from kartograph.application.app_state import AppState, PlanListEntry
 from kartograph.application.handler_context import HandlerContext
 from kartograph.application.plan_listing import build_plan_list
 from kartograph.core.domain.models_v4 import SeatingPlan
-from kartograph.core.domain.plan_course import UNASSIGNED_COURSE, PlanCourse
+from kartograph.core.domain.plan_course import NO_COURSE_MESSAGE, UNASSIGNED_COURSE, PlanCourse
 from kartograph.core.domain.settings import resolve_plans_dir
 from kartograph.core.usecases.v4.color_usecases import drop_abandoned_palette_entries
 from kartograph.core.usecases.v4.student_usecases import drop_unnamed_desk_data
 from kartograph.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
 
 IntentT = TypeVar("IntentT")
-
-NO_COURSE_MESSAGE = "Erst einen Kurs wählen"
-"""Hinweis, wenn Noten oder Tagesdoku ohne gewählten Kurs geändert werden sollen."""
 
 
 def requires_open_plan(
@@ -72,16 +69,32 @@ def requires_course(
     return guarded
 
 
-def _course_on_open(plan: SeatingPlan) -> PlanCourse | None:
+def _course_on_open(plan: SeatingPlan, wanted: PlanCourse | None = None) -> PlanCourse | None:
     """Kurs, der nach dem Öffnen eines Plans gewählt ist.
 
     Args:
         plan: Gerade geöffneter Plan.
+        wanted: Beim Öffnen gewünschter Kurs.
 
     Returns:
-        Das eine Notenbuch eines Plans im Format v4, sonst ``None`` (nur Sitzplan).
+        *wanted*, wenn der Plan ihn führt; sonst das eine Notenbuch eines Plans
+        im Format v4 oder ``None`` (nur Sitzplan).
     """
+    if wanted is not None and plan.has_course(wanted):
+        return wanted
     return UNASSIGNED_COURSE if plan.has_course(UNASSIGNED_COURSE) else None
+
+
+def _with_course(state: AppState, course: PlanCourse | None) -> AppState:
+    """Wechselt den gewählten Kurs; Datums- und Spaltenauswahl gehören zum alten und entfallen.
+
+    Args:
+        state: Bisheriger AppState.
+        course: Neuer Kurs, den der Plan führt, oder ``None``.
+    """
+    if course == state.active_course:
+        return state
+    return dataclasses.replace(state, active_course=course, doc_selected_date=None, doc_selected_column_id=None)
 
 
 def _record_and_save(

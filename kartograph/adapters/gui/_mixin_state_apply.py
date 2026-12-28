@@ -7,14 +7,16 @@ unverändert."""
 
 from __future__ import annotations
 
+from pathlib import Path
 
 from kartograph.adapters.gui.main_window_constants import LIST_ACTIVE, GRID_SELECTED, NAME_EDITING
 from kartograph.adapters.gui.ui_theme import normalize_theme_key
 from kartograph.application.app_state import AppState, EditorSurface, InteractionMode, PlanListEntry
 from kartograph.core.domain.data_view_areas import shown_areas
 from kartograph.core.domain.models_v4 import DocumentationBlock
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.settings import resolve_plans_dir
-from bw_gui.runtime import BwBaseWindow
+from bw_gui.runtime import BwBaseWindow, listbox_selection
 
 
 class StateApplyMixin:
@@ -66,6 +68,7 @@ class StateApplyMixin:
         """
         old_plan = self.current_plan
         old_plan_path = self.current_plan_path
+        old_course = self.active_course
         old_selection = self.selection
         # Nur Auswahl/Status geändert? Dann bleiben Tische, Doku-Modell und Details stehen.
         content_same = self._controller.content_version == self._applied_content_version
@@ -113,14 +116,13 @@ class StateApplyMixin:
         editor_surface_changed = new_editor_surface != self._editor_surface
         self._editor_surface = new_editor_surface
 
-        if state.current_plan is not None:
-            self.plan_name_var.set(f"Plan: {state.current_plan.meta.name}")
-        elif old_plan is not None:
-            self.plan_name_var.set("")
+        if not content_same:
+            self._sync_course_bar()
 
         # Planliste nur bei geänderter Liste oder anderem Plan neu befüllen (nicht bei jedem Dispatch).
         if state.plan_list is not None and (state.plan_list is not self._applied_plan_list or old_plan_path != self.current_plan_path):
-            self._apply_plan_list(state.plan_list)
+            open_row = (self.current_plan_path, self.active_course) if self.current_plan_path else (old_plan_path, old_course)
+            self._apply_plan_list(state.plan_list, preferred_row=open_row if open_row[0] else None)
             self._applied_plan_list = state.plan_list
 
         # View transition
@@ -168,18 +170,33 @@ class StateApplyMixin:
         self.current_plan = plan
         self._controller.replace_plan_in_state(plan)
 
-    def _apply_plan_list(self, plan_list: list[PlanListEntry]) -> None:
-        """Aktualisiert die interne Planliste und die Listbox aus einem PlanListEntry-Array.
+    def _apply_plan_list(
+        self, plan_list: list[PlanListEntry], preferred_row: tuple[Path, PlanCourse | None] | None = None
+    ) -> None:
+        """Füllt Listbox und Zeilenindex aus *plan_list*; Kurse stehen eingerückt unter ihrer Lerngruppe.
 
         Args:
             plan_list: Aktuelle Liste der Plan-Einträge aus dem AppState.
+            preferred_row: Zu markierende Zeile (Plandatei und Kurs), z. B. die gerade
+                verlassene; ``None`` behält die bisher markierte.
         """
-        from bw_gui.runtime import ui as _ui
+        if preferred_row is None and (marked := self._marked_plan_list_entry()) is not None:
+            preferred_row = (marked.path, marked.course)
         self._plan_index = list(plan_list)
         if not hasattr(self, "plan_listbox"):
             return
-        self.plan_listbox.delete(0, _ui.END)
+        kept_index = self.plan_listbox.curselection()
+        self.plan_listbox.delete(0, "end")
         for entry in self._plan_index:
-            display_name = f"({entry.name})" if entry.is_archived else entry.name
-            self.plan_listbox.insert(_ui.END, f"{display_name}  |  {entry.student_count} Schülertische")
-        self._ensure_list_selection(preferred_path=self.current_plan_path)
+            self.plan_listbox.insert("end", _plan_list_text(entry))
+        self._show_list_hint()
+        listbox_selection.set(self.plan_listbox, kept_index)
+        self._ensure_list_selection(preferred_row)
+
+
+def _plan_list_text(entry: PlanListEntry) -> str:
+    """Anzeigetext einer Zeile: Kurs eingerückt, sonst Lerngruppe mit Tischzahl (archivierte in Klammern)."""
+    if entry.course is not None:
+        return f"        {entry.course.label()}"
+    name = f"({entry.name})" if entry.is_archived else entry.name
+    return f"{name}  |  {entry.student_count} Schülertische"

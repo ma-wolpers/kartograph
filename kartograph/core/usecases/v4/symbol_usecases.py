@@ -131,41 +131,11 @@ def apply_symbol_strength_in_place(
         session.entries.pop(student_id, None)
 
 
-def summarize_latest_symbols(plan: SeatingPlan, course: PlanCourse | None, student_id: StudentId) -> dict[str, int]:
-    """Gibt die jeweils neuesten Symbol-Stärken eines Schülers zurück.
-
-    Iteriert alle Sessions chronologisch; spätere Einträge überschreiben
-    frühere Werte für dasselbe Symbol.
-
-    Args:
-        plan: Plan, aus dem gelesen wird.
-        course: Kurs, dessen Notenbuch gelesen wird; ``None`` (kein Kurs gewählt) heißt leer.
-        student_id: ID des Schülers.
-
-    Returns:
-        Dict von Symbolname → neueste Stärke (1–3). Leer, wenn keine Einträge.
-    """
-    student = plan.classroom.student_by_id(student_id)
-    if student is None or not student.is_named():
-        return {}
-
-    summary: dict[str, int] = {}
-    for session in sorted(plan.documentation_or_empty(course).sessions, key=lambda s: s.date):
-        entry = session.entry_for(student_id)
-        if entry is not None:
-            summary.update(entry.symbols)
-    return summary
-
-
 def summarize_latest_symbols_by_student(plan: SeatingPlan, course: PlanCourse | None) -> dict[StudentId, dict[str, int]]:
-    """Berechnet für alle Schüler gleichzeitig die jeweils neuesten Symbol-Stärken.
+    """Neueste Symbolstärken je Person in der Tagesdoku eines Kurses (spätere Tage überschreiben frühere).
 
-    Iteriert alle Sessions genau einmal in Datumsreihenfolge, statt (wie ein
-    naiver pro-Schüler-Aufruf von :func:`summarize_latest_symbols` es täte)
-    für jeden Schüler erneut zu sortieren und zu scannen. Für Hot Paths, die
-    die Zusammenfassung mehrerer/aller Schüler gleichzeitig brauchen
-    (Doku-Tabelle, Raster-Redraw) — Einzelabfragen bleiben bei
-    :func:`summarize_latest_symbols`.
+    Für Anzeigen des Kurses (Zusammenfassungsspalte). Was am Tisch steht, gilt für
+    alle Kurse und kommt aus ``desk_symbols_by_student``.
 
     Args:
         plan: Plan, aus dem gelesen wird.
@@ -182,3 +152,43 @@ def summarize_latest_symbols_by_student(plan: SeatingPlan, course: PlanCourse | 
                 continue
             summaries.setdefault(student_id, {}).update(entry.symbols)
     return summaries
+
+
+def desk_symbols_by_student(plan: SeatingPlan) -> dict[StudentId, dict[str, int]]:
+    """Symbole, die am Tisch stehen (Raster, PDF), je Person und unabhängig vom gewählten Kurs.
+
+    Diagnosesymbole gelten für die ganze Lerngruppe, eingetragen werden sie aber in
+    der Tagesdoku eines Kurses. Je Symbol zählt deshalb der jüngste Tag über alle
+    Kurse. Stehen an diesem Tag in zwei Kursen verschiedene Stärken, entscheidet das
+    Diagnoseprofil, weil es bei jedem Umschalten mitgeführt wird. Was nur im Profil
+    steht (z. B. weil der Kurs mit dem Eintrag entfernt wurde), gilt weiter.
+
+    Args:
+        plan: Plan der Lerngruppe.
+
+    Returns:
+        Person → (Symbolname → Stärke); ohne Symbole fehlt die Person.
+    """
+    newest: dict[StudentId, dict[str, tuple[str, set[int]]]] = {}
+    for book in plan.course_books:
+        for session in book.documentation.sessions:
+            for student_id, entry in session.entries.items():
+                for symbol, strength in entry.symbols.items():
+                    per_symbol = newest.setdefault(student_id, {})
+                    date, strengths = per_symbol.get(symbol, ("", set()))
+                    if session.date > date:
+                        per_symbol[symbol] = (session.date, {strength})
+                    elif session.date == date:
+                        strengths.add(strength)
+
+    result: dict[StudentId, dict[str, int]] = {}
+    for student in plan.classroom.students:
+        profile = student.diagnostic.symbols
+        documented = {
+            symbol: profile.get(symbol, max(strengths)) if len(strengths) > 1 else next(iter(strengths))
+            for symbol, (_date, strengths) in newest.get(student.student_id, {}).items()
+        }
+        symbols = {**profile, **documented}
+        if symbols and student.is_named():
+            result[student.student_id] = symbols
+    return result

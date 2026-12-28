@@ -81,6 +81,8 @@ def deserialize_plan_v5(payload: dict, register: Register, *, fallback_name: str
         student.first_name_official, student.last_name, student.nickname = name.first_name, name.last_name, name.nickname
 
     student_ids = [student.student_id for student in plan.classroom.students]
+    if group is not None:
+        plan.members_without_seat = {m: register.persons[m] for m in group.member_ids if m not in student_ids}
     plan.course_books = [_deserialize_course_book(raw, student_ids) for raw in payload.get("course_books") or []]
     if len({book.course for book in plan.course_books}) != len(plan.course_books):
         raise ValueError("Der Plan enthält zwei Notenbücher für denselben Kurs.")

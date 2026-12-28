@@ -36,6 +36,7 @@ _ICON_FILE_BY_KEY: dict[str, str] = {
     "zoom_out": "tb_zoom_out.png",
     "zoom_in": "tb_zoom_in.png",
     "docs_column_add": "tb_add_column.png",
+    "new_course": "tb_add_column.png",
     "docs_column_rename": "tb_rename_plan.png",
     "docs_column_delete": "tb_delete.png",
     "docs_column_csv": "tb_export_namenfit_csv.png",

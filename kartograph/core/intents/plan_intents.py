@@ -3,19 +3,25 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from kartograph.core.domain.plan_course import PlanCourse
+from kartograph.core.domain.register import GroupKind
 from kartograph.core.intents.base import Intent
 
 
 @dataclass(frozen=True)
 class OpenPlanIntent(Intent):
-    """Öffnet den Sitzplan unter *plan_path* und macht ihn zum aktuellen Plan."""
+    """Öffnet den Sitzplan unter *plan_path* und macht ihn zum aktuellen Plan.
+
+    *course* wählt gleich ein Notenbuch; ``None`` zeigt nur den Sitzplan.
+    """
 
     plan_path: Path
+    course: PlanCourse | None = None
 
 
 @dataclass(frozen=True)
 class CreatePlanIntent(Intent):
-    """Legt einen neuen, leeren Sitzplan mit Anzeigename *name* an und öffnet ihn.
+    """Legt die Lerngruppe *name* (Klasse oder Kursgruppe) mit leerem Sitzplan an und öffnet ihn.
 
     *overwrite* ersetzt eine vorhandene Plandatei gleichen Namens; die GUI setzt
     es nur nach ausdrücklicher Rückfrage.
@@ -23,6 +29,7 @@ class CreatePlanIntent(Intent):
 
     name: str
     overwrite: bool = False
+    kind: GroupKind = GroupKind.CLASS
 
 
 @dataclass(frozen=True)

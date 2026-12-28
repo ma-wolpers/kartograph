@@ -115,7 +115,7 @@ class GridRenderMixin:
         geometry_by_coord = {(g.x, g.y): g for g in geometries if not g.is_teacher}
         self._draw_desk_cells(
             start_x, end_x, start_y, end_y, theme, viewport, geometry_by_coord, self._grid_font_size_cache_value,
-            self.active_documentation.session_for_date(today), derived.latest_symbols, derived.grade_display,
+            self.active_documentation.session_for_date(today), derived.desk_symbols, derived.grade_display,
         )
 
     def _draw_desk_cells(
@@ -126,7 +126,7 @@ class GridRenderMixin:
         geometry_by_coord: dict,
         student_name_font_size: int,
         today_session,
-        latest_symbols_by_student: dict,
+        desk_symbols_by_student: dict,
         overall_grade_by_student: dict,
     ) -> None:
         """Zeichnet alle leeren Rasterzellen sowie Lehrer- und Schülertische.
@@ -141,7 +141,7 @@ class GridRenderMixin:
             geometry_by_coord: Sitzgeometrien je (x, y)-Koordinate.
             student_name_font_size: Einheitliche Schriftgröße für Schülernamen.
             today_session: Einmalig vorberechnete heutige Session (oder None).
-            latest_symbols_by_student: Einmalig vorberechnete neueste Symbole je Schüler.
+            desk_symbols_by_student: Einmalig vorberechnete Symbole am Tisch je Schüler.
             overall_grade_by_student: Einmalig vorberechnete Gesamtnoten-Anzeige je Schüler.
         """
         left, top, right, bottom = viewport
@@ -210,7 +210,7 @@ class GridRenderMixin:
             center_px = geometry.center_x * self.cell_size
             self._draw_student_desk_content(
                 student, center_px, min_px, min_py, theme, student_name_font_size,
-                today_session, latest_symbols_by_student, overall_grade_by_student,
+                today_session, desk_symbols_by_student, overall_grade_by_student,
             )
 
     def _draw_selection_indicators(

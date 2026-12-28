@@ -14,6 +14,7 @@ from bw_gui.files import FileServiceError
 
 from kartograph.adapters.bootstrap.error_relay import ErrorRelay
 
+from kartograph.core.domain.register import RegisterError
 from kartograph.infrastructure.repositories.settings_repository import JsonSettingsRepository
 from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
@@ -79,9 +80,16 @@ class TestPlanFile:
         assert (tmp_path / "neu").is_dir()
 
 
+def _old_plan(repo, plans_dir, name):
+    """Legt eine Plandatei im alten Format v4 (ohne Lerngruppe) an."""
+    path = plans_dir / f"{name.lower().replace(' ', '-')}.json"
+    repo.save_plan(make_plan(name=name), path)
+    return path, repo.load_plan(path)
+
+
 class TestRename:
     def test_rename_moves_content_with_new_name_and_backs_up_under_new_stem(self, repo, tmp_path):
-        source, _plan = repo.create_new_plan(tmp_path / "plans", "Alt")
+        source, _plan = _old_plan(repo, tmp_path / "plans", "Alt")
         target, plan = repo.rename_plan(source, "Neu")
         assert target == tmp_path / "plans" / "neu.json"
         assert not source.exists()
@@ -90,23 +98,23 @@ class TestRename:
         assert list((tmp_path / "backups" / "neu").glob("*.json"))
 
     def test_rename_refuses_existing_target_and_leaves_both(self, repo, tmp_path):
-        source, _ = repo.create_new_plan(tmp_path / "plans", "Alt")
-        other, _ = repo.create_new_plan(tmp_path / "plans", "Neu")
+        source, _ = _old_plan(repo, tmp_path / "plans", "Alt")
+        other, _ = _old_plan(repo, tmp_path / "plans", "Neu")
         before = (source.read_bytes(), other.read_bytes())
         with pytest.raises(FileExistsError):
             repo.rename_plan(source, "Neu")
         assert (source.read_bytes(), other.read_bytes()) == before
 
     def test_rename_with_overwrite_replaces_target(self, repo, tmp_path):
-        source, _ = repo.create_new_plan(tmp_path / "plans", "Alt")
-        other, _ = repo.create_new_plan(tmp_path / "plans", "Neu")
+        source, _ = _old_plan(repo, tmp_path / "plans", "Alt")
+        other, _ = _old_plan(repo, tmp_path / "plans", "Neu")
         target, _ = repo.rename_plan(source, "Neu", overwrite=True)
         assert target == other
         assert not source.exists()
         assert json.loads(target.read_text(encoding="utf-8"))["meta"]["name"] == "Neu"
 
     def test_rename_to_same_file_saves_in_place(self, repo, tmp_path):
-        source, _ = repo.create_new_plan(tmp_path / "plans", "Alt")
+        source, _ = _old_plan(repo, tmp_path / "plans", "Alt")
         target, plan = repo.rename_plan(source, "ALT")
         assert target == source
         assert json.loads(source.read_text(encoding="utf-8"))["meta"]["name"] == "ALT"
@@ -125,7 +133,7 @@ class TestDeleteArchive:
     def test_archive_and_restore_refuse_existing_target(self, repo, tmp_path):
         path, _ = repo.create_new_plan(tmp_path / "plans", "P")
         archived = repo.archive_plan(path)
-        repo.create_new_plan(tmp_path / "plans", "P")
+        _old_plan(repo, tmp_path / "plans", "P")
         with pytest.raises(FileExistsError):
             repo.restore_plan(archived)
         assert archived.exists()
@@ -186,8 +194,8 @@ class TestVisibleFailures:
         assert not repo.new_plan_name_taken(plans, "Klasse 5a")
         repo.create_new_plan(plans, "Klasse 5a")
         assert repo.new_plan_name_taken(plans, "  klasse 5A ")
-        repo.create_new_plan(plans, "")
-        assert repo.new_plan_name_taken(plans, "Neuer Sitzplan")
+        with pytest.raises(RegisterError):
+            repo.create_new_plan(plans, " ")
 
     def test_create_with_overwrite_replaces_existing_plan(self, repo, tmp_path):
         plans = tmp_path / "plans"

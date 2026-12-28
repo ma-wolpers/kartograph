@@ -35,14 +35,14 @@ from bw_gui.files import (
 
 from kartograph.core.domain.models_v4 import (
     Classroom,
-    CourseBook,
     PlanMeta,
     SeatingPlan,
     TeacherSeat,
 )
-from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
-from kartograph.core.domain.register import Register
+from kartograph.core.domain.plan_names import plan_names
+from kartograph.core.domain.register import GroupKind, LearningGroup, Register
 from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
+from kartograph.infrastructure.repositories.plan_groups import PlanGroups
 from kartograph.infrastructure.repositories.plan_register_sync import PlanRegisterSync
 from kartograph.infrastructure.repositories.v4.grade_store_codec import has_legacy_session_grades
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import (
@@ -98,6 +98,7 @@ class JsonSeatingPlanRepositoryV4:
         """
         self._backup = backup
         self._names = names
+        self._groups = PlanGroups(names, plan_dirs=lambda plans_dir: (plans_dir, self._archive_dir(plans_dir)))
         self._on_backup_error = on_backup_error
 
     def _archive_dir(self, plans_dir: Path) -> Path:
@@ -177,6 +178,18 @@ class JsonSeatingPlanRepositoryV4:
             Dateiname sortiert; ``[]``, wenn kein Archiv-Unterordner existiert.
         """
         return self._load_all(self._archive_dir(plans_dir), plans_dir)
+
+    def load_register(self, plans_dir: Path) -> Register:
+        """Liest Personen und Lerngruppen zu *plans_dir* (nur lesen; geändert wird über die Pläne).
+
+        Args:
+            plans_dir: Normaler Planordner.
+
+        Raises:
+            FileServiceError: Das Register ist nicht lesbar oder beschädigt. ``list_plans``
+                lässt dann alle Pläne im Format v5 weg; wer die Liste zeigt, muss das melden.
+        """
+        return self._names.load_register(plans_dir)
 
     def load_plan(self, plan_path: Path) -> SeatingPlan:
         """Lädt und deserialisiert einen Plan aus *plan_path*, ohne ihn zu öffnen (s. ``open_plan``).
@@ -331,13 +344,16 @@ class JsonSeatingPlanRepositoryV4:
     # ------------------------------------------------------------------
 
     def create_new_plan(
-        self, plans_dir: Path, plan_name: str, overwrite: bool = False
+        self, plans_dir: Path, plan_name: str, overwrite: bool = False, *, kind: GroupKind = GroupKind.CLASS
     ) -> tuple[Path, SeatingPlan]:
-        """Legt einen neuen leeren v4-Sitzplan an.
+        """Legt eine Lerngruppe im Register und ihren leeren Sitzplan (v5) an.
+
+        Eine Lerngruppe, die schon ohne Plan im Register steht, bekommt den Plan;
+        ihre Mitglieder sind dann noch ohne Platz.
 
         Args:
             plans_dir: Zielverzeichnis.
-            plan_name: Anzeigename; leer ergibt ``"Neuer Sitzplan"``.
+            plan_name: Name der Lerngruppe; wird normalisiert (``stammbuch``).
             overwrite: Überschreibt eine bestehende Datei, wenn True.
 
         Returns:
@@ -345,26 +361,32 @@ class JsonSeatingPlanRepositoryV4:
 
         Raises:
             FileExistsError: Wenn die Datei bereits existiert und *overwrite* False ist.
+            RegisterError: Der Name ist unbrauchbar, oder die Lerngruppe hat schon
+                anderswo (z. B. im Archiv) einen Plan.
         """
         ensure_dir(plans_dir)
-        plan_path, clean_name = self._new_plan_path(plans_dir, plan_name)
+        plan_path = self._new_plan_path(plans_dir, plan_name)
         if query.exists(plan_path) and not overwrite:
             raise FileExistsError(f"Plandatei existiert bereits: {plan_path.name}")
+        group = self._groups.claim(plans_dir, plan_path, plan_name, kind)
         now = _now_iso()
         plan = SeatingPlan(
-            format_version=4,
+            format_version=PLAN_FORMAT_V5,
             plan_id=uuid.uuid4().hex,
-            meta=PlanMeta(name=clean_name, created_at=now, last_modified=now),
+            meta=PlanMeta(name=group.name, created_at=now, last_modified=now),
             classroom=Classroom(teacher_seat=TeacherSeat(x=0, y=0)),
-            course_books=[CourseBook(UNASSIGNED_COURSE)],
+            group_id=group.group_id,
         )
         self.save_plan(plan, plan_path)
-        return plan_path, plan
+        return plan_path, self.open_plan(plan_path)
 
     def rename_plan(
         self, source_path: Path, new_name: str, overwrite: bool = False
     ) -> tuple[Path, SeatingPlan]:
         """Benennt einen Plan um und verschiebt ggf. die Datei.
+
+        Bei einem Plan mit Lerngruppe (v5) wird die Lerngruppe im Register
+        umbenannt; ihr Name steht nicht in der Datei.
 
         Args:
             source_path: Aktuelle Plandatei.
@@ -386,16 +408,22 @@ class JsonSeatingPlanRepositoryV4:
 
         Raises:
             FileExistsError: Wenn die Zieldatei existiert und *overwrite* False ist.
+            RegisterError: Der neue Name ist unbrauchbar oder vergeben.
             FileServiceError: Schreiben oder Verschieben scheiterte.
         """
         plan = self.load_plan(source_path)
         target_name = new_name.strip() or plan.meta.name
         target_path = source_path.with_name(f"{self._slugify(target_name)}.json")
-        plan.meta.name = target_name
-
         if target_path != source_path and query.exists(target_path) and not overwrite:
             raise FileExistsError(f"Plandatei existiert bereits: {target_path.name}")
+        if plan.group_id:
+            self._groups.rename(self._plans_dir_of(source_path), source_path, target_path, target_name)
+            if target_path != source_path:
+                move(source_path, target_path, on_existing=OnExisting.REPLACE if overwrite else OnExisting.REFUSE)
+            return target_path, self.load_plan(target_path)
 
+        plan.meta.name = target_name
+        replaced_group = self._groups.group_id_of(target_path) if target_path != source_path else ""
         if target_path == source_path:
             self.save_plan(plan, source_path)
             return source_path, plan
@@ -403,10 +431,11 @@ class JsonSeatingPlanRepositoryV4:
         payload = self._write_plan(plan, source_path)
         move(source_path, target_path, on_existing=OnExisting.REPLACE if overwrite else OnExisting.REFUSE)
         self._write_backup(target_path, payload)
+        self._groups.forget(self._plans_dir_of(target_path), replaced_group)
         return target_path, plan
 
     def delete_plan(self, plan_path: Path) -> None:
-        """Löscht die Plandatei unwiderruflich.
+        """Löscht die Plandatei und ihre Lerngruppe samt Personen, die in keiner anderen stehen.
 
         Args:
             plan_path: Pfad der zu löschenden Plandatei.
@@ -416,7 +445,34 @@ class JsonSeatingPlanRepositoryV4:
         """
         if not query.exists(plan_path):
             raise FileNotFoundError(f"Plandatei nicht gefunden: {plan_path.name}")
+        group_id = self._groups.group_id_of(plan_path)
         delete_file(plan_path)
+        self._groups.forget(self._plans_dir_of(plan_path), group_id)
+
+    def learning_group(self, plan_path: Path) -> LearningGroup | None:
+        """Lerngruppe des Plans, wie sie im Register steht; ``None`` bei Format v4.
+
+        Wer einen Plan löscht und das rückgängig machen können will, merkt sie sich vorher.
+
+        Args:
+            plan_path: Plandatei.
+        """
+        return self._groups.group_of(self._plans_dir_of(plan_path), plan_path)
+
+    def recreate_plan(self, plan: SeatingPlan, plan_path: Path, group: LearningGroup | None) -> None:
+        """Legt einen gelöschten Plan samt Lerngruppe wieder an (Gegenstück zu ``delete_plan``).
+
+        Args:
+            plan: Plan, wie er vor dem Löschen geladen wurde.
+            plan_path: Bisherige Plandatei; darf nicht (wieder) belegt sein.
+            group: Ergebnis von ``learning_group`` vor dem Löschen.
+
+        Raises:
+            RegisterError: Der Name der Lerngruppe ist inzwischen vergeben.
+        """
+        if group is not None:
+            self._groups.restore(self._plans_dir_of(plan_path), group, plan_names(plan))
+        self.save_plan(plan, plan_path)
 
     def archive_plan(self, plan_path: Path) -> Path:
         """Verschiebt *plan_path* in den ``ALT``-Archiv-Unterordner desselben Plan-Ordners.
@@ -487,6 +543,8 @@ class JsonSeatingPlanRepositoryV4:
     ) -> tuple[Path, SeatingPlan]:
         """Dupliziert einen Plan unter einem neuen Namen mit neuer ``plan_id``.
 
+        Bei Format v5 entsteht eine zweite Lerngruppe mit denselben Personen.
+
         Args:
             source_path: Quelldatei.
             target_name: Anzeigename des Duplikats; leer übernimmt Quellnamen.
@@ -505,14 +563,20 @@ class JsonSeatingPlanRepositoryV4:
         target_path = source_path.with_name(f"{self._slugify(clone.meta.name)}.json")
         if query.exists(target_path) and not overwrite:
             raise FileExistsError(f"Plandatei existiert bereits: {target_path.name}")
+        replaced_group = self._groups.group_id_of(target_path)
+        if source.group_id:
+            plans_dir = self._plans_dir_of(source_path)
+            group = self._groups.copy(plans_dir, source_path, target_path, clone.meta.name)
+            clone.group_id, clone.meta.name = group.group_id, group.name
         self.save_plan(clone, target_path)
+        self._groups.forget(self._plans_dir_of(target_path), replaced_group)
         return target_path, clone
 
     def new_plan_name_taken(self, plans_dir: Path, name: str) -> bool:
         """Prüft, ob ein neuer Plan namens *name* in *plans_dir* eine vorhandene Datei träfe.
 
         Reine Lesefunktion für die Rückfrage vor ``create_new_plan`` (gleiche
-        Namensregel einschließlich Ersatzname für einen leeren Namen).
+        Namensregel).
 
         Args:
             plans_dir: Plan-Ordner, in dem der neue Plan entstünde.
@@ -521,17 +585,16 @@ class JsonSeatingPlanRepositoryV4:
         Returns:
             True, wenn die Zieldatei bereits existiert.
         """
-        return query.exists(self._new_plan_path(plans_dir, name)[0])
+        return query.exists(self._new_plan_path(plans_dir, name))
 
-    def _new_plan_path(self, plans_dir: Path, plan_name: str) -> tuple[Path, str]:
-        """Zieldatei und bereinigter Anzeigename eines neuen Plans (einzige Namensregel für „Neu“).
+    def _new_plan_path(self, plans_dir: Path, plan_name: str) -> Path:
+        """Zieldatei eines neuen Plans (einzige Namensregel für „Neu“).
 
         Args:
             plans_dir: Plan-Ordner.
-            plan_name: Gewünschter Anzeigename; leer ergibt ``"Neuer Sitzplan"``.
+            plan_name: Gewünschter Name der Lerngruppe.
         """
-        clean_name = plan_name.strip() or "Neuer Sitzplan"
-        return plans_dir / f"{self._slugify(clean_name)}.json", clean_name
+        return plans_dir / f"{self._slugify(plan_name)}.json"
 
     def plan_name_taken(self, source_path: Path, name: str) -> bool:
         """Prüft, ob *name* bereits eine andere Plandatei neben *source_path* belegt.

@@ -11,7 +11,7 @@ from pathlib import Path
 from kartograph.adapters.gui._local_keys import ENTER, ESCAPE, bind_action, dialog_keys
 from kartograph.adapters.gui.dialog_services import filedialog, messagebox
 from kartograph.adapters.gui.export_feedback import show_export_result
-from kartograph.core.domain.grade_display_mode import DEFAULT_GRADE_DISPLAY_MODE, GRADE_DISPLAY_MODES
+from kartograph.core.domain.grade_display_mode import DEFAULT_GRADE_DISPLAY_MODE, GRADE_DISPLAY_MODES, GRADE_MODE_NONE
 from kartograph.core.domain.pdf_view_mode import PDF_VIEW_MODES
 from kartograph.core.domain.seat_orientation import ORIENTATION_MODES, TEACHER_BOTTOM
 from kartograph.core.intents.view_intents import ExportCompletedIntent
@@ -73,9 +73,10 @@ class PdfMixin:
 
         first_mode_button = self._build_orientation_radios(container, mode_var, PDF_VIEW_MODES)
 
-        RadioGroup(container, title="Noten", variable=grade_mode_var, options=GRADE_DISPLAY_MODES).pack(
-            anchor="w", pady=(0, 10)
-        )
+        if self.active_course is not None:  # ohne Kurs gibt es keine Noten zu drucken
+            RadioGroup(container, title="Noten", variable=grade_mode_var, options=GRADE_DISPLAY_MODES).pack(
+                anchor="w", pady=(0, 10)
+            )
 
         tui.Label(container, text="Symbole (nur im Plan vorhandene)").pack(anchor="w", pady=(0, 6))
         symbols_frame = tui.Frame(container)
@@ -111,11 +112,12 @@ class PdfMixin:
 
         def do_export() -> None:
             selected_symbols = {symbol_name for symbol_name, var in symbol_vars.items() if var.get()}
+            titled_course = None if grade_mode_var.get() == GRADE_MODE_NONE else self.active_course
             output = filedialog.asksaveasfilename(
                 parent=dialog,
                 defaultextension=".pdf",
                 filetypes=[("PDF", "*.pdf")],
-                initialfile=f"{self.current_plan.meta.name}.pdf",
+                initialfile=f"{self.current_plan.title_for(titled_course)}.pdf",
             )
             if not output:
                 return

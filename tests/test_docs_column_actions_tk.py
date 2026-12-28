@@ -53,7 +53,7 @@ def _disabled(button) -> bool:
 
 def test_toolbar_has_eight_icon_buttons_and_greys_out_column_buttons_for_names(window):
     app, _ = window
-    assert len(app.docs_toolbar.winfo_children()) == 8
+    assert len([w for w in app.docs_toolbar.winfo_children() if w.winfo_class() == "TButton"]) == 8
     _select(app, NACHNAME_KEY)
     assert all(_disabled(button) for button in app._docs_column_buttons.values())
     _select(app, grade_column_key("col0"))

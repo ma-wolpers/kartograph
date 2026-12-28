@@ -7,6 +7,13 @@ The format is based on Keep a Changelog.
 ## [Unreleased]
 
 ### Added
+- **Ein Sitzplan je Lerngruppe, mehrere Kurse darin.** Unterrichtest du in einer Klasse Mathe und Informatik, brauchst du nur noch einen Sitzplan. Sitzplan, Notizen, Diagnosesymbole, Farbpunkte und eigene Notizspalten gelten für alle Kurse der Lerngruppe; Noten und Tagesdoku führt jeder Kurs getrennt.
+  - In der Planliste stehen die Kurse eingerückt unter ihrer Lerngruppe. Öffnest du den Kurs, siehst du auch sein Notenbuch; öffnest du die Lerngruppe, nur den Sitzplan.
+  - Im Editor steht oben rechts, welcher Kurs gewählt ist. Dort wechselst du ihn und legst mit dem Plus-Knopf einen neuen an: Fach, Stufe und Halbjahr, auf Wunsch mit den Notenspalten und der Gewichtung eines vorhandenen Kurses.
+  - „Datei → Kurs entfernen …“ oder Entf auf der Kurszeile löscht Noten und Tagesdoku dieses Kurses; Strg+Z holt sie zurück.
+  - Das gilt für neue Lerngruppen. Deine vorhandenen Pläne bleiben unverändert benutzbar und bekommen noch keine Kurse.
+- **Personen ohne Platz.** „Bearbeiten → Personen ohne Platz …“ zeigt, wer zur Lerngruppe gehört, aber noch keinen Tisch hat. „Aufnehmen …“ holt Personen aus anderen Lerngruppen dazu, zum Beispiel für einen Kurs aus mehreren Klassen. Gesetzt wird zuerst auf die markierten freien Stellen, danach auf leere Tische.
+- **Namen gelten überall.** Eine Person, die in mehreren Lerngruppen ist, hat nur einen Namen: Änderst du ihn in einer, ändert er sich in allen. Soll jemand anderes auf dem Platz sitzen, überschreibe den Namen nicht, sondern lösche den Tisch und lege ihn neu an.
 - **Abgaben zuordnen: Ordner „Nachname, Vorname“ werden erkannt.** Ein ZIP-Ordner „Müller, Anna“ gehört jetzt automatisch zu Anna Müller. Auch Umlaute aus ZIP-Dateien vom Mac passen.
 - **Neuer Einstellungs-Abschnitt „Darstellung“, gleich in allen Programmen.** Er ersetzt „Anzeige“ und enthält Theme, Farbstärke (Dezent, Mittel, Kräftig), Skalierung (90 bis 130 %, wirkt beim nächsten Start), die Schrift der Textfelder, „Bewegung reduzieren“ und „Fenstergröße merken“. Die Knöpfe des Einstellungsfensters heißen jetzt „Abbrechen“, „Anwenden“ und „Speichern“; „Alle Standard“ und „Tab-Standard“ setzen auf die Standardwerte zurück.
   - Das Theme wählst du jetzt auch dort, nicht nur im Ansicht-Menü; beide zeigen dieselbe Wahl.
@@ -80,6 +87,9 @@ The format is based on Keep a Changelog.
 - Schueler-Felder unterstuetzen jetzt einen separaten "Nachname" neben dem Vornamen; PDF-Export, Legenden und Dokumentationsansicht verwenden automatisch beide Felder.
 
 ### Changed
+- **Die Planliste spricht von Lerngruppen.** „Neu“ legt eine Lerngruppe an und fragt nach Name und Art (Klasse oder Kurs aus mehreren Klassen). Namen sind eindeutig und enthalten Bindestriche statt Leerzeichen, wie im Kursplaner. Ein leerer Ordner bekommt keinen Plan „Neuer Sitzplan“ mehr, sondern einen Hinweis.
+- **PDF und CSV nennen den Kurs**, wenn Noten oder Tagesdoku darin stehen, zum Beispiel „Mat gr6 26-2“.
+- **Symbole am Tisch:** Ein Diagnosesymbol bleibt sichtbar, auch wenn die Person später nur andere Symbole in der Tagesdoku bekommt.
 - **Flächen und Knöpfe wie in den anderen Programmen.** Kartograph nutzt jetzt das gemeinsame Design von Kursplaner, Blattwerk und Korrektor: Der Hintergrund ist die normale Fensterfläche, die Werkzeugleisten und der Detailbereich heben sich als Leisten ab, Knöpfe, Eingabefelder und Tabellen sehen aus wie dort. Im Schulpilot-Fenster färbt Kartograph die anderen Programme nicht mehr um (vorher wurde z. B. im Kursplaner die ausgewählte Kurszeile kaum lesbar).
 - **Taskleiste: Kartograph einmal neu anheften.** Die Windows-Kennung des Programms heißt jetzt neutral `Kartograph.Desktop`. Eine alte Anheftung in der Taskleiste startet deshalb ein zweites Symbol; die alte Anheftung lösen und Kartograph neu anheften.
 - **Für Mitentwickler: bw-gui wird jetzt installiert statt gesucht.** Nach dem Aktualisieren einmal `pip install -r requirements.txt` in der `.venv` ausführen (oder `venv-update.bat`); das installiert bw-gui bearbeitbar aus `../../bw-gui` und den Kartograph selbst (`-e .`; die Abhängigkeiten stehen jetzt in `pyproject.toml`). Die lokale `bw_libs`-Kopie ist entfallen. Für die Nutzung ändert sich nichts.

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.register import LearningGroup
 
 
 @dataclass(frozen=True)
@@ -18,18 +19,20 @@ class RenamePlanAction:
 
 @dataclass(frozen=True)
 class DeletePlanAction:
-    """Aufgezeichnete Löschung einer Plandatei samt Snapshot zum Löschzeitpunkt."""
+    """Aufgezeichnete Löschung einer Plandatei samt Plan und Lerngruppe zum Löschzeitpunkt (``None`` bei Format v4)."""
 
     path: Path
     plan: SeatingPlan
+    group: LearningGroup | None
 
 
 @dataclass(frozen=True)
 class DuplicatePlanAction:
-    """Aufgezeichnetes Duplizieren; ``plan`` ist der beim Duplizieren entstandene Snapshot."""
+    """Aufgezeichnetes Duplizieren; ``plan`` und ``group`` sind dabei entstanden."""
 
     path: Path
     plan: SeatingPlan
+    group: LearningGroup | None
 
 
 ListAction = RenamePlanAction | DeletePlanAction | DuplicatePlanAction

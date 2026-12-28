@@ -32,7 +32,7 @@ class GridHelpersMixin:
         theme: dict,
         student_name_font_size: int,
         today_session,
-        latest_symbols_by_student: dict,
+        desk_symbols_by_student: dict,
         overall_grade_by_student: dict,
     ) -> None:
         """Zeichnet Farbpunkte, Gesamtnote, Schülername und Symbole in einen Schülertisch.
@@ -46,12 +46,12 @@ class GridHelpersMixin:
             student_name_font_size: Schriftgröße für den Schülernamen.
             today_session: Vorberechnete heutige Session (einmal pro Redraw
                 statt pro Schüler neu gesucht, s. ``_mixin_grid_render.py``).
-            latest_symbols_by_student: Vorberechnete neueste Symbole je Schüler.
+            desk_symbols_by_student: Vorberechnete Symbole am Tisch je Schüler.
             overall_grade_by_student: Vorberechnete Gesamtnoten-Anzeige je Schüler.
         """
         main_text = self._display_names.get(student.student_id, "")
         effective_symbols = self._effective_grid_symbols_v4(
-            student, latest_symbols_by_student.get(student.student_id, {}), today_session,
+            student, desk_symbols_by_student.get(student.student_id, {}), today_session,
         )
         participation_today = self._participation_rating_today(student, today_session)
         symbol_lines = self._symbol_grid_lines(effective_symbols, participation_today)
@@ -239,14 +239,14 @@ class GridHelpersMixin:
         return 2 if self.details_overlay_position in {"left", "right"} else 5
 
     def _effective_grid_symbols_v4(
-        self, student: Student, latest_symbols: dict[str, int], today_session,
+        self, student: Student, desk_symbols: dict[str, int], today_session,
     ) -> dict[str, int]:
         """Gibt die für das Raster relevanten Symbole eines Schülers zurück (v4).
 
         Args:
             student: Schüler, dessen Raster-Symbole ermittelt werden.
-            latest_symbols: Neueste Symbole dieses Schülers, vorberechnet für
-                ALLE Schüler in einem Durchlauf (``summarize_latest_symbols_by_student``,
+            desk_symbols: Symbole am Tisch dieses Schülers, vorberechnet für
+                ALLE Schüler in einem Durchlauf (``desk_symbols_by_student``,
                 s. ``_mixin_grid_render.py``) statt hier erneut pro Schüler
                 die Sessions neu zu sortieren. Leeres Dict, wenn keine vorliegen.
             today_session: Die heutige Session (einmal pro Redraw vorberechnet
@@ -258,9 +258,8 @@ class GridHelpersMixin:
                 if k in self._grid_visible_symbols
             }
 
-        source = latest_symbols if latest_symbols else dict(student.diagnostic.symbols)
         effective = {
-            k: v for k, v in source.items()
+            k: v for k, v in desk_symbols.items()
             if k not in self._documentation_only_symbols
             if k in self._grid_visible_symbols
         }

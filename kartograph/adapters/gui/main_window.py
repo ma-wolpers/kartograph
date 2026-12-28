@@ -88,6 +88,8 @@ from bw_gui.contracts.screen_geometry import Size
 from bw_gui.runtime.screen_placement import place_on_pointer_monitor
 from bw_gui.runtime import BwBaseWindow, TextClipboard, TkTextClipboard, on_destroy, on_resize, ui, widgets as tui
 from bw_gui.menu import section_spec
+from kartograph.adapters.gui._mixin_courses import CoursesMixin
+from kartograph.adapters.gui._mixin_members import MembersMixin
 from kartograph.adapters.gui._mixin_state_apply import StateApplyMixin
 from kartograph.core.domain.plan_course import PlanCourse
 
@@ -115,6 +117,8 @@ class KartographMainWindow(
     DocsColumnActionsMixin,
     PlanCrudMixin,
     PlanListMixin,
+    CoursesMixin,
+    MembersMixin,
     PlanSaveMixin,
     DocsDialogsMixin,
     DocsEventsMixin,
@@ -260,6 +264,7 @@ class KartographMainWindow(
         self.selection = RectSelection(0, 0)
         self.cell_size = DEFAULT_CELL_SIZE
         self._plan_index: list[PlanListEntry] = []
+        self._init_course_bar_state()
         # None = HIDDEN. Sonst (x, y, mode): Detail-Panel fuer Zelle (x, y) sichtbar,
         # mode = DESK_DETAIL_REVEALED (lesend) oder DESK_DETAIL_EDITING (Namensfelder
         # aktiv). EDITING ist der semantische Quellzustand; Tk-Fokus auf name_entry

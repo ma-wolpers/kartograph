@@ -1,6 +1,8 @@
 """Plan-CRUD-Mixin für das Kartograph-Hauptfenster (v4 intent-basiert).
 
-Stellt Methoden zum Umbenennen, Löschen und Duplizieren von Sitzplänen bereit.
+Umbenennen, Löschen, Archivieren und Duplizieren wirken immer auf die Lerngruppe
+samt Sitzplan, auch wenn eine ihrer Kurszeilen markiert ist. Ausnahme ist Löschen:
+Auf einer Kurszeile entfernt es nur den Kurs.
 """
 
 from __future__ import annotations
@@ -22,13 +24,12 @@ class PlanCrudMixin:
     def _selected_plan_list_entry(self):
         """Gibt den aktuell in der Planliste ausgewählten PlanListEntry zurück oder None."""
         self._ensure_list_selection()
-        selected = self.plan_listbox.curselection()
-        if not selected:
-            return None
-        index = int(selected[0])
-        if index < 0 or index >= len(self._plan_index):
-            return None
-        return self._plan_index[index]
+        return self._marked_plan_list_entry()
+
+    def _delete_row_label(self) -> str:
+        """Hover-Text des Löschknopfs: sagt, ob der Kurs oder die ganze Lerngruppe gemeint ist."""
+        entry = self._marked_plan_list_entry()
+        return "Ausgewählten Kurs entfernen" if entry is not None and entry.course else "Ausgewählte Lerngruppe löschen"
 
     def _default_duplicate_name(self, source_name: str) -> str:
         """Gibt den Standardnamen für eine Kopie zurück.
@@ -36,8 +37,7 @@ class PlanCrudMixin:
         Args:
             source_name: Name des Quellplans, von dem die Kopie abgeleitet wird.
         """
-        base = source_name.strip() or "Neuer Sitzplan"
-        return f"{base} Kopie"
+        return f"{source_name}-Kopie"
 
     def rename_selected_plan_dialog(self) -> None:
         """Öffnet einen Dialog zum Umbenennen des ausgewählten Sitzplans (v4: RenamePlanIntent).
@@ -55,12 +55,12 @@ class PlanCrudMixin:
         """
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewählt")
+            self.status_var.set("Keine Lerngruppe ausgewählt")
             return
         plan_path = entry.path
         while True:
             plan_name = simpledialog.askstring(
-                "Sitzplan umbenennen", "Neuer Name der Lerngruppe:", parent=self, initialvalue=entry.name
+                "Lerngruppe umbenennen", "Neuer Name der Lerngruppe:", parent=self, initialvalue=entry.name
             )
             if plan_name is None:
                 return
@@ -69,9 +69,7 @@ class PlanCrudMixin:
                 continue
             overwrite = False
             if self.plan_repository.plan_name_taken(plan_path, plan_name):
-                choice = messagebox.askyesnocancel(
-                    "Datei existiert bereits", "Für diese Lerngruppe existiert bereits ein Plan. Überschreiben?", parent=self
-                )
+                choice = self._ask_overwrite_plan(self)
                 if choice is None:
                     return
                 if not choice:
@@ -81,14 +79,19 @@ class PlanCrudMixin:
             return
 
     def delete_selected_plan_dialog(self) -> None:
-        """Öffnet einen Bestätigungs-Dialog zum Löschen des ausgewählten Sitzplans."""
+        """Löscht nach Rückfrage die markierte Lerngruppe, auf einer Kurszeile nur den Kurs."""
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewählt")
+            self.status_var.set("Keine Lerngruppe ausgewählt")
+            return
+        if entry.course is not None:
+            self.remove_course_dialog()
             return
         plan_path = entry.path
         confirm = messagebox.askyesno(
-            "Sitzplan löschen", f"Moechtest du den Sitzplan '{entry.name}' wirklich löschen?", parent=self
+            "Lerngruppe löschen",
+            f"Möchtest du die Lerngruppe „{entry.name}“ mit Sitzplan, Noten und Tagesdoku wirklich löschen?",
+            parent=self,
         )
         if not confirm:
             return
@@ -103,13 +106,13 @@ class PlanCrudMixin:
         """
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewählt")
+            self.status_var.set("Keine Lerngruppe ausgewählt")
             return
         if entry.is_archived:
             self._controller.dispatch(RestorePlanIntent(plan_path=entry.path))
             return
         confirm = messagebox.askyesno(
-            "Sitzplan archivieren", f"Moechtest du den Sitzplan '{entry.name}' archivieren?", parent=self
+            "Lerngruppe archivieren", f"Möchtest du die Lerngruppe „{entry.name}“ mit Sitzplan und Kursen archivieren?", parent=self
         )
         if not confirm:
             return
@@ -119,13 +122,13 @@ class PlanCrudMixin:
         """Öffnet einen Dialog zum Duplizieren des ausgewählten Sitzplans (v4: DuplicatePlanIntent)."""
         entry = self._selected_plan_list_entry()
         if not entry:
-            self.status_var.set("Kein Sitzplan ausgewählt")
+            self.status_var.set("Keine Lerngruppe ausgewählt")
             return
         plan_path = entry.path
         suggested_name = self._default_duplicate_name(entry.name)
         while True:
             plan_name = simpledialog.askstring(
-                "Sitzplan duplizieren", "Name der Lerngruppe:", parent=self, initialvalue=suggested_name
+                "Lerngruppe duplizieren", "Name der neuen Lerngruppe:", parent=self, initialvalue=suggested_name
             )
             if plan_name is None:
                 return
@@ -134,9 +137,7 @@ class PlanCrudMixin:
                 continue
             overwrite = False
             if self.plan_repository.plan_name_taken(plan_path, plan_name):
-                choice = messagebox.askyesnocancel(
-                    "Datei existiert bereits", "Für diese Lerngruppe existiert bereits ein Plan. Überschreiben?", parent=self
-                )
+                choice = self._ask_overwrite_plan(self)
                 if choice is None:
                     return
                 if not choice:

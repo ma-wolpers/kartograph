@@ -46,6 +46,14 @@ from kartograph.application.handlers.catalog_handlers import (
     handle_update_catalog_symbol,
     handle_update_competence,
 )
+from kartograph.application.handlers.course_handlers import (
+    handle_add_course,
+    handle_add_members,
+    handle_remove_course,
+    handle_remove_unseated_members,
+    handle_seat_members,
+    handle_select_course,
+)
 from kartograph.application.handlers.custom_symbol_handlers import (
     handle_add_custom_symbol,
     handle_delete_custom_symbol,
@@ -142,6 +150,14 @@ from kartograph.core.intents.catalog_intents import (
     AddCompetenceIntent,
     UpdateCatalogSymbolIntent,
     UpdateCompetenceIntent,
+)
+from kartograph.core.intents.course_intents import (
+    AddCourseIntent,
+    AddMembersIntent,
+    RemoveCourseIntent,
+    RemoveUnseatedMembersIntent,
+    SeatMembersIntent,
+    SelectCourseIntent,
 )
 from kartograph.core.intents.custom_symbol_intents import (
     AddCustomSymbolIntent,
@@ -411,6 +427,14 @@ class KartographAppController:
         r.register(DuplicatePlanIntent,  lambda i, s: handle_duplicate_plan(i, s, ctx))
         r.register(ArchivePlanIntent,    lambda i, s: handle_archive_plan(i, s, ctx))
         r.register(RestorePlanIntent,    lambda i, s: handle_restore_plan(i, s, ctx))
+
+        # Kurse und Mitglieder
+        r.register(SelectCourseIntent, lambda i, s: handle_select_course(i, s, ctx))
+        r.register(AddCourseIntent, lambda i, s: handle_add_course(i, s, ctx))
+        r.register(RemoveCourseIntent, lambda i, s: handle_remove_course(i, s, ctx))
+        r.register(AddMembersIntent, lambda i, s: handle_add_members(i, s, ctx))
+        r.register(RemoveUnseatedMembersIntent, lambda i, s: handle_remove_unseated_members(i, s, ctx))
+        r.register(SeatMembersIntent, lambda i, s: handle_seat_members(i, s, ctx))
 
         # Student
         r.register(CreateStudentIntent,  lambda i, s: handle_create_student(i, s, ctx))

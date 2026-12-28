@@ -38,12 +38,13 @@ class EditorSurface(Enum):
 
 @dataclass(frozen=True)
 class PlanListEntry:
-    """Ein Eintrag der Planliste, wie er in der Listbox angezeigt wird."""
+    """Eine Zeile der Planliste: die Lerngruppe selbst oder (mit ``course``) einer ihrer Kurse."""
 
     path: Path
     name: str
     student_count: int
     is_archived: bool = False
+    course: PlanCourse | None = None
 
 
 @dataclass(frozen=True)

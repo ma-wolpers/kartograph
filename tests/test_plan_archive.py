@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
-from tests.conftest import make_plan_repository
+from tests.conftest import make_plan, make_plan_repository
 
 
 @pytest.fixture
@@ -112,7 +112,7 @@ def test_restore_plan_collision_raises_file_exists_error(repo, tmp_path) -> None
     plans_dir = tmp_path / "plans"
     path, _plan = repo.create_new_plan(plans_dir, "Klasse 5a")
     archived_path = repo.archive_plan(path)
-    repo.create_new_plan(plans_dir, "Klasse 5a", overwrite=True)
+    repo.save_plan(make_plan(), path)
 
     with pytest.raises(FileExistsError):
         repo.restore_plan(archived_path)

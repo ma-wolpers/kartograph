@@ -281,7 +281,7 @@ class SelectionMixin:
         Person aus ``_selected_student``; dauerhaft Abwesende sind gesperrt
         (``_report_if_locked``). Datum: in der Datenansicht der Datumsanker
         (``_doc_anchor_date()``), im Raster (kein Datums-Wähler) immer heute.
-        Ist in der Datenansicht der Doku-Bereich ausgeblendet, wirkt keine
+        Ist in der Datenansicht der Doku-Bereich ausgeblendet oder kein Kurs gewählt, wirkt keine
         Doku-Aktion (sonst landete sie unsichtbar am verborgenen Datumsanker).
 
         Args:
@@ -290,7 +290,7 @@ class SelectionMixin:
         Returns:
             Das Ziel oder ``None`` (keine passende Auswahl, gesperrt, andere Oberfläche).
         """
-        if self._editor_surface == "docs" and self._report_hidden_area(DataArea.DOKU):
+        if self._editor_surface == "docs" and self._report_blocked_area(DataArea.DOKU):
             return None
         student = self._selected_student(action_label)
         if student is None or self._report_if_locked(student):

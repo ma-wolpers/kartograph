@@ -10,11 +10,14 @@ from kartograph.application.handlers._shared import (
     _commit_plan_change,
     _refresh_plan_list,
     _save_plan,
+    _with_course,
     _with_plan,
     requires_open_plan,
 )
 from kartograph.core.domain.list_action_history import DeletePlanAction, DuplicatePlanAction
 from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.register import RegisterError
+from kartograph.core.usecases.course_usecases import course_to_show
 from kartograph.core.intents.edit_intents import (
     CopySelectionIntent,
     CutSelectionIntent,
@@ -96,7 +99,9 @@ def _apply_list_undo(state: AppState, ctx: HandlerContext) -> AppState:
                 state, status_message=f"Datei existiert bereits, kann nicht wiederhergestellt werden: {action.path.name}"
             )
         try:
-            ctx.plan_repository.save_plan(action.plan, action.path)
+            ctx.plan_repository.recreate_plan(action.plan, action.path, action.group)
+        except RegisterError as error:
+            return dataclasses.replace(state, status_message=str(error))
         except Exception:
             _log.exception("handle_undo: restore of deleted plan failed for %s", action.path)
             return dataclasses.replace(state, status_message="Fehler beim Wiederherstellen")
@@ -167,7 +172,9 @@ def _apply_list_redo(state: AppState, ctx: HandlerContext) -> AppState:
                 state, status_message=f"Datei existiert bereits, kann nicht wiederhergestellt werden: {action.path.name}"
             )
         try:
-            ctx.plan_repository.save_plan(action.plan, action.path)
+            ctx.plan_repository.recreate_plan(action.plan, action.path, action.group)
+        except RegisterError as error:
+            return dataclasses.replace(state, status_message=str(error))
         except Exception:
             _log.exception("handle_redo: recreating duplicate failed for %s", action.path)
             return dataclasses.replace(state, status_message="Fehler beim Wiederholen des Duplizierens")
@@ -206,6 +213,9 @@ def _apply_restored_plan(
 ) -> AppState:
     """Übernimmt den Plan aus einem Undo oder Redo, speichert ihn und meldet das Ergebnis.
 
+    Betraf der Schritt einen anderen Kurs, wechselt die Ansicht dorthin und die
+    Meldung nennt ihn; sonst änderte sich scheinbar nichts.
+
     Args:
         state: Bisheriger AppState mit geöffnetem Plan.
         ctx: Handler-Kontext (Repository, History).
@@ -222,7 +232,10 @@ def _apply_restored_plan(
         _save_plan(restored, state.current_plan_path, ctx)
     except Exception:
         _log.exception("Speichern nach Undo/Redo fehlgeschlagen")
-    return _with_plan(state, restored, ctx, status=status)
+    course = course_to_show(state.current_plan, restored, state.active_course)
+    if course is not None and course != state.active_course and course.is_assigned:
+        status = f"{status} im Kurs {course.label()}"
+    return _with_course(_with_plan(state, restored, ctx, status=status), course)
 
 
 def handle_undo(intent: UndoIntent, state: AppState, ctx: HandlerContext) -> AppState:

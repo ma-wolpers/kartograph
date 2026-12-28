@@ -50,3 +50,6 @@ class PlanCourse:
 
 UNASSIGNED_COURSE = PlanCourse("", None)
 """Kurs des einzigen Notenbuchs eines Plans im Format v4, der noch kein Fach und Halbjahr nennt."""
+
+NO_COURSE_MESSAGE = "Erst einen Kurs wählen"
+"""Hinweis, wenn Noten oder Tagesdoku ohne gewählten Kurs geändert werden sollen."""

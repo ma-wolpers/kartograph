@@ -20,7 +20,7 @@ Noten und Notizen weg. Ins Register gelangt dieser Text nie (``plan_names``).
 
 
 def plan_names(plan: SeatingPlan) -> dict[StudentId, PersonName]:
-    """Name jeder benannten Person des Plans, ohne die im Register fehlenden.
+    """Name jedes Mitglieds, mit oder ohne Tisch, außer den im Register fehlenden Personen.
 
     Args:
         plan: Geöffneter Plan.
@@ -30,4 +30,5 @@ def plan_names(plan: SeatingPlan) -> dict[StudentId, PersonName]:
         for s in plan.classroom.students
         if s.is_named()
     }
-    return {person_id: name for person_id, name in names.items() if name != MISSING_PERSON_NAME}
+    seated = {person_id: name for person_id, name in names.items() if name != MISSING_PERSON_NAME}
+    return {**plan.members_without_seat, **seated}

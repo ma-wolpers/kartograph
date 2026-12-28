@@ -10,6 +10,7 @@ from kartograph.core.domain.list_action_history import DeletePlanAction, Duplica
 from kartograph.core.domain.models_v4 import SeatingPlan
 from kartograph.core.domain.plan_names import plan_names
 from kartograph.core.domain.plan_selection import RectSelection
+from kartograph.core.domain.register import RegisterError
 from kartograph.core.domain.settings import resolve_plans_dir
 from kartograph.core.intents.plan_intents import (
     ArchivePlanIntent,
@@ -77,7 +78,7 @@ def handle_open_plan(intent: OpenPlanIntent, state: AppState, ctx: HandlerContex
         state,
         current_plan=plan,
         current_plan_path=intent.plan_path,
-        active_course=_course_on_open(plan),
+        active_course=_course_on_open(plan, intent.course),
         plan_list=plan_list,
         selection=RectSelection(0, 0),
         interaction_mode=InteractionMode.GRID,
@@ -97,7 +98,9 @@ def handle_create_plan(intent: CreatePlanIntent, state: AppState, ctx: HandlerCo
     """
     try:
         plans_dir = resolve_plans_dir(state.settings.plans_dir, ctx.default_plans_dir)
-        plan_path, plan = ctx.plan_repository.create_new_plan(plans_dir, intent.name, overwrite=intent.overwrite)
+        plan_path, plan = ctx.plan_repository.create_new_plan(plans_dir, intent.name, overwrite=intent.overwrite, kind=intent.kind)
+    except RegisterError as error:
+        return dataclasses.replace(state, status_message=str(error))
     except Exception:
         _log.exception("handle_create_plan: failed for name=%r", intent.name)
         return dataclasses.replace(state, status_message="Fehler beim Erstellen des Plans")
@@ -114,7 +117,7 @@ def handle_create_plan(intent: CreatePlanIntent, state: AppState, ctx: HandlerCo
         interaction_mode=InteractionMode.GRID,
         can_undo=False,
         can_redo=False,
-        status_message="",
+        status_message=f"Lerngruppe {plan.meta.name} angelegt. Mit „Neuer Kurs“ kommen Noten und Tagesdoku dazu.",
     )
 
 
@@ -142,6 +145,8 @@ def handle_rename_plan(intent: RenamePlanIntent, state: AppState, ctx: HandlerCo
         new_path, plan = ctx.plan_repository.rename_plan(
             intent.plan_path, intent.new_name, overwrite=intent.overwrite
         )
+    except RegisterError as error:
+        return dataclasses.replace(state, status_message=str(error))
     except Exception:
         _log.exception("handle_rename_plan: failed")
         return dataclasses.replace(state, status_message="Fehler beim Umbenennen")
@@ -180,8 +185,9 @@ def handle_delete_plan(intent: DeletePlanIntent, state: AppState, ctx: HandlerCo
     """
     try:
         loaded_plan = ctx.plan_repository.load_plan(intent.plan_path)
+        group = ctx.plan_repository.learning_group(intent.plan_path)
     except Exception:
-        loaded_plan = None
+        loaded_plan = group = None
 
     try:
         ctx.plan_repository.delete_plan(intent.plan_path)
@@ -190,7 +196,7 @@ def handle_delete_plan(intent: DeletePlanIntent, state: AppState, ctx: HandlerCo
         return dataclasses.replace(state, status_message="Fehler beim Löschen")
 
     if loaded_plan is not None:
-        ctx.list_history.record(DeletePlanAction(path=intent.plan_path, plan=loaded_plan))
+        ctx.list_history.record(DeletePlanAction(path=intent.plan_path, plan=loaded_plan, group=group))
     if ctx.history.plan_path == intent.plan_path:
         ctx.history.discard()
 
@@ -279,10 +285,13 @@ def handle_duplicate_plan(intent: DuplicatePlanIntent, state: AppState, ctx: Han
         new_path, plan = ctx.plan_repository.duplicate_plan(
             intent.plan_path, intent.new_name, overwrite=intent.overwrite
         )
+        group = ctx.plan_repository.learning_group(new_path)
+    except RegisterError as error:
+        return dataclasses.replace(state, status_message=str(error))
     except Exception:
         _log.exception("handle_duplicate_plan: failed for %s", intent.plan_path)
         return dataclasses.replace(state, status_message="Fehler beim Duplizieren")
 
-    ctx.list_history.record(DuplicatePlanAction(path=new_path, plan=plan))
+    ctx.list_history.record(DuplicatePlanAction(path=new_path, plan=plan, group=group))
     plan_list = _refresh_plan_list(state, ctx)
     return dataclasses.replace(state, plan_list=plan_list, status_message=f"Plan dupliziert: {intent.new_name}")

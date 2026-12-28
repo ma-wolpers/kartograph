@@ -139,15 +139,19 @@ class LayoutMixin:
         self.list_toolbar = tui.Frame(self.list_view, style="Toolbar.TFrame")
         self.list_toolbar.pack(fill="x", padx=14, pady=(14, 8))
 
-        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="new_plan", icon="＋", intent=UiIntent.NEW_PLAN, label="Neuen Sitzplan erstellen")
-        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="open_plan", icon="↩", intent=UiIntent.LIST_OPEN_SELECTED, label="Ausgewählten Sitzplan öffnen", shortcut_intent=UiIntent.GLOBAL_RETURN)
-        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="rename_plan", icon="✎", intent=UiIntent.RENAME_SELECTED_PLAN, label="Ausgewählten Sitzplan umbenennen")
-        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="delete_plan", icon="⌫", intent=UiIntent.DELETE_SELECTED_PLAN, label="Ausgewählten Sitzplan löschen", shortcut_intent=UiIntent.GLOBAL_DELETE)
-        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="duplicate_plan", icon="⧉", intent=UiIntent.DUPLICATE_SELECTED_PLAN, label="Ausgewählten Sitzplan duplizieren")
-        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="archive_plan", icon="🗄", intent=UiIntent.ARCHIVE_SELECTED_PLAN, label="Ausgewählten Sitzplan archivieren/wiederherstellen", padx=(0, 0))
+        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="new_plan", icon="＋", intent=UiIntent.NEW_PLAN, label="Neue Lerngruppe anlegen")
+        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="open_plan", icon="↩", intent=UiIntent.LIST_OPEN_SELECTED, label="Ausgewählte Lerngruppe oder Kurs öffnen", shortcut_intent=UiIntent.GLOBAL_RETURN)
+        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="rename_plan", icon="✎", intent=UiIntent.RENAME_SELECTED_PLAN, label="Ausgewählte Lerngruppe umbenennen")
+        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="new_course", icon="＋", intent=UiIntent.NEW_COURSE, label="Neuen Kurs für die ausgewählte Lerngruppe anlegen")
+        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="delete_plan", icon="⌫", intent=UiIntent.DELETE_SELECTED_PLAN, label=self._delete_row_label, shortcut_intent=UiIntent.GLOBAL_DELETE)
+        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="duplicate_plan", icon="⧉", intent=UiIntent.DUPLICATE_SELECTED_PLAN, label="Ausgewählte Lerngruppe duplizieren")
+        self._create_toolbar_shortcut_button(self.list_toolbar, icon_key="archive_plan", icon="🗄", intent=UiIntent.ARCHIVE_SELECTED_PLAN, label="Ausgewählte Lerngruppe archivieren/wiederherstellen", padx=(0, 0))
 
         self.list_body = tui.Frame(self.list_view)
         self.list_body.pack(fill="both", expand=True, padx=14, pady=(0, 14))
+
+        self.list_hint_var = ui.StringVar(value="")
+        self.list_hint_label = tui.Label(self.list_body, textvariable=self.list_hint_var, justify="left")  # s. _apply_plan_list
 
         self.plan_listbox = ui.Listbox(
             self.list_body,
@@ -157,7 +161,6 @@ class LayoutMixin:
             exportselection=False,
             borderwidth=1,
         )
-        self.plan_listbox.pack(side="left", fill="both", expand=True)
         bind_click(self.plan_listbox, lambda _event: self._handle_intent(UiIntent.LIST_OPEN_SELECTED), count=2)
         bind_action(
             widget_keys(self.plan_listbox),
@@ -169,6 +172,7 @@ class LayoutMixin:
 
         scroll = tui.Scrollbar(self.list_body, orient="vertical", command=self.plan_listbox.yview)
         scroll.pack(side="right", fill="y")
+        self.plan_listbox.pack(side="left", fill="both", expand=True)
         self.plan_listbox.configure(yscrollcommand=scroll.set)
 
     def _build_editor_view(self) -> None:
@@ -179,7 +183,7 @@ class LayoutMixin:
         self._build_docs_panel_widgets()
 
     def _build_editor_topbar(self) -> None:
-        """Erstellt die Editor-Toolbar mit allen Aktions-Buttons und dem Plannamen."""
+        """Erstellt die Editor-Toolbar mit allen Aktions-Buttons und der Kursleiste."""
         self.editor_topbar = tui.Frame(self.editor_view, style="Toolbar.TFrame")
         self.editor_topbar.pack(fill="x", padx=12, pady=(12, 8))
 
@@ -197,8 +201,7 @@ class LayoutMixin:
         self._create_toolbar_shortcut_button(self.editor_topbar, icon_key="zoom_out", icon="−", intent=UiIntent.ZOOM_OUT, label="Ansicht herauszoomen", side="right", bind_editor_return=True, padx=(0, 8))
         self._create_toolbar_shortcut_button(self.editor_topbar, icon_key="zoom_in", icon="+", intent=UiIntent.ZOOM_IN, label="Ansicht hineinzoomen", side="right", bind_editor_return=True, padx=(0, 0))
 
-        self.plan_name_var = ui.StringVar(value="")
-        tui.Label(self.editor_topbar, textvariable=self.plan_name_var).pack(side="right", padx=(0, 14))
+        self._build_course_bar(self.editor_topbar)
 
     def _build_canvas_panel_widgets(self) -> None:
         """Erstellt Canvas, Scrollbars und den Grid-Stack des Editorbereichs."""

@@ -15,6 +15,7 @@ from bw_gui.files import query
 
 from kartograph.core.domain.grade_display_mode import (
     DEFAULT_GRADE_DISPLAY_MODE,
+    GRADE_MODE_NONE,
     GradeDisplayMode,
     is_grade_display_mode,
 )
@@ -26,6 +27,7 @@ from kartograph.core.domain.seat_orientation import orient_geometries, orientati
 from kartograph.core.domain.settings import DEFAULT_NAME_FORMAT
 from kartograph.core.domain.student_naming import compute_display_names
 from kartograph.core.domain.table_groups import build_seat_geometries_v4
+from kartograph.core.usecases.v4.symbol_usecases import desk_symbols_by_student
 from kartograph.core.usecases.v4.tablegroup_usecases import normalize_tablegroups
 from kartograph.infrastructure.exporters.pdf_desk_renderer import PdfDeskRenderer
 from kartograph.infrastructure.exporters.reportlab_loader import load_reportlab
@@ -111,7 +113,7 @@ class PdfSeatingPlanExporter:
 
         Args:
             plan: Zu exportierender Sitzplan.
-            course: Kurs, dessen Noten und Symbole gedruckt werden; ``None`` druckt keine.
+            course: Kurs, dessen Noten gedruckt werden; er steht dann auch im Titel. ``None`` druckt keine.
             output_path: Datei, in die genau hier gezeichnet wird. Die GUI übergibt den Pfad
                 der Hilfsdatei des Export-Dienstes (``export_service.export_through_service``),
                 der erst danach das eigentliche Ziel ersetzt.
@@ -158,16 +160,17 @@ class PdfSeatingPlanExporter:
             ]
 
         c = canvas.Canvas(str(output_path), pagesize=(page_w, page_h))
-        c.setTitle(export_plan.meta.name)
+        plan_title = export_plan.title_for(None if grade_mode == GRADE_MODE_NONE else course)
+        c.setTitle(plan_title)
         context = _DeskContext(
-            colors, pdfmetrics, export_plan, course, grade_mode, visible_symbols, include_color_markers,
+            colors, pdfmetrics, export_plan, course, desk_symbols_by_student(export_plan), grade_mode, visible_symbols, include_color_markers,
             used_symbol_levels={}, used_colors=set(),
             display_names=compute_display_names(
                 active_students(export_plan.classroom.students), name_format, disambiguate_colliding_names
             ),
         )
         for orientation, area in zip(orientations, areas):
-            title = f"Sitzplan: {export_plan.meta.name}"
+            title = f"Sitzplan: {plan_title}"
             if not single:
                 title += f" – {orientation_label(orientation)}"
             self._render_plan_block(c, geometries, orientation, area, title, context)
@@ -216,7 +219,7 @@ class PdfSeatingPlanExporter:
             self._desk_renderer.render_desk(
                 c, context.colors, context.pdfmetrics, item.geometry,
                 tuple(to_pdf(wx, wy) for wx, wy in item.polygon), to_pdf(*item.center), cell_size,
-                context.plan, context.course, context.grade_mode, context.visible_symbols, context.include_color_markers,
+                context.plan, context.course, context.desk_symbols, context.grade_mode, context.visible_symbols, context.include_color_markers,
                 context.used_symbol_levels, context.used_colors, context.display_names,
             )
 
@@ -247,6 +250,7 @@ class _DeskContext:
     pdfmetrics: Any
     plan: SeatingPlan
     course: PlanCourse | None
+    desk_symbols: dict
     grade_mode: GradeDisplayMode
     visible_symbols: set[str] | None
     include_color_markers: bool

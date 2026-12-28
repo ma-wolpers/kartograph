@@ -58,7 +58,8 @@ class DocsColumnActionsMixin:
         """Graut Spaltenknöpfe aus, die für die aktuelle Auswahl nichts tun können."""
         target = self._docs_column_target()
         for action, button in getattr(self, "_docs_column_buttons", {}).items():
-            button.state(["!disabled"] if can_run(action, target) else ["disabled"])
+            runnable = can_run(action, target) and not self._course_missing_for(target.area)
+            button.state(["!disabled"] if runnable else ["disabled"])
 
     def _run_docs_column_action(self, action: ColumnAction) -> None:
         """Führt *action* für die Spalte der ausgewählten Zelle aus (Knopf und Tastenkürzel).
@@ -69,6 +70,8 @@ class DocsColumnActionsMixin:
         target = self._docs_column_target()
         if not self.current_plan or not can_run(action, target):
             self.status_var.set(action_label(action, target))
+            return
+        if self._report_blocked_area(target.area):
             return
         if action == "add":
             adders = {

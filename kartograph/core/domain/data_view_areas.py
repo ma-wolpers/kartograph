@@ -38,6 +38,11 @@ class DataArea(Enum):
         """Lässt sich der Bereich ausblenden? (Nur die Namen sind immer da.)"""
         return self is not DataArea.NAMEN
 
+    @property
+    def needs_course(self) -> bool:
+        """Gehört der Inhalt zu einem Kurs? (Namen und Notizen gelten für die ganze Lerngruppe.)"""
+        return self in (DataArea.DOKU, DataArea.NOTEN)
+
 
 _LABELS = {DataArea.NAMEN: "Namen", DataArea.DOKU: "Doku", DataArea.NOTIZEN: "Notizen", DataArea.NOTEN: "Noten"}
 

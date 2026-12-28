@@ -202,7 +202,7 @@ class FakePlanRepository:
         self._plans[plan_path] = plan
 
     def create_new_plan(
-        self, plans_dir: Path, plan_name: str, overwrite: bool = False
+        self, plans_dir: Path, plan_name: str, overwrite: bool = False, *, kind: object = None
     ) -> tuple[Path, object]:
         name = plan_name.strip() or "Neuer Sitzplan"
         path = plans_dir / f"{name}.json"
@@ -229,6 +229,12 @@ class FakePlanRepository:
 
     def delete_plan(self, plan_path: Path) -> None:
         self._plans.pop(plan_path, None)
+
+    def learning_group(self, plan_path: Path) -> None:
+        return None
+
+    def recreate_plan(self, plan: object, plan_path: Path, group: None) -> None:
+        self.save_plan(plan, plan_path)
 
     def duplicate_plan(
         self, source_path: Path, target_name: str, overwrite: bool = False

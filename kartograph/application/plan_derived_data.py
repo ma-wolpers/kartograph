@@ -24,7 +24,7 @@ from kartograph.core.usecases.v4.grade_usecases import (
     compute_grade_subtotal_display_by_student,
 )
 from kartograph.core.usecases.v4.submission_usecases import count_submission_statuses_by_student
-from kartograph.core.usecases.v4.symbol_usecases import summarize_latest_symbols_by_student
+from kartograph.core.usecases.v4.symbol_usecases import desk_symbols_by_student, summarize_latest_symbols_by_student
 
 
 class PlanDerivedData:
@@ -58,6 +58,11 @@ class PlanDerivedData:
     def latest_symbols(self) -> dict:
         """Neueste Symbolstärken je Schüler (``summarize_latest_symbols_by_student``)."""
         return summarize_latest_symbols_by_student(self.plan, self.course)
+
+    @cached_property
+    def desk_symbols(self) -> dict:
+        """Symbole am Tisch je Schüler, für alle Kurse gleich (``desk_symbols_by_student``)."""
+        return desk_symbols_by_student(self.plan)
 
     @cached_property
     def grade_value_lists(self) -> dict:

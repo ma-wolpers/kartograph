@@ -70,6 +70,19 @@ def create_group(register: Register, name: str, kind: GroupKind) -> tuple[Regist
     return replace(register, groups=(*register.groups, group)), group
 
 
+def find_group(register: Register, name: str) -> LearningGroup | None:
+    """Lerngruppe zu einem eingegebenen Namen, ``None``, wenn es sie nicht gibt.
+
+    Args:
+        register: Bisheriger Stand.
+        name: Eingabe; wird normalisiert.
+
+    Raises:
+        RegisterError: Der Name ist unbrauchbar.
+    """
+    return register.group_by_name(_clean_name(name))
+
+
 def rename_group(register: Register, group_id: str, name: str) -> Register:
     """Benennt eine Lerngruppe um; Groß-/Kleinschreibung allein darf sich ändern.
 
@@ -97,6 +110,44 @@ def delete_group(register: Register, group_id: str) -> Register:
     """
     _require_group(register, group_id)
     return _with_groups(register, tuple(g for g in register.groups if g.group_id != group_id))
+
+
+def copy_group(register: Register, group_id: str, name: str) -> tuple[Register, LearningGroup]:
+    """Legt eine zweite Lerngruppe mit denselben Personen an (dieselben IDs, keine neuen Personen).
+
+    Args:
+        register: Bisheriger Stand.
+        group_id: Vorlage.
+        name: Name der neuen Lerngruppe.
+
+    Raises:
+        RegisterError: Unbekannte Vorlage, unbrauchbarer oder vergebener Name.
+    """
+    source = _require_group(register, group_id)
+    group = LearningGroup(uuid.uuid4().hex, _free_name(register, name), source.kind, source.member_ids)
+    return replace(register, groups=(*register.groups, group)), group
+
+
+def restore_group(
+    register: Register, group: LearningGroup, names: Mapping[StudentId, PersonName]
+) -> Register:
+    """Stellt eine gelöschte Lerngruppe samt Personen wieder her.
+
+    Personen, die das Register noch kennt, behalten ihren heutigen Namen.
+
+    Args:
+        register: Bisheriger Stand.
+        group: Lerngruppe, wie sie vor dem Löschen war.
+        names: Namen der Mitglieder zum Zeitpunkt des Löschens.
+
+    Raises:
+        RegisterError: Der Name ist inzwischen vergeben.
+    """
+    _free_name(register, group.name, own_id=group.group_id)
+    persons = {**names, **register.persons}
+    members = tuple(person_id for person_id in group.member_ids if person_id in persons)
+    others = tuple(g for g in register.groups if g.group_id != group.group_id)
+    return _with_groups(Register(MappingProxyType(persons), others), (*others, replace(group, member_ids=members)))
 
 
 def add_members(register: Register, group_id: str, person_ids: Iterable[StudentId]) -> Register:
@@ -223,14 +274,19 @@ def _free_name(register: Register, name: str, *, own_id: str | None = None) -> s
         name: Gewünschter Name.
         own_id: Lerngruppe, die den Namen selbst tragen darf (Umbenennen).
     """
-    try:
-        clean = normalize_group_name(name)
-    except ValueError as error:
-        raise RegisterError(str(error)) from error
+    clean = _clean_name(name)
     taken = register.group_by_name(clean)
     if taken is not None and taken.group_id != own_id:
         raise RegisterError(f"Die Lerngruppe „{taken.name}“ gibt es schon.")
     return clean
+
+
+def _clean_name(name: str) -> str:
+    """Normalisiert *name*; unbrauchbare Namen werden zum ``RegisterError``."""
+    try:
+        return normalize_group_name(name)
+    except ValueError as error:
+        raise RegisterError(str(error)) from error
 
 
 def _with_group(register: Register, group: LearningGroup) -> Register:

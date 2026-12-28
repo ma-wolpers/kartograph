@@ -14,7 +14,7 @@ from kartograph.core.domain.grid_symbol_filter import hidden_from_selection, vis
 from kartograph.core.domain.models_v4 import SeatingPlan
 from kartograph.core.domain.permanent_absence import is_active
 from kartograph.core.intents.view_intents import UpdateSettingsIntent
-from kartograph.core.usecases.v4.symbol_usecases import summarize_latest_symbols
+from kartograph.core.usecases.v4.symbol_usecases import desk_symbols_by_student
 from bw_gui.runtime import ui
 from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import Checkbox
@@ -26,7 +26,7 @@ class ExportMixin:
     def _collect_export_symbols(self, plan: SeatingPlan) -> list[str]:
         """Gibt alle im Plan tatsächlich vorhandenen diagnostischen Symbole in Katalog-Reihenfolge zurück.
 
-        Berücksichtigt Dokumentations-Einträge vorrangig, fällt auf Raster-Symbole zurück.
+        Welche Symbole am Tisch stehen, regelt ``desk_symbols_by_student``.
         Dokumentationsgebundene Symbole (z. B. "Abwesend") werden bewusst ausgeschlossen,
         da sie den zuletzt jemals gesetzten Wert zeigen würden statt eines für den
         gedruckten Sitzplan sinnvollen Dauerzustands.
@@ -35,13 +35,12 @@ class ExportMixin:
             plan: Sitzplan dessen Symbole gesammelt werden.
         """
         diagnostic_names = set(self.diagnostic_symbol_catalog)
+        desk_symbols = desk_symbols_by_student(plan)
         seen: set[str] = set()
         for student in plan.classroom.students:
             if not is_active(student):  # dauerhaft Abwesende erscheinen nicht im PDF
                 continue
-            summary = summarize_latest_symbols(plan, self.active_course, student.student_id)
-            source = summary if summary else student.diagnostic.symbols
-            for symbol_name, raw_count in source.items():
+            for symbol_name, raw_count in desk_symbols.get(student.student_id, {}).items():
                 if symbol_name not in diagnostic_names:
                     continue
                 try:

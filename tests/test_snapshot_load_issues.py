@@ -9,6 +9,8 @@ der Festplatte gelesen, kein GUI-Cache, der veralten könnte).
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import (
@@ -142,16 +144,15 @@ class TestNoCacheFreshness:
 
     def test_issue_disappears_after_plan_is_saved_clean(self, repo, tmp_path):
         plans_dir = tmp_path / "plans"
-        path, plan = repo.create_new_plan(plans_dir, "Klasse 5a")
+        path, _plan = repo.create_new_plan(plans_dir, "Klasse 5a")
 
-        payload = serialize_plan(plan)
+        payload = json.loads(path.read_text(encoding="utf-8"))
         payload["snapshots"] = [{
             "snapshot_id": "a",
             "name": "X",
             "teacher_seat": {"x": 0, "y": 0},
             "seats": {"not-a-valid-uuid": {"x": 1, "y": 1}},
         }]
-        import json
         path.write_text(json.dumps(payload), encoding="utf-8")
 
         issues_before = repo.load_snapshot_load_issues(path)

@@ -95,6 +95,7 @@ class LayoutDocsMixin:
             if DOCS_INTENT_AREAS.get(intent) is not None:
                 self._docs_area_buttons.append((DOCS_INTENT_AREAS[intent], button))
 
+        self._build_course_bar(self.docs_toolbar)
         area_bar = tui.Frame(self.docs_container)
         area_bar.pack(fill="x", padx=12, pady=(0, 8))
         self._build_data_area_switches(area_bar)

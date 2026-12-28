@@ -11,7 +11,7 @@ GUI-Seite:
   Schalter (bw-gui ``Switch``: sofortige Wirkung) und das Ausgrauen von
   Schaltern und Toolbar-Knöpfen.
 - ``_doc_area_at``: Bereich einer Grid-Region (für Klicks).
-- ``_report_hidden_area``: einziger Sperrhinweis für Aktionen ausgeblendeter Bereiche.
+- ``_report_blocked_area``: einziger Sperrhinweis für Aktionen in ausgeblendeten Bereichen oder ohne Kurs.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ from kartograph.core.domain.data_view_areas import (
     visible_areas_for,
     with_area,
 )
+from kartograph.core.domain.plan_course import NO_COURSE_MESSAGE
 from kartograph.core.intents import UpdateSettingsIntent
 from bw_gui.runtime import ui, widgets as tui
 from bw_gui.widgets import Switch
@@ -88,7 +89,7 @@ class DataAreasMixin:
 
         Ein Schalter ist ausgegraut, wenn sein Bereich nicht mehr dazukommen
         darf (``can_enable``); ein Toolbar-Knopf, wenn sein Bereich ausgeblendet
-        ist. Programmatisches Setzen der Variablen löst ``on_change`` nicht aus.
+        ist oder ihm der Kurs fehlt. Programmatisches Setzen der Variablen löst ``on_change`` nicht aus.
         """
         visible = self._doc_visible_areas()
         for area, variable in self._data_area_vars.items():
@@ -96,7 +97,7 @@ class DataAreasMixin:
                 variable.set(area in visible)
             self._data_area_switches[area].state(["!disabled"] if can_enable(area, visible) else ["disabled"])
         for area, button in self._docs_area_buttons:
-            button.state(["!disabled"] if area in visible else ["disabled"])
+            button.state(["!disabled"] if area in visible and not self._course_missing_for(area) else ["disabled"])
         self._sync_docs_column_buttons()
 
     def _doc_area_at(self, region: Region) -> DataArea | None:
@@ -107,8 +108,12 @@ class DataAreasMixin:
         """
         return next((area for area, shown_in in regions_by_area(self._doc_axis.areas).items() if shown_in is region), None)
 
-    def _report_hidden_area(self, area: DataArea) -> bool:
-        """Meldet in der Statuszeile, dass *area* ausgeblendet ist.
+    def _course_missing_for(self, area: DataArea) -> bool:
+        """Ob *area* zu einem Kurs gehört, aber keiner gewählt ist."""
+        return area.needs_course and self.active_course is None
+
+    def _report_blocked_area(self, area: DataArea) -> bool:
+        """Meldet in der Statuszeile, warum in *area* gerade nichts geht.
 
         Einzige Stelle für diesen Hinweis (Intents eines Bereichs, Doku-Aktionen).
 
@@ -116,9 +121,13 @@ class DataAreasMixin:
             area: Bereich, in dem die Aktion wirken würde.
 
         Returns:
-            ``True``, wenn der Bereich ausgeblendet ist und die Aktion unterbleiben muss.
+            ``True``, wenn der Bereich ausgeblendet ist oder ihm der Kurs fehlt und
+            die Aktion unterbleiben muss.
         """
-        if area in self._doc_visible_areas():
+        if area not in self._doc_visible_areas():
+            self.status_var.set(f"Der Bereich „{area.label}“ ist ausgeblendet")
+        elif self._course_missing_for(area):
+            self.status_var.set(NO_COURSE_MESSAGE)
+        else:
             return False
-        self.status_var.set(f"Der Bereich „{area.label}“ ist ausgeblendet")
         return True
