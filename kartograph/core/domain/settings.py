@@ -103,6 +103,8 @@ class KartographSettings:
     # Export-Einstellungen als Rohwerte (None = nicht gesetzt; Normalisierung in bw-gui).
     export_open_after: bool | None = None
     export_locked_target_policy: str | None = None
+    # Löschfristen als Rohwerte (Schlüssel, Standards und Prüfung: ``stammbuch.retention``).
+    retention: dict[str, object] = field(default_factory=dict)
 
     def with_data_view_areas(self, plan_id: str, areas: tuple[DataArea, ...]) -> "KartographSettings":
         """Kopie mit neuer Bereichsauswahl für *plan_id* (übrige Pläne unverändert).
@@ -209,6 +211,7 @@ class KartographSettings:
             appearance=parse_stored_appearance(payload),
             export_open_after=raw_open_after if isinstance(raw_open_after, bool) else None,
             export_locked_target_policy=raw_lock_policy if isinstance(raw_lock_policy, str) else None,
+            retention=_scalars(payload.get("retention")),
         )
 
     def to_dict(self) -> dict:
@@ -239,12 +242,21 @@ class KartographSettings:
             "appearance": dict(self.appearance),
             "export_open_after": self.export_open_after,
             "export_locked_target_policy": self.export_locked_target_policy,
+            "retention": dict(self.retention),
         }
 
 
 def _optional_text(value: object) -> str | None:
     """Text ohne Rand-Leerzeichen; kein Text oder nur Leerzeichen = ``None`` (nicht gesetzt)."""
     return (value.strip() or None) if isinstance(value, str) else None
+
+
+def _scalars(raw: object) -> dict[str, object]:
+    """Rohwerte eines Abschnitts: Text-Schlüssel mit JSON-Skalaren, alles andere fehlt."""
+    return {
+        key: item for key, item in (raw.items() if isinstance(raw, dict) else ())
+        if isinstance(key, str) and (item is None or isinstance(item, (str, int, float, bool)))
+    }
 
 
 _LEGACY_APPEARANCE_KEYS = ("text_font_family", "text_font_size")
@@ -260,11 +272,7 @@ def parse_stored_appearance(payload: dict) -> dict[str, object]:
     Args:
         payload: Das ganze gespeicherte Einstellungs-Dict.
     """
-    raw = payload.get("appearance")
-    result = {
-        key: item for key, item in (raw.items() if isinstance(raw, dict) else ())
-        if isinstance(key, str) and (item is None or isinstance(item, (str, int, float, bool)))
-    }
+    result = _scalars(payload.get("appearance"))
     for key in _LEGACY_APPEARANCE_KEYS:
         old = payload.get(key)
         if key not in result and isinstance(old, (str, int)) and not isinstance(old, bool):

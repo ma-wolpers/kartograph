@@ -34,3 +34,5 @@ class HandlerContext:
     # Programmweiter Katalog (``SymbolCatalogRepository``); ``None`` nur in
     # Handler-Tests, die den Katalog nicht speichern.
     symbol_catalog_repository: Any = None
+    # Löschfristen (``PlanRetention``); ``None`` nur in Handler-Tests ohne Löschlauf.
+    retention: Any = None

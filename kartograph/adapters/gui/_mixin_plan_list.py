@@ -58,8 +58,9 @@ class PlanListMixin:
         return ""
 
     def _show_list_hint(self) -> None:
-        """Zeigt über der Liste, warum etwas fehlt oder wie es losgeht; sonst ist die Zeile weg."""
-        self.list_hint_var.set(self._list_problem or ("" if self._plan_index else _EMPTY_LIST_HINT))
+        """Zeigt über der Liste, warum etwas fehlt oder wie es losgeht, und fällige Löschfristen; sonst ist sie weg."""
+        hint = self._list_problem or ("" if self._plan_index else _EMPTY_LIST_HINT)
+        self.list_hint_var.set("\n".join(text for text in (hint, self._retention_hint) if text))
         if self.list_hint_var.get():
             self.list_hint_label.pack(side="top", anchor="w", pady=(0, 8), before=self.plan_listbox)
         else:

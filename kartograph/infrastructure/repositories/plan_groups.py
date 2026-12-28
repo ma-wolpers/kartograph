@@ -149,6 +149,7 @@ class PlanGroups:
         """
         if group_id and not self._has_plan(plans_dir, group_id):
             self._names.update_register(plans_dir, lambda r: (_without(r, group_id), None))
+            self._names.drop(group_id)
 
     def restore(self, plans_dir: Path, group: LearningGroup, names: dict[StudentId, PersonName]) -> None:
         """Stellt eine gelöschte Lerngruppe wieder her (Undo des Löschens).

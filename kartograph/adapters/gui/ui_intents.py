@@ -6,6 +6,8 @@ class UiIntent:
     DUPLICATE_SELECTED_PLAN = "plan.duplicate_selected"
     ARCHIVE_SELECTED_PLAN = "plan.archive_selected"
     TAKE_OVER_PLAN = "plan.take_over"
+    RETENTION = "plan.retention"
+    SEATING_TEMPLATE = "plan.seating_template"
     NEW_COURSE = "course.new"
     REMOVE_COURSE = "course.remove"
     UNSEATED_MEMBERS = "members.unseated"

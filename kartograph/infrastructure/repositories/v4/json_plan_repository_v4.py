@@ -99,7 +99,7 @@ class JsonSeatingPlanRepositoryV4:
         """
         self._backup = backup
         self._names = names
-        self._groups = PlanGroups(names, plan_dirs=lambda plans_dir: (plans_dir, self._archive_dir(plans_dir)))
+        self._groups = PlanGroups(names, plan_dirs=self.plan_dirs)
         self._takeover = PlanTakeover(
             backup, self._groups, archive_dir=self._archive_dir, file_stem=self._slugify,
             save_plan=self.save_plan, load_plan=self.load_plan,
@@ -121,6 +121,14 @@ class JsonSeatingPlanRepositoryV4:
             ``plans_dir / ARCHIVE_DIRNAME``.
         """
         return plans_dir / self.ARCHIVE_DIRNAME
+
+    def plan_dirs(self, plans_dir: Path) -> tuple[Path, ...]:
+        """Alle Ordner mit Plandateien zu *plans_dir*: er selbst und sein Archiv.
+
+        Args:
+            plans_dir: Normaler Planordner.
+        """
+        return plans_dir, self._archive_dir(plans_dir)
 
     def _plans_dir_of(self, plan_path: Path) -> Path:
         """Normaler Planordner zu *plan_path*, auch für eine archivierte Datei (dort liegt das Register).
@@ -453,6 +461,15 @@ class JsonSeatingPlanRepositoryV4:
         group_id = self._groups.group_id_of(plan_path)
         delete_file(plan_path)
         self._groups.forget(self._plans_dir_of(plan_path), group_id)
+
+    def forget_group(self, plans_dir: Path, group_id: str) -> None:
+        """Entfernt eine Lerngruppe ohne Plandatei, z. B. nach einem unterbrochenen Löschen.
+
+        Args:
+            plans_dir: Normaler Planordner.
+            group_id: ID der Lerngruppe; hat sie noch einen Plan, bleibt sie.
+        """
+        self._groups.forget(plans_dir, group_id)
 
     def learning_group(self, plan_path: Path) -> LearningGroup | None:
         """Lerngruppe des Plans, wie sie im Register steht; ``None`` bei Format v4.

@@ -217,6 +217,7 @@ class SettingsMixin:
                     ),
                 ),
                 *self._appearance_sections(),
+                *self._retention_sections(),
                 self._export_settings_section(),
             )
         )
@@ -236,6 +237,7 @@ class SettingsMixin:
             "name_clear_delay": self._controller.state.settings.name_clear_delay,
             **self._appearance_dialog_values(),
             **self._export_settings_dialog_values(),
+            **self._retention_dialog_values(),
         }
 
     def _apply_settings_dialog_payload(self, payload: dict[str, object], *, parent=None) -> bool:
@@ -256,6 +258,11 @@ class SettingsMixin:
             Speichern scheiterte, dann mit Fehlermeldung); ``False`` bei Abbruch.
         """
         if not isinstance(payload, dict):
+            return False
+        try:
+            retention = self._retention_from_payload(payload)
+        except ValueError as error:
+            messagebox.showerror("Einstellungen", str(error), parent=parent or self)
             return False
         selected_text = str(payload.get("plans_dir") or "").strip()
         selected_path = resolve_plans_dir(selected_text, self.default_plans_dir)
@@ -305,6 +312,7 @@ class SettingsMixin:
             sitzplan_popup_delay=self.sitzplan_popup_delay,
             save_delay=self.save_delay,
             name_clear_delay=parse_name_clear_delay(payload.get("name_clear_delay")),
+            retention=retention,
             **self._export_settings_from_payload(payload),
         )))
         self._update_scroll_region()
@@ -312,6 +320,7 @@ class SettingsMixin:
         self._request_grid_redraw()
         self._refresh_details_panel()
         self.refresh_plan_list()
+        self._check_retention()
         if self._settings_save_failures == failures_before:
             self.status_var.set("Einstellungen aktualisiert")
         return True

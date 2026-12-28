@@ -50,9 +50,14 @@ class RenamePlanIntent(Intent):
 
 @dataclass(frozen=True)
 class DeletePlanIntent(Intent):
-    """Löscht die Plandatei unter *plan_path* unwiderruflich."""
+    """Löscht die Plandatei unter *plan_path* samt Lerngruppe (per Undo umkehrbar).
+
+    *with_backups* löscht zusätzlich endgültig alle Sicherungen des Plans; die GUI
+    setzt es nur nach ausdrücklicher Rückfrage.
+    """
 
     plan_path: Path
+    with_backups: bool = False
 
 
 @dataclass(frozen=True)

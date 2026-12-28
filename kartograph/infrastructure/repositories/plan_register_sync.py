@@ -62,6 +62,14 @@ class PlanRegisterSync:
         if plan.group_id:  # an old plan has nothing in the register yet: its takeover must transfer every name
             self._synced[plan.group_id] = plan_names(plan)
 
+    def drop(self, group_id: str) -> None:
+        """Vergisst die Namen einer gelöschten Lerngruppe.
+
+        Args:
+            group_id: ID der Lerngruppe.
+        """
+        self._synced.pop(group_id, None)
+
     def transfer(self, plan: SeatingPlan, plans_dir: Path) -> None:
         """Schreibt die seit dem Vergleichsstand geänderten Namen und Mitglieder ins Register.
 

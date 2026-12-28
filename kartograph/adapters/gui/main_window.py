@@ -90,6 +90,7 @@ from bw_gui.runtime import BwBaseWindow, TextClipboard, TkTextClipboard, on_dest
 from bw_gui.menu import section_spec
 from kartograph.adapters.gui._mixin_courses import CoursesMixin
 from kartograph.adapters.gui._mixin_members import MembersMixin
+from kartograph.adapters.gui._mixin_retention import RetentionMixin
 from kartograph.adapters.gui._mixin_takeover import TakeoverMixin
 from kartograph.adapters.gui._mixin_state_apply import StateApplyMixin
 from kartograph.core.domain.plan_course import PlanCourse
@@ -121,6 +122,7 @@ class KartographMainWindow(
     CoursesMixin,
     MembersMixin,
     TakeoverMixin,
+    RetentionMixin,
     PlanSaveMixin,
     DocsDialogsMixin,
     DocsEventsMixin,
@@ -437,6 +439,7 @@ class KartographMainWindow(
                 self._center_window_on_screen()
             self.refresh_plan_list()
             self.show_plan_list_view()
+            self._check_retention()
         except Exception:
             LOGGER.exception("Deferred startup view initialization failed")
             raise

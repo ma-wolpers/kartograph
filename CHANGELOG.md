@@ -16,6 +16,12 @@ The format is based on Keep a Changelog.
   - Personen werden über den Namen zugeordnet. Ist jemand nicht eindeutig, wählst du selbst.
   - Bedeutet dieselbe Farbe in beiden Plänen Verschiedenes oder unterscheiden sich Symbolstärken und Notizen, fragt der Assistent nach.
   - Der alte Plan liegt danach unverändert im Archiv. Strg+Z macht die Übernahme nicht rückgängig.
+- **Löschfristen für personenbezogene Daten.** Sechs Wochen nach Ende des Schuljahrs sind Namen, Noten und Tagesdoku zu löschen. Kartograph sagt es zwei Wochen vorher über der Planliste und löscht nie von allein.
+  - „Datei → Löschfristen …“ zeigt, was fällig ist, was dabei verschwindet und was bleibt. Je Eintrag löschst du, stellst mit Datum und Grund zurück (höchstens ein Jahr) oder entscheidest später.
+  - Läuft in der Lerngruppe noch ein anderer Kurs, wird nur der alte Kurs gelöscht. Sonst verschwindet die ganze Lerngruppe. Alle Sicherungen auf diesem Rechner, die davon noch etwas enthalten, werden mit gelöscht.
+  - Übrig bleiben im Ordner „Verwuerfelt“ Noten, Mitarbeit und Symbole ohne Namen und Daten in zufälliger Reihenfolge, dazu getrennt die leere Tischanordnung. Tagesnotizen verschwinden, bekannte Namen in Überschriften werden ersetzt.
+  - Unter Einstellungen → Löschfristen stellst du Ende des Schuljahrs, Frist und Vorwarnzeit ein und ob überhaupt etwas übrig bleibt.
+- **Tischanordnung wiederverwenden.** „Datei → Tischanordnung übernehmen …“ stellt die leeren Tische einer gelöschten Lerngruppe in einem neuen Sitzplan auf. Verschiebung und Drehung von Tischgruppen kommen nicht mit.
 - **Personen ohne Platz.** „Bearbeiten → Personen ohne Platz …“ zeigt, wer zur Lerngruppe gehört, aber noch keinen Tisch hat. „Aufnehmen …“ holt Personen aus anderen Lerngruppen dazu, zum Beispiel für einen Kurs aus mehreren Klassen. Gesetzt wird zuerst auf die markierten freien Stellen, danach auf leere Tische.
 - **Namen gelten überall.** Eine Person, die in mehreren Lerngruppen ist, hat nur einen Namen: Änderst du ihn in einer, ändert er sich in allen. Soll jemand anderes auf dem Platz sitzen, überschreibe den Namen nicht, sondern lösche den Tisch und lege ihn neu an.
 - **Abgaben zuordnen: Ordner „Nachname, Vorname“ werden erkannt.** Ein ZIP-Ordner „Müller, Anna“ gehört jetzt automatisch zu Anna Müller. Auch Umlaute aus ZIP-Dateien vom Mac passen.
@@ -91,6 +97,7 @@ The format is based on Keep a Changelog.
 - Schueler-Felder unterstuetzen jetzt einen separaten "Nachname" neben dem Vornamen; PDF-Export, Legenden und Dokumentationsansicht verwenden automatisch beide Felder.
 
 ### Changed
+- **Beim Löschen einer Lerngruppe fragt Kartograph nach den Sicherungen.** Bisher blieben bis zu 20 Sicherungen mit Noten und Namen unbemerkt liegen.
 - **Alte Pläne sind nur noch zum Ansehen da, bis du sie übernimmst.** In der Planliste steht bei ihnen „alter Plan“. Öffnen, drucken und exportieren geht weiter; beim Bearbeiten nennt die Statuszeile den Weg zur Übernahme.
 - **Die Planliste spricht von Lerngruppen.** „Neu“ legt eine Lerngruppe an und fragt nach Name und Art (Klasse oder Kurs aus mehreren Klassen). Namen sind eindeutig und enthalten Bindestriche statt Leerzeichen, wie im Kursplaner. Ein leerer Ordner bekommt keinen Plan „Neuer Sitzplan“ mehr, sondern einen Hinweis.
 - **PDF und CSV nennen den Kurs**, wenn Noten oder Tagesdoku darin stehen, zum Beispiel „Mat gr6 26-2“.

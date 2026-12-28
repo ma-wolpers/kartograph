@@ -12,7 +12,7 @@ from kartograph.adapters.gui.main_window_constants import MIN_WINDOW_HEIGHT, MIN
 from kartograph.application.app_controller import KartographAppController
 from kartograph.infrastructure.exporters.export_service import EXPORT_KINDS
 from kartograph.core.usecases.register_usecases import NamesNotTransferredError
-from kartograph.infrastructure.repositories.plan_repository_factory import build_plan_repository
+from kartograph.infrastructure.repositories.plan_repository_factory import build_plan_repository, build_plan_retention
 from kartograph.infrastructure.repositories.settings_repository import JsonSettingsRepository
 from kartograph.infrastructure.repositories.symbol_catalog_repository import JsonSymbolCatalogRepository
 
@@ -57,8 +57,9 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
     data_dir = AppPaths.discover(APP_INFO.appdata_folder, start_dir=workspace_root, ensure=False).data_dir
 
     settings_repository = JsonSettingsRepository(config_path=config_path, on_save_error=settings_save_errors)
+    backup_root = data_dir / "backups"
     plan_repository = build_plan_repository(
-        data_dir / "backups", on_backup_error=backup_errors, on_names_not_transferred=register_conflicts
+        backup_root, on_backup_error=backup_errors, on_names_not_transferred=register_conflicts
     )
 
     controller = KartographAppController(
@@ -67,6 +68,7 @@ def build_gui_dependencies(workspace_root: Path) -> AppDependencies:
         default_plans_dir=default_plans_dir,
         symbol_catalog_repository=JsonSymbolCatalogRepository(symbols_path, competences_path),
         on_state_changed=lambda _state: None,  # replaced by main_window after init
+        retention=build_plan_retention(backup_root, plan_repository),
     )
 
     return AppDependencies(

@@ -179,7 +179,7 @@ def handle_delete_plan(intent: DeletePlanIntent, state: AppState, ctx: HandlerCo
     angelegter Plan versehentlich ihren Verlauf erben.
 
     Args:
-        intent: Pfad des zu löschenden Plans.
+        intent: Pfad des zu löschenden Plans und ob seine Sicherungen mitgehen.
         state: Aktueller AppState.
         ctx: Handler-Kontext (Repository, History).
     """
@@ -190,10 +190,17 @@ def handle_delete_plan(intent: DeletePlanIntent, state: AppState, ctx: HandlerCo
         loaded_plan = group = None
 
     try:
+        backups = ctx.retention.backups_of(intent.plan_path) if intent.with_backups else []
         ctx.plan_repository.delete_plan(intent.plan_path)
     except Exception:
         _log.exception("handle_delete_plan: failed for %s", intent.plan_path)
         return dataclasses.replace(state, status_message="Fehler beim Löschen")
+    if backups:
+        try:
+            ctx.retention.delete_backups(backups)
+        except Exception as error:
+            _log.exception("handle_delete_plan: backups of %s", intent.plan_path)
+            state = dataclasses.replace(state, status_message=f"Nicht alle Sicherungen gelöscht: {error}")
 
     if loaded_plan is not None:
         ctx.list_history.record(DeletePlanAction(path=intent.plan_path, plan=loaded_plan, group=group))

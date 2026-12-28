@@ -53,6 +53,8 @@ class ShortcutMixin:
             UiIntent.DUPLICATE_SELECTED_PLAN: lambda: self.duplicate_selected_plan_dialog(),
             UiIntent.ARCHIVE_SELECTED_PLAN: lambda: self.archive_or_restore_selected_plan_dialog(),
             UiIntent.TAKE_OVER_PLAN: lambda: self.take_over_plan_dialog(),
+            UiIntent.RETENTION: lambda: self.retention_dialog(),
+            UiIntent.SEATING_TEMPLATE: lambda: self.seating_template_dialog(),
             UiIntent.NEW_COURSE: lambda: self.new_course_dialog(),
             UiIntent.REMOVE_COURSE: lambda: self.remove_course_dialog(),
             UiIntent.UNSEATED_MEMBERS: lambda: self.unseated_members_dialog(),

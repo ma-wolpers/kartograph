@@ -7,8 +7,10 @@ Auf einer Kurszeile entfernt es nur den Kurs.
 
 from __future__ import annotations
 
+from pathlib import Path
 
 from kartograph.adapters.gui.dialog_services import messagebox, simpledialog
+from kartograph.adapters.gui.main_window_constants import LOGGER
 from kartograph.core.intents.plan_intents import (
     ArchivePlanIntent,
     DeletePlanIntent,
@@ -95,7 +97,25 @@ class PlanCrudMixin:
         )
         if not confirm:
             return
-        self._controller.dispatch(DeletePlanIntent(plan_path=plan_path))
+        self._controller.dispatch(DeletePlanIntent(plan_path=plan_path, with_backups=self._ask_delete_backups(plan_path)))
+
+    def _ask_delete_backups(self, plan_path: Path) -> bool:
+        """Fragt, ob die Sicherungen mit gelöscht werden; ohne vorhandene Sicherungen keine Frage.
+
+        Args:
+            plan_path: Plandatei, deren Löschen schon bestätigt ist.
+        """
+        try:
+            count = len(self._controller.retention.backups_of(plan_path))
+        except Exception:
+            LOGGER.exception("_ask_delete_backups failed for %s", plan_path)
+            return False
+        return bool(count) and messagebox.askyesno(
+            "Sicherungen löschen",
+            f"Auch die {count} Sicherungen auf diesem Rechner löschen?\n\n"
+            "Sie enthalten Noten und Tagesdoku. Die Lerngruppe holt Strg+Z zurück, die Sicherungen nicht.",
+            parent=self,
+        )
 
     def archive_or_restore_selected_plan_dialog(self) -> None:
         """Archiviert den ausgewaehlten Sitzplan oder stellt ihn wieder her.

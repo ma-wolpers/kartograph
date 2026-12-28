@@ -54,6 +54,7 @@ from kartograph.application.handlers.course_handlers import (
     handle_seat_members,
     handle_select_course,
 )
+from kartograph.application.handlers.retention_handlers import handle_apply_seating_template, handle_run_retention
 from kartograph.application.handlers.takeover_handlers import handle_take_over_plan
 from kartograph.application.handlers.custom_symbol_handlers import (
     handle_add_custom_symbol,
@@ -160,6 +161,7 @@ from kartograph.core.intents.course_intents import (
     SeatMembersIntent,
     SelectCourseIntent,
 )
+from kartograph.core.intents.retention_intents import ApplySeatingTemplateIntent, RunRetentionIntent
 from kartograph.core.intents.takeover_intents import TakeOverPlanIntent
 from kartograph.core.intents.custom_symbol_intents import (
     AddCustomSymbolIntent,
@@ -255,6 +257,8 @@ class KartographAppController:
                              und ``competence_catalog``; Katalog-Handler speichern darüber).
         on_state_changed:    Callback der GUI; wird nach jeder Zustandsänderung
                              mit dem neuen ``AppState`` aufgerufen.
+        retention:           ``PlanRetention`` (Löschfristen); ``None`` nur in Tests
+                             ohne Löschlauf.
     """
 
     def __init__(
@@ -264,6 +268,7 @@ class KartographAppController:
         default_plans_dir: Path,
         symbol_catalog_repository: Any,
         on_state_changed: Callable[[AppState], None],
+        retention: Any = None,
     ) -> None:
         self._ctx = HandlerContext(
             plan_repository=plan_repository,
@@ -271,6 +276,7 @@ class KartographAppController:
             history=PlanHistory(),
             default_plans_dir=default_plans_dir,
             symbol_catalog_repository=symbol_catalog_repository,
+            retention=retention,
         )
         initial_settings = KartographSettings.from_dict(settings_repository.load_settings())
         catalog = symbol_catalog_repository.load()
@@ -338,6 +344,11 @@ class KartographAppController:
     def plan_repository(self) -> Any:
         """Das verwendete ``SeatingPlanRepository`` (für GUI-Mixins, die noch nicht migriert sind)."""
         return self._ctx.plan_repository
+
+    @property
+    def retention(self) -> Any:
+        """Löschfristen zum Lesen des Stands (gelöscht wird nur über Intents)."""
+        return self._ctx.retention
 
     @property
     def settings_repository(self) -> Any:
@@ -429,6 +440,8 @@ class KartographAppController:
         r.register(DuplicatePlanIntent,  lambda i, s: handle_duplicate_plan(i, s, ctx))
         r.register(ArchivePlanIntent,    lambda i, s: handle_archive_plan(i, s, ctx))
         r.register(TakeOverPlanIntent,   lambda i, s: handle_take_over_plan(i, s, ctx))
+        r.register(RunRetentionIntent, lambda i, s: handle_run_retention(i, s, ctx))
+        r.register(ApplySeatingTemplateIntent, lambda i, s: handle_apply_seating_template(i, s, ctx))
         r.register(RestorePlanIntent,    lambda i, s: handle_restore_plan(i, s, ctx))
 
         # Kurse und Mitglieder
