@@ -1,6 +1,6 @@
 """Überträgt Namensänderungen eines geöffneten Plans ins Register.
 
-Merkt sich je Plan, welche Namen beim Öffnen oder letzten Speichern galten, und
+Merkt sich je Lerngruppe, welche Namen beim Öffnen oder letzten Speichern galten, und
 gibt beim Speichern nur den Unterschied weiter (``merge_group_edit``). Ein Plan,
 an dem kein Name geändert wurde, rührt das Register nicht an.
 """
@@ -59,7 +59,8 @@ class PlanRegisterSync:
             plan: Frisch geladener Plan. Nur beim Öffnen aufrufen: Ein Laden für
                 die Planliste würde sonst den Stand eines offenen Plans verschieben.
         """
-        self._synced[plan.plan_id] = plan_names(plan)
+        if plan.group_id:  # an old plan has nothing in the register yet: its takeover must transfer every name
+            self._synced[plan.group_id] = plan_names(plan)
 
     def transfer(self, plan: SeatingPlan, plans_dir: Path) -> None:
         """Schreibt die seit dem Vergleichsstand geänderten Namen und Mitglieder ins Register.
@@ -75,12 +76,12 @@ class PlanRegisterSync:
             RegisterError: Die Lerngruppe gibt es nicht mehr.
             FileServiceError: Das Register ist nicht les- oder schreibbar.
         """
-        before, after = self._synced.get(plan.plan_id, {}), plan_names(plan)
+        before, after = self._synced.get(plan.group_id, {}), plan_names(plan)
         if before == after:
             return
         _register, conflicts = self._registers.update(
             plans_dir, lambda register: merge_group_edit(register, plan.group_id, before, after)
         )
-        self._synced[plan.plan_id] = after
+        self._synced[plan.group_id] = after
         if conflicts:
             self._on_names_not_transferred(NamesNotTransferredError(conflicts))

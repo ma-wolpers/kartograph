@@ -96,6 +96,7 @@ class MenuMixin:
             SharedMenuItem(type="command", label=self._menu_label("Lerngruppe löschen", UiIntent.GLOBAL_DELETE), command=lambda: self._handle_intent(UiIntent.DELETE_SELECTED_PLAN)),
             SharedMenuItem(type="command", label=self._menu_label("Lerngruppe duplizieren", UiIntent.DUPLICATE_SELECTED_PLAN), command=lambda: self._handle_intent(UiIntent.DUPLICATE_SELECTED_PLAN)),
             SharedMenuItem(type="separator"),
+            SharedMenuItem(type="command", label="In Lerngruppe übernehmen …", command=lambda: self._handle_intent(UiIntent.TAKE_OVER_PLAN)),
             SharedMenuItem(type="command", label="Neuer Kurs …", command=lambda: self._handle_intent(UiIntent.NEW_COURSE)),
             SharedMenuItem(type="command", label="Kurs entfernen …", command=lambda: self._handle_intent(UiIntent.REMOVE_COURSE)),
             self._grade_scale_menu_item(),
@@ -158,8 +159,7 @@ class MenuMixin:
             parent=self,
         ):
             return
-        self._controller.dispatch(SetGradeScaleIntent(scale_id=target.scale_id))
-        self.status_var.set(f"Notenskala: {target.label}")
+        self._dispatch_change(SetGradeScaleIntent(scale_id=target.scale_id), f"Notenskala: {target.label}")
 
     def _menu_items_edit(self):
         """Liefert die Menüeinträge für das Bearbeiten-Menü."""

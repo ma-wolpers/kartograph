@@ -64,8 +64,7 @@ class DocsNavMixin:
         self._docs_inline_editor = None
         self._docs_inline_editor_target = None
         if commit is not None:
-            self._controller.dispatch(commit.intent)
-            self.status_var.set(commit.message)
+            self._dispatch_change(commit.intent, commit.message)
         if editor.winfo_exists():
             editor.destroy()
         return True

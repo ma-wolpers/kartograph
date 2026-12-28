@@ -83,10 +83,10 @@ class TestSummarizeLatestSymbolsByStudent:
 class TestDeskSymbols:
     """Was am Tisch steht, gilt für die ganze Lerngruppe, nicht für einen Kurs."""
 
-    MATHS, INFORMATICS = (PlanCourse(short, SchoolTerm.parse("26-2")) for short in ("Mat", "Inf"))
+    MATHS, INFORMATICS = COURSE, PlanCourse("Inf", SchoolTerm.parse("26-2"))
 
     def _two_courses(self, plan):
-        return add_course(add_course(plan, self.MATHS, 6), self.INFORMATICS, 6)
+        return add_course(plan, self.INFORMATICS, 6)
 
     def test_newest_entry_of_any_course_counts(self, anna_id, plan_with_anna):
         plan = record_symbol(self._two_courses(plan_with_anna), self.MATHS, anna_id, DATE, SYM, 1)

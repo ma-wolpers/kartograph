@@ -15,8 +15,8 @@ from kartograph.core.domain.models_v4 import GroupSeat, TableGroup
 from kartograph.core.intents.plan_intents import OpenPlanIntent
 from kartograph.core.intents.student_intents import MoveStudentIntent
 from kartograph.core.usecases.v4.tablegroup_usecases import compute_normalized_tablegroups
-from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_shared
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_shared
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, FakePlanRepository
 from tests.test_plan_save_debounce import _make_ctx
@@ -95,11 +95,11 @@ def test_opening_a_file_with_stale_groups_normalizes_them() -> None:
     """Eine Datei, deren Gruppen nicht zur Sitznachbarschaft passen, wird beim Öffnen korrigiert.
 
     Das Repository selbst bleibt ein treuer Spiegel (veraltete Gruppen kommen
-    unverändert aus ``deserialize_plan``), erst ``handle_open_plan`` normalisiert.
+    unverändert aus ``deserialize_shared``), erst ``handle_open_plan`` normalisiert.
     """
     plan, loner = _rotated_pair_plan_with_loner()
     loner.seat.x, loner.seat.y = 3, 2  # veraltet: (3,2) steht in keiner gespeicherten Gruppe
-    stored = deserialize_plan(serialize_plan(plan))
+    stored = deserialize_shared(serialize_shared(plan))
     assert _seat_rotation(stored.tablegroups, 3, 2) is None
     path = PLANS_DIR / "stale.json"
     ctx = _make_ctx(FakePlanRepository(plans={path: stored}))

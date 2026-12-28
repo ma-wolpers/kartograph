@@ -25,8 +25,8 @@ from kartograph.core.usecases.v4.grade_usecases import add_grade_column
 from kartograph.core.usecases.v4.student_usecases import drop_unnamed_desk_data, set_permanently_absent
 from kartograph.core.usecases.v4.symbol_usecases import record_symbol
 from kartograph.core.usecases.v4.tablegroup_usecases import apply_normalized_tablegroups
-from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_shared
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_shared
 from tests.conftest import COURSE, make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx
 
@@ -136,11 +136,11 @@ def test_opening_a_plan_cleans_old_data_at_empty_desks() -> None:
 
 def test_roundtrip_writes_the_key_only_when_set() -> None:
     absent, present = _absent(make_student()), make_student(x=2, first_name="Ben")
-    payload = serialize_plan(make_plan(students=[absent, present]))
+    payload = serialize_shared(make_plan(students=[absent, present]))
     raw = {s["student_id"]: s for s in payload["classroom"]["students"]}
     assert raw[str(absent.student_id)]["permanently_absent"] is True
     assert "permanently_absent" not in raw[str(present.student_id)]
-    restored = deserialize_plan(payload)
+    restored = deserialize_shared(payload)
     assert restored.student_by_id(absent.student_id).permanently_absent
     assert not restored.student_by_id(present.student_id).permanently_absent
 

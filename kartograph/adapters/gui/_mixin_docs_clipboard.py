@@ -84,8 +84,7 @@ class DocsClipboardMixin:
             self.status_var.set(_NOT_WRITABLE)
             return
         self._copy_docs_cell_to_clipboard(student, key)
-        self._controller.dispatch(intent)
-        self.status_var.set("Ausgeschnitten")
+        self._dispatch_change(intent, "Ausgeschnitten")
 
     def paste_docs_cell(self) -> None:
         """Fügt die Zwischenablage in die ausgewählte Zelle ein (ein Undo-Schritt)."""
@@ -117,5 +116,4 @@ class DocsClipboardMixin:
         else:
             self.status_var.set(_NOT_WRITABLE)
             return
-        self._controller.dispatch(intent)
-        self.status_var.set("Eingefügt")
+        self._dispatch_change(intent, "Eingefügt")

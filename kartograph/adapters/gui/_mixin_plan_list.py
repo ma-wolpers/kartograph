@@ -16,7 +16,7 @@ from kartograph.adapters.gui.main_window_constants import LOGGER
 from kartograph.application.app_state import PlanListEntry
 from kartograph.application.plan_listing import build_plan_list
 from kartograph.core.domain.plan_course import PlanCourse
-from kartograph.core.domain.register import GroupKind
+from kartograph.core.domain.register import GROUP_KIND_LABELS, GroupKind
 from kartograph.core.intents.plan_intents import CreatePlanIntent, OpenPlanIntent
 from stammbuch.learning_group import normalize_group_name
 from bw_gui.files import FileServiceError
@@ -25,7 +25,6 @@ from bw_gui.runtime import widgets as tui
 from bw_gui.widgets import RadioGroup
 
 _EMPTY_LIST_HINT = "Noch keine Lerngruppe. Lege mit „Neue Lerngruppe“ (Strg+N) eine an."
-_GROUP_KIND_LABELS = {GroupKind.CLASS: "Klasse", GroupKind.COURSE_GROUP: "Kurs aus mehreren Klassen"}
 
 
 class PlanListMixin:
@@ -150,7 +149,7 @@ class PlanListMixin:
         name_entry.pack(fill="x", pady=(2, 10))
         kind_var = ui.StringVar(value=GroupKind.CLASS.value)
         RadioGroup(
-            frame, title="Art", variable=kind_var, options=[(kind.value, label) for kind, label in _GROUP_KIND_LABELS.items()]
+            frame, title="Art", variable=kind_var, options=[(kind.value, label) for kind, label in GROUP_KIND_LABELS.items()]
         ).pack(anchor="w", pady=(0, 10))
         error_var = ui.StringVar()
         tui.Label(frame, textvariable=error_var, style="Error.TLabel").pack(anchor="w")

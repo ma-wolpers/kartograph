@@ -35,6 +35,10 @@ class _Window(ActiveCourseStub, MenuMixin):
         self._controller = _Controller()
         self.status_var = _Var()
 
+    def _dispatch_change(self, intent, done):
+        """Ersatz für ``StateApplyMixin._dispatch_change``: nur weiterreichen."""
+        self._controller.dispatch(intent)
+
 
 def _plan_with_grade():
     student = make_student()

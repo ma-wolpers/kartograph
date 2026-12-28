@@ -249,9 +249,11 @@ class EditMixin:
         if target == is_permanently_absent(student):
             return
         self._commit_pending_edits()
-        self._controller.dispatch(SetPermanentlyAbsentIntent(student_id=student.student_id, absent=target))
         state_text = PERMANENT_ABSENCE_LABEL if target else "wieder dabei"
-        self.status_var.set(f"{student.display_name()}: {state_text}")
+        self._dispatch_change(
+            SetPermanentlyAbsentIntent(student_id=student.student_id, absent=target),
+            f"{student.display_name()}: {state_text}",
+        )
 
     def delete_selected_desk(self) -> None:
         """Löscht alle Schüler in der aktuellen Auswahl (v4)."""

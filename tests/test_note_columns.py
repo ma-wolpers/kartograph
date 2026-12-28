@@ -13,8 +13,8 @@ from kartograph.application.handlers.note_handlers import (
 from kartograph.core.domain.note_column_kinds import NOTE_VALUE_KINDS, format_date_value, parse_date_input, parse_note_value
 from kartograph.core.intents.note_intents import AddNoteColumnIntent, DeleteNoteColumnIntent, SetNoteValueIntent
 from kartograph.core.usecases.v4.note_usecases import add_note_column
-from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_shared
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_shared
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR
 from tests.test_plan_save_debounce import _make_ctx
@@ -85,15 +85,15 @@ class TestFileFormat:
         state, student = _state()
         plan, column_id = add_note_column(state.current_plan, "HA", "text")
         plan.classroom.students[0].diagnostic.note_values[column_id] = "vergessen"
-        loaded = deserialize_plan(serialize_plan(plan))
+        loaded = deserialize_shared(serialize_shared(plan))
         assert loaded.note_columns == plan.note_columns
         assert loaded.classroom.students[0].diagnostic.note_values == {column_id: "vergessen"}
 
     def test_old_files_and_broken_entries_load(self):
-        payload = serialize_plan(make_plan(students=[make_student(x=0, y=0)]))
+        payload = serialize_shared(make_plan(students=[make_student(x=0, y=0)]))
         payload.pop("note_columns")
-        assert deserialize_plan(payload).note_columns == []
+        assert deserialize_shared(payload).note_columns == []
         payload["note_columns"] = [{"column_id": "a", "kind": "farbe"}, {"kind": "text"}, {"column_id": "b", "kind": "text"},
                                    {"column_id": "b", "kind": "date"}]
-        (column,) = deserialize_plan(payload).note_columns
+        (column,) = deserialize_shared(payload).note_columns
         assert (column.column_id, column.title, column.kind) == ("b", "b", "text")

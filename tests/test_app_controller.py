@@ -1208,7 +1208,7 @@ class TestHandleGradeScale:
         plan = make_plan(students=[student])
         path = PLANS_DIR / "test.json"
         ctx = make_ctx({path: plan})
-        state = handle_open_plan(OpenPlanIntent(plan_path=path), AppState(), ctx)
+        state = handle_open_plan(OpenPlanIntent(plan_path=path, course=COURSE), AppState(), ctx)
         state = handle_add_grade_column(
             AddGradeColumnIntent(category="schriftlich", title="Arbeit 1"), state, ctx
         )

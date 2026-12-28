@@ -8,8 +8,8 @@ neu setzten. Beide Plangrößen laufen in *einem* Fenster (ein Tk-Interpreter).
 
 from __future__ import annotations
 
-from kartograph.tools.isolated_window import isolated_plan_repository, open_isolated_window
-from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.tools.isolated_window import open_isolated_window, store_plan
+from kartograph.tools.perf_bench_docs_table import SYNTHETIC_COURSE, build_synthetic_plan
 from kartograph.tools.perf_bench_gui_nav import measure_docs_navigation
 
 BUDGET_PER_STEP = 80
@@ -21,8 +21,8 @@ def test_docs_navigation_cost_does_not_grow_with_columns(tmp_path):
         results = {}
         for sessions in (10, 40):
             path = tmp_path / "plans" / f"budget_{sessions}.json"
-            isolated_plan_repository(tmp_path).save_plan(build_synthetic_plan(30, sessions, 3), path)
-            app.open_plan(path)
+            store_plan(tmp_path, build_synthetic_plan(30, sessions, 3), path)
+            app.open_plan(path, SYNTHETIC_COURSE)
             app.tk_root.update()
             results[sessions] = {m.scenario: m.tcl_calls_per_step for m in measure_docs_navigation(app, 6)}
         for scenario, calls_small in results[10].items():

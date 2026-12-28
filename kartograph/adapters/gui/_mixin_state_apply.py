@@ -170,6 +170,20 @@ class StateApplyMixin:
         self.current_plan = plan
         self._controller.replace_plan_in_state(plan)
 
+    def _dispatch_change(self, intent, done: str) -> None:
+        """Führt eine Planänderung aus und meldet *done* nur, wenn sich der Plan geändert hat.
+
+        Lehnt der Handler ab (alter Plan, kein Kurs), bleibt seine Meldung stehen.
+
+        Args:
+            intent: Intent einer Planänderung.
+            done: Erfolgsmeldung für die Statuszeile.
+        """
+        before = self._controller.state.current_plan
+        self._controller.dispatch(intent)
+        if self._controller.state.current_plan is not before:
+            self.status_var.set(done)
+
     def _apply_plan_list(
         self, plan_list: list[PlanListEntry], preferred_row: tuple[Path, PlanCourse | None] | None = None
     ) -> None:
@@ -199,4 +213,5 @@ def _plan_list_text(entry: PlanListEntry) -> str:
     if entry.course is not None:
         return f"        {entry.course.label()}"
     name = f"({entry.name})" if entry.is_archived else entry.name
-    return f"{name}  |  {entry.student_count} Schülertische"
+    old = "  |  alter Plan" if entry.is_old_format else ""
+    return f"{name}  |  {entry.student_count} Schülertische{old}"

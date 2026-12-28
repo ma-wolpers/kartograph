@@ -27,7 +27,7 @@ from kartograph.core.usecases.v4.participation_usecases import set_participation
 from kartograph.core.usecases.v4.student_usecases import delete_student, rename_student, set_nickname
 from kartograph.infrastructure.repositories.plan_repository_factory import build_plan_repository
 from kartograph.infrastructure.repositories.register_repository import register_path
-from tests.conftest import make_plan, make_student
+from tests.conftest import make_old_plan, make_plan, make_student
 from tests.test_app_controller import make_ctx
 
 MATHS = PlanCourse("Mat", SchoolTerm.parse("26-2"))
@@ -216,7 +216,7 @@ def test_a_book_without_course_cannot_be_saved_as_v5(folder):
 
 def test_plans_without_group_stay_in_v4(folder):
     path = folder.plans / "alt.json"
-    folder.repo.save_plan(make_plan(students=[make_student(first_name="Clara", last_name="C")]), path)
+    folder.repo.save_plan(make_old_plan(students=[make_student(first_name="Clara", last_name="C")]), path)
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["format_version"] == 4
     assert "documentation" in payload and "group_id" not in payload

@@ -123,8 +123,7 @@ class DocsDialogsMixin:
         )
         if not confirmed:
             return
-        self._controller.dispatch(DeleteSessionIntent(date=target_date))
-        self.status_var.set(f"Dokumentationstermin '{target_date}' gelöscht")
+        self._dispatch_change(DeleteSessionIntent(date=target_date), f"Dokumentationstermin '{target_date}' gelöscht")
 
     def _confirm_and_delete_grade_column(self, column: GradeColumn) -> None:
         """Fragt vor dem Löschen einer Notenspalte explizit nach Bestätigung.
@@ -142,8 +141,7 @@ class DocsDialogsMixin:
         )
         if not confirmed:
             return
-        self._controller.dispatch(DeleteGradeColumnIntent(column_id=column.column_id))
-        self.status_var.set(f"Notenspalte '{column.title}' gelöscht")
+        self._dispatch_change(DeleteGradeColumnIntent(column_id=column.column_id), f"Notenspalte '{column.title}' gelöscht")
 
     def set_selected_documentation_symbol_dialog(self) -> None:
         """Öffnet einen Dialog zur Symbolauswahl für die aktuelle Doku-Zelle (v4).
@@ -230,10 +228,10 @@ class DocsDialogsMixin:
             idx = int(selected[0])
             self._docs_symbol_dialog_last_index = idx
             sym = all_symbol_keys[idx]
-            self._controller.dispatch(
-                RecordDocumentationSymbolIntent(student_id=target.student_id, date=target.date, symbol=sym, strength=0)
+            self._dispatch_change(
+                RecordDocumentationSymbolIntent(student_id=target.student_id, date=target.date, symbol=sym, strength=0),
+                f"Dokumentation '{sym}' gelöscht",
             )
-            self.status_var.set(f"Dokumentation '{sym}' gelöscht")
             dialog.destroy()
 
         keys = dialog_keys(dialog)

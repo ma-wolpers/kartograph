@@ -53,3 +53,6 @@ UNASSIGNED_COURSE = PlanCourse("", None)
 
 NO_COURSE_MESSAGE = "Erst einen Kurs wählen"
 """Hinweis, wenn Noten oder Tagesdoku ohne gewählten Kurs geändert werden sollen."""
+
+OLD_PLAN_MESSAGE = "Alter Plan, nur zum Ansehen. Zum Bearbeiten erst in eine Lerngruppe übernehmen (Menü Datei)."
+"""Hinweis, wenn ein Plan im Format v4 geändert werden soll."""

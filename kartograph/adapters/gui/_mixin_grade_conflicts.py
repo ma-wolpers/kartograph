@@ -29,10 +29,12 @@ class GradeConflictsMixin:
     def _report_grade_conflicts(self) -> bool:
         """Öffnet den Dialog, falls der aktuelle Plan offene Mehrfachnoten enthält.
 
+        Ein alter Plan ist nur ansehbar; gefragt wird nach seiner Übernahme.
+
         Returns:
             ``True``, wenn der (modale) Dialog geöffnet wurde.
         """
-        if not self.current_plan or not self.active_documentation.grade_conflicts:
+        if not self.current_plan or not self.current_plan.group_id or not self.active_documentation.grade_conflicts:
             return False
         self._open_grade_conflicts_dialog()
         return True

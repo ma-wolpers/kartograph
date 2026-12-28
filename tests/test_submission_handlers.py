@@ -32,7 +32,7 @@ def _opened(catalog=CATALOG):
     anna, ben = make_student(first_name="Anna"), make_student(first_name="Ben", x=2)
     path = PLANS_DIR / "test.json"
     ctx = make_ctx({path: make_plan(students=[anna, ben])})
-    state = handle_open_plan(OpenPlanIntent(plan_path=path), AppState(), ctx)
+    state = handle_open_plan(OpenPlanIntent(plan_path=path, course=COURSE), AppState(), ctx)
     return dataclasses.replace(state, symbol_catalog=catalog), ctx, anna, ben
 
 

@@ -6,7 +6,7 @@ import pytest
 
 from kartograph.tools.migrate_v3_to_v4 import migrate_file, migrate_plan
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from tests.conftest import COURSE
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
 
 
 # ---------------------------------------------------------------------------
@@ -275,8 +275,8 @@ class TestMigrateAndDeserialize:
         v4_dict = migrate_plan(v3_plan)
         plan = deserialize_plan(v4_dict)
         assert len(plan.classroom.students) == 2
-        assert plan.documentation_of(COURSE).grade_columns[0].column_id == "col001"
-        assert len(plan.documentation_of(COURSE).sessions) == 1
+        assert plan.documentation_of(UNASSIGNED_COURSE).grade_columns[0].column_id == "col001"
+        assert len(plan.documentation_of(UNASSIGNED_COURSE).sessions) == 1
 
     def test_student_ids_are_valid_student_ids(self, v3_plan):
         from kartograph.core.domain.student_id import StudentId

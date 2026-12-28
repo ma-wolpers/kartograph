@@ -45,6 +45,8 @@ class PlanListEntry:
     student_count: int
     is_archived: bool = False
     course: PlanCourse | None = None
+    is_old_format: bool = False
+    """Plan ohne Lerngruppe (Format v4): nur ansehbar, bis er übernommen ist."""
 
 
 @dataclass(frozen=True)

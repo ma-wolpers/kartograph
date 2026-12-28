@@ -60,4 +60,6 @@ def build_plan_list(
 
 def _group_row(path: Path, plan: SeatingPlan) -> PlanListEntry:
     """Zeile der Lerngruppe von *plan*."""
-    return PlanListEntry(path=path, name=plan.meta.name, student_count=len(plan.classroom.students))
+    return PlanListEntry(
+        path=path, name=plan.meta.name, student_count=len(plan.classroom.students), is_old_format=not plan.group_id
+    )

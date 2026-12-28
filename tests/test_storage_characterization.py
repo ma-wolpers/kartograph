@@ -20,7 +20,7 @@ from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import Js
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from kartograph.infrastructure.symbol_config_loader import COMPETENCE_SPEC
 from kartograph.infrastructure.catalog_working_copy import load_working_copy, write_working_copy
-from tests.conftest import make_plan, make_plan_repository
+from tests.conftest import make_old_plan, make_plan_repository
 
 
 def _golden(payload) -> bytes:
@@ -58,7 +58,7 @@ class TestSettings:
 
 class TestPlanFile:
     def test_save_writes_golden_bytes_and_identical_backup(self, repo, tmp_path):
-        plan = make_plan(name="Klasse 7ä")
+        plan = make_old_plan(name="Klasse 7ä")
         path = tmp_path / "plans" / "klasse-7a.json"
         repo.save_plan(plan, path)
         assert path.read_bytes() == _golden(serialize_plan(plan))
@@ -69,7 +69,7 @@ class TestPlanFile:
     def test_backup_rotation_keeps_newest_twenty(self, repo, tmp_path):
         path = tmp_path / "plans" / "p.json"
         for index in range(23):
-            repo.save_plan(make_plan(name=f"Stand {index}"), path)
+            repo.save_plan(make_old_plan(name=f"Stand {index}"), path)
         names = sorted(p.name for p in (tmp_path / "backups" / "p").glob("*.json"))
         assert len(names) == 20
         newest = json.loads((tmp_path / "backups" / "p" / names[-1]).read_text(encoding="utf-8"))
@@ -83,7 +83,7 @@ class TestPlanFile:
 def _old_plan(repo, plans_dir, name):
     """Legt eine Plandatei im alten Format v4 (ohne Lerngruppe) an."""
     path = plans_dir / f"{name.lower().replace(' ', '-')}.json"
-    repo.save_plan(make_plan(name=name), path)
+    repo.save_plan(make_old_plan(name=name), path)
     return path, repo.load_plan(path)
 
 
@@ -169,7 +169,7 @@ class TestVisibleFailures:
         errors = []
         repo = make_plan_repository(blocker, on_backup_error=errors.append)
         path = tmp_path / "plans" / "p.json"
-        repo.save_plan(make_plan(name="P"), path)
+        repo.save_plan(make_old_plan(name="P"), path)
         assert path.is_file()
         assert len(errors) == 1 and isinstance(errors[0], FileServiceError)
 
@@ -178,7 +178,7 @@ class TestVisibleFailures:
         blocker.write_text("keine Ordner", encoding="utf-8")
         errors = []
         repo = make_plan_repository(blocker, on_backup_error=errors.append)
-        repo.backup_plan_snapshot(make_plan(), tmp_path / "p.json")
+        repo.backup_plan_snapshot(make_old_plan(), tmp_path / "p.json")
         assert len(errors) == 1
 
     def test_failed_settings_save_is_reported_and_returns_false(self, tmp_path):

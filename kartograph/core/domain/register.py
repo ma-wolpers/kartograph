@@ -32,6 +32,10 @@ class GroupKind(Enum):
     COURSE_GROUP = "kursgruppe"
 
 
+GROUP_KIND_LABELS = {GroupKind.CLASS: "Klasse", GroupKind.COURSE_GROUP: "Kurs aus mehreren Klassen"}
+"""Anzeigetexte der Arten in Auswahlreihenfolge."""
+
+
 @dataclass(frozen=True, slots=True)
 class PersonName:
     """Name einer Person, wie er im Register steht (Teile bereits über ``normalize_name_part``).
@@ -49,6 +53,10 @@ class PersonName:
     def is_named(self) -> bool:
         """Ob irgendein Namensteil gesetzt ist (gleiche Regel wie ``Student.is_named``)."""
         return bool(self.first_name or self.last_name or self.nickname)
+
+    def list_label(self) -> str:
+        """„Nachname, Vorname“ für Listen; ohne Nachnamen steht der Vor- oder Spitzname allein."""
+        return ", ".join(part for part in (self.last_name, self.first_name or self.nickname) if part)
 
 
 @dataclass(frozen=True, slots=True)

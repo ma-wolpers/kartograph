@@ -19,11 +19,11 @@ from kartograph.infrastructure.repositories.v4.deserializer_v4 import (
 )
 from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
-from tests.conftest import make_plan, make_plan_repository
+from tests.conftest import make_old_plan, make_plan_repository
 
 
 def _base_payload() -> dict:
-    return serialize_plan(make_plan())
+    return serialize_plan(make_old_plan())
 
 
 class TestSilentlyRepairedOrDropped:

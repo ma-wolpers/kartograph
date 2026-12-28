@@ -157,8 +157,7 @@ class DocsEditMixin:
             target = self._cell_edit_target(str(student.student_id), key)
             commit = commit_cell_text(self.current_plan, self.active_course, target, "") if target is not None else None
             if commit is not None and commit.intent is not None:
-                self._controller.dispatch(commit.intent)
-                self.status_var.set(commit.message)
+                self._dispatch_change(commit.intent, commit.message)
         elif self._doc_axis.is_date(key):
             if not self._report_if_locked(student):
                 self._controller.dispatch(ClearDocEntryIntent(student_id=student.student_id, date=self._doc_anchor_date()))

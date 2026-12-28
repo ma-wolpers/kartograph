@@ -12,7 +12,7 @@ from kartograph.application.app_state import AppState, PlanListEntry
 from kartograph.application.handler_context import HandlerContext
 from kartograph.application.plan_listing import build_plan_list
 from kartograph.core.domain.models_v4 import SeatingPlan
-from kartograph.core.domain.plan_course import NO_COURSE_MESSAGE, UNASSIGNED_COURSE, PlanCourse
+from kartograph.core.domain.plan_course import NO_COURSE_MESSAGE, OLD_PLAN_MESSAGE, UNASSIGNED_COURSE, PlanCourse
 from kartograph.core.domain.settings import resolve_plans_dir
 from kartograph.core.usecases.v4.color_usecases import drop_abandoned_palette_entries
 from kartograph.core.usecases.v4.student_usecases import drop_unnamed_desk_data
@@ -215,6 +215,9 @@ def _commit_plan_change(
 ) -> AppState:
     """Nimmt eine Planänderung auf, speichert sie und überträgt sie in den AppState.
 
+    Einzige Sperre für alte Pläne: Ein Plan ohne Lerngruppe (Format v4) bleibt, wie
+    er ist, und die Statuszeile nennt den Weg zur Übernahme.
+
     Args:
         state: Bisheriger AppState mit geöffnetem Plan.
         ctx: Handler-Kontext (History, Repository).
@@ -225,6 +228,8 @@ def _commit_plan_change(
     Returns:
         Neuer AppState mit dem geänderten Plan.
     """
+    if not state.current_plan.group_id:
+        return dataclasses.replace(state, status_message=OLD_PLAN_MESSAGE)
     _record_and_save(plan, state.current_plan_path, ctx, previous=state.current_plan, merge_key=merge_key)
     return _with_plan(state, plan, ctx, status=status)
 

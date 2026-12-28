@@ -18,7 +18,8 @@ from kartograph.core.domain.grade_scale import SCALE_POINTS_0_15, SCALE_SCHOOL_1
 from kartograph.core.domain.student_id import StudentId
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
-from tests.conftest import COURSE, make_plan, make_student
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
+from tests.conftest import make_old_plan, make_student
 
 
 def _roundtrip(plan):
@@ -26,6 +27,18 @@ def _roundtrip(plan):
     json_str = json.dumps(payload, ensure_ascii=False)
     payload2 = json.loads(json_str)
     return deserialize_plan(payload2)
+
+
+@pytest.fixture
+def plan():
+    """Leerer Plan im alten Format (überschreibt die gemeinsame Fixture im heutigen Format)."""
+    return make_old_plan()
+
+
+@pytest.fixture
+def plan_with_anna(anna_id):
+    """Alter Plan mit einer Person (überschreibt die gemeinsame Fixture)."""
+    return make_old_plan(students=[make_student(student_id=anna_id)])
 
 
 class TestBasicRoundtrip:
@@ -51,7 +64,7 @@ class TestBasicRoundtrip:
         sid = StudentId.new()
         s = make_student(student_id=sid)
         s.diagnostic.symbols = {"Laptop": 2}
-        plan = make_plan(students=[s])
+        plan = make_old_plan(students=[s])
         restored = _roundtrip(plan)
         assert restored.student_by_id(sid).diagnostic.symbols == {"Laptop": 2}
 
@@ -59,7 +72,7 @@ class TestBasicRoundtrip:
         sid = StudentId.new()
         s = make_student(student_id=sid)
         s.diagnostic.color_tags = ["gelb", "rot"]
-        plan = make_plan(students=[s])
+        plan = make_old_plan(students=[s])
         restored = _roundtrip(plan)
         assert restored.student_by_id(sid).diagnostic.color_tags == ["gelb", "rot"]
 
@@ -67,14 +80,14 @@ class TestBasicRoundtrip:
         sid = StudentId.new()
         s = make_student(student_id=sid)
         s.diagnostic.notes = ["Zeitzuschlag 25 %", "Nutzung Laptop"]
-        plan = make_plan(students=[s])
+        plan = make_old_plan(students=[s])
         restored = _roundtrip(plan)
         assert restored.student_by_id(sid).diagnostic.notes == ["Zeitzuschlag 25 %", "Nutzung Laptop"]
 
     def test_notes_default_empty_when_missing_in_json(self):
         """Abwärtskompatibilität: v4-Pläne von vor dieser Erweiterung haben kein 'notes'-Feld."""
         sid = StudentId.new()
-        plan = make_plan(students=[make_student(student_id=sid)])
+        plan = make_old_plan(students=[make_student(student_id=sid)])
         payload = serialize_plan(plan)
         del payload["classroom"]["students"][0]["diagnostic"]["notes"]
         restored = deserialize_plan(payload)
@@ -83,7 +96,7 @@ class TestBasicRoundtrip:
     def test_legacy_accommodations_key_is_read_as_notes(self):
         """Altpläne speichern die Notizen unter 'accommodations' (Feld hieß "Nachteilsausgleiche")."""
         sid = StudentId.new()
-        plan = make_plan(students=[make_student(student_id=sid)])
+        plan = make_old_plan(students=[make_student(student_id=sid)])
         payload = serialize_plan(plan)
         diagnostic = payload["classroom"]["students"][0]["diagnostic"]
         del diagnostic["notes"]
@@ -95,7 +108,7 @@ class TestBasicRoundtrip:
     def test_nickname_preserved(self):
         sid = StudentId.new()
         s = make_student(student_id=sid, first_name="Alexander", nickname="Alex")
-        plan = make_plan(students=[s])
+        plan = make_old_plan(students=[s])
         restored = _roundtrip(plan)
         restored_student = restored.student_by_id(sid)
         assert restored_student.nickname == "Alex"
@@ -105,7 +118,7 @@ class TestBasicRoundtrip:
     def test_nickname_default_empty_when_missing_in_json(self):
         """Abwärtskompatibilität: Pläne von vor der Spitzname-Erweiterung haben kein 'nickname'-Feld."""
         sid = StudentId.new()
-        plan = make_plan(students=[make_student(student_id=sid, first_name="Anna")])
+        plan = make_old_plan(students=[make_student(student_id=sid, first_name="Anna")])
         payload = serialize_plan(plan)
         del payload["classroom"]["students"][0]["nickname"]
         restored = deserialize_plan(payload)
@@ -176,68 +189,68 @@ class TestCustomSymbolsRoundtrip:
 
 class TestDocumentationRoundtrip:
     def test_grade_columns_preserved(self, plan):
-        plan.documentation_of(COURSE).grade_columns = [
+        plan.documentation_of(UNASSIGNED_COURSE).grade_columns = [
             GradeColumn(column_id="abc12345", category="schriftlich", title="Mathe 1")
         ]
         restored = _roundtrip(plan)
-        col = restored.documentation_of(COURSE).column_by_id("abc12345")
+        col = restored.documentation_of(UNASSIGNED_COURSE).column_by_id("abc12345")
         assert col is not None
         assert col.title == "Mathe 1"
 
     def test_grade_column_weight_preserved(self, plan):
-        plan.documentation_of(COURSE).grade_columns = [
+        plan.documentation_of(UNASSIGNED_COURSE).grade_columns = [
             GradeColumn(column_id="abc12345", category="sonstig", title="Referat", weight=2.5)
         ]
-        assert _roundtrip(plan).documentation_of(COURSE).column_by_id("abc12345").weight == 2.5
+        assert _roundtrip(plan).documentation_of(UNASSIGNED_COURSE).column_by_id("abc12345").weight == 2.5
 
     @pytest.mark.parametrize(("raw", "expected"), [(None, 1.0), ("quatsch", 1.0), (-2, 0.0)])
     def test_missing_or_invalid_column_weight_is_normalized(self, plan, raw, expected):
-        plan.documentation_of(COURSE).grade_columns = [GradeColumn(column_id="abc12345", category="sonstig", title="Heft")]
+        plan.documentation_of(UNASSIGNED_COURSE).grade_columns = [GradeColumn(column_id="abc12345", category="sonstig", title="Heft")]
         payload = serialize_plan(plan)
         column = payload["documentation"]["grade_columns"][0]
         if raw is None:
             column.pop("weight")
         else:
             column["weight"] = raw
-        assert deserialize_plan(payload).documentation_of(COURSE).column_by_id("abc12345").weight == expected
+        assert deserialize_plan(payload).documentation_of(UNASSIGNED_COURSE).column_by_id("abc12345").weight == expected
 
     def test_negative_category_percent_in_file_is_clamped(self, plan):
         payload = serialize_plan(plan)
         payload["documentation"]["grade_weighting"] = {"written_percent": -10, "sonstige_percent": 50}
-        weighting = deserialize_plan(payload).documentation_of(COURSE).weighting
+        weighting = deserialize_plan(payload).documentation_of(UNASSIGNED_COURSE).weighting
         assert (weighting.written_percent, weighting.sonstige_percent) == (0, 50)
 
     def test_grade_weighting_preserved(self, plan):
-        plan.documentation_of(COURSE).weighting = GradeWeighting(written_percent=60, sonstige_percent=40)
+        plan.documentation_of(UNASSIGNED_COURSE).weighting = GradeWeighting(written_percent=60, sonstige_percent=40)
         restored = _roundtrip(plan)
-        assert restored.documentation_of(COURSE).weighting.written_percent == 60
+        assert restored.documentation_of(UNASSIGNED_COURSE).weighting.written_percent == 60
 
     def test_grade_scale_preserved(self, plan):
-        plan.documentation_of(COURSE).grade_scale = SCALE_POINTS_0_15
+        plan.documentation_of(UNASSIGNED_COURSE).grade_scale = SCALE_POINTS_0_15
         restored = _roundtrip(plan)
-        assert restored.documentation_of(COURSE).grade_scale == SCALE_POINTS_0_15
+        assert restored.documentation_of(UNASSIGNED_COURSE).grade_scale == SCALE_POINTS_0_15
 
     def test_missing_or_unknown_grade_scale_defaults_to_school_grades(self, plan):
         payload = serialize_plan(plan)
         payload["documentation"].pop("grade_scale")
-        assert deserialize_plan(payload).documentation_of(COURSE).grade_scale == SCALE_SCHOOL_1_6
+        assert deserialize_plan(payload).documentation_of(UNASSIGNED_COURSE).grade_scale == SCALE_SCHOOL_1_6
         payload["documentation"]["grade_scale"] = "quatsch"
-        assert deserialize_plan(payload).documentation_of(COURSE).grade_scale == SCALE_SCHOOL_1_6
+        assert deserialize_plan(payload).documentation_of(UNASSIGNED_COURSE).grade_scale == SCALE_SCHOOL_1_6
 
     def test_session_with_entries_preserved(self):
         sid = StudentId.new()
-        plan = make_plan(students=[make_student(student_id=sid)])
+        plan = make_old_plan(students=[make_student(student_id=sid)])
         session = Session(
             date="2025-09-01",
             entries={sid: SessionEntry(symbols={"Beteiligung": 2}, note="Gut")},
         )
-        plan.documentation_of(COURSE).sessions.append(session)
-        plan.documentation_of(COURSE).grade_columns = [
+        plan.documentation_of(UNASSIGNED_COURSE).sessions.append(session)
+        plan.documentation_of(UNASSIGNED_COURSE).grade_columns = [
             GradeColumn(column_id="col00001", category="schriftlich", title="A")
         ]
 
         restored = _roundtrip(plan)
-        rs = restored.documentation_of(COURSE).session_for_date("2025-09-01")
+        rs = restored.documentation_of(UNASSIGNED_COURSE).session_for_date("2025-09-01")
         assert rs is not None
         entry = rs.entries.get(sid)
         assert entry is not None
@@ -245,45 +258,45 @@ class TestDocumentationRoundtrip:
         assert entry.note == "Gut"
 
     def test_empty_session_not_serialized(self):
-        plan = make_plan()
-        plan.documentation_of(COURSE).sessions = [Session(date="2025-09-01")]
+        plan = make_old_plan()
+        plan.documentation_of(UNASSIGNED_COURSE).sessions = [Session(date="2025-09-01")]
         payload = serialize_plan(plan)
         assert payload["documentation"]["sessions"] == []
 
     def test_participation_rating_preserved(self):
         sid = StudentId.new()
-        plan = make_plan(students=[make_student(student_id=sid)])
+        plan = make_old_plan(students=[make_student(student_id=sid)])
         session = Session(date="2025-09-01", entries={sid: SessionEntry(participation="+")})
-        plan.documentation_of(COURSE).sessions.append(session)
+        plan.documentation_of(UNASSIGNED_COURSE).sessions.append(session)
 
         restored = _roundtrip(plan)
-        entry = restored.documentation_of(COURSE).session_for_date("2025-09-01").entries.get(sid)
+        entry = restored.documentation_of(UNASSIGNED_COURSE).session_for_date("2025-09-01").entries.get(sid)
         assert entry is not None
         assert entry.participation == "+"
 
     def test_participation_rating_star_preserved(self):
         sid = StudentId.new()
-        plan = make_plan(students=[make_student(student_id=sid)])
+        plan = make_old_plan(students=[make_student(student_id=sid)])
         session = Session(date="2025-09-01", entries={sid: SessionEntry(participation="☆")})
-        plan.documentation_of(COURSE).sessions.append(session)
+        plan.documentation_of(UNASSIGNED_COURSE).sessions.append(session)
 
         restored = _roundtrip(plan)
-        entry = restored.documentation_of(COURSE).session_for_date("2025-09-01").entries.get(sid)
+        entry = restored.documentation_of(UNASSIGNED_COURSE).session_for_date("2025-09-01").entries.get(sid)
         assert entry is not None
         assert entry.participation == "☆"
 
     def test_participation_defaults_to_none_when_missing_in_json(self):
         sid = StudentId.new()
-        plan = make_plan(students=[make_student(student_id=sid)])
+        plan = make_old_plan(students=[make_student(student_id=sid)])
         session = Session(date="2025-09-01", entries={sid: SessionEntry(note="Gut")})
-        plan.documentation_of(COURSE).sessions.append(session)
+        plan.documentation_of(UNASSIGNED_COURSE).sessions.append(session)
         payload = serialize_plan(plan)
 
         # Simuliert eine alte Plandatei ohne das "participation"-Feld.
         del payload["documentation"]["sessions"][0]["entries"][str(sid)]["participation"]
         restored = deserialize_plan(payload)
 
-        entry = restored.documentation_of(COURSE).session_for_date("2025-09-01").entries.get(sid)
+        entry = restored.documentation_of(UNASSIGNED_COURSE).session_for_date("2025-09-01").entries.get(sid)
         assert entry is not None
         assert entry.participation is None
         assert entry.note == "Gut"

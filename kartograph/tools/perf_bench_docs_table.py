@@ -19,6 +19,9 @@ import argparse
 import datetime
 import random
 import time
+import uuid
+
+from stammbuch.school_term import SchoolTerm
 
 from kartograph.core.domain.grade_scale import DEFAULT_SCALE_ID, scale_for
 from kartograph.core.domain.models_v4 import (
@@ -34,7 +37,7 @@ from kartograph.core.domain.models_v4 import (
     Student,
     TeacherSeat,
 )
-from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
+from kartograph.core.domain.plan_course import PlanCourse
 from kartograph.core.domain.student_id import StudentId
 from kartograph.core.usecases.v4.grade_usecases import (
     collect_grade_value_lists_by_student,
@@ -48,6 +51,9 @@ from kartograph.core.usecases.v4.symbol_usecases import summarize_latest_symbols
 
 # Wertebereich der Zufallsnoten aus der Skalen-Registry (SSOT), nicht hart kodiert.
 _GRADES = scale_for(DEFAULT_SCALE_ID)
+
+SYNTHETIC_COURSE = PlanCourse("Mat", SchoolTerm.parse("26-2"))
+"""Kurs des einzigen Notenbuchs jedes synthetischen Plans."""
 
 
 def build_synthetic_plan(num_students: int, num_sessions: int, num_grade_columns: int) -> SeatingPlan:
@@ -98,11 +104,12 @@ def build_synthetic_plan(num_students: int, num_sessions: int, num_grade_columns
     }
     documentation = DocumentationBlock(grade_columns=grade_columns, sessions=sessions, grades=grades)
     return SeatingPlan(
-        format_version=4,
+        format_version=5,
         plan_id="perf-bench-synthetic",
         meta=PlanMeta(name="Benchmark (synthetisch)"),
         classroom=classroom,
-        course_books=[CourseBook(UNASSIGNED_COURSE, documentation)],
+        course_books=[CourseBook(SYNTHETIC_COURSE, documentation)],
+        group_id=uuid.uuid4().hex,
     )
 
 
@@ -113,7 +120,7 @@ def build_synthetic_plan(num_students: int, num_sessions: int, num_grade_columns
 def _baseline_summarize_latest_symbols(plan: SeatingPlan, student_id: StudentId) -> dict[str, int]:
     """Wie die ungeänderte ``summarize_latest_symbols`` — pro Aufruf neu sortieren (Einzelschüler-API)."""
     summary: dict[str, int] = {}
-    for session in sorted(plan.documentation_of(UNASSIGNED_COURSE).sessions, key=lambda s: s.date):
+    for session in sorted(plan.documentation_of(SYNTHETIC_COURSE).sessions, key=lambda s: s.date):
         entry = session.entry_for(student_id)
         if entry is not None:
             summary.update(entry.symbols)
@@ -131,26 +138,26 @@ def run_baseline_full_row_computation(plan: SeatingPlan) -> dict[StudentId, tupl
     for student in plan.classroom.students:
         summary = _baseline_summarize_latest_symbols(plan, student.student_id)
         grades = tuple(
-            "" if (raw := plan.documentation_of(UNASSIGNED_COURSE).grade_of(student.student_id, col.column_id)) is None else f"{raw:.2f}"
-            for col in plan.documentation_of(UNASSIGNED_COURSE).grade_columns
+            "" if (raw := plan.documentation_of(SYNTHETIC_COURSE).grade_of(student.student_id, col.column_id)) is None else f"{raw:.2f}"
+            for col in plan.documentation_of(SYNTHETIC_COURSE).grade_columns
         )
-        overall = compute_grade_display(plan, UNASSIGNED_COURSE, student.student_id)
+        overall = compute_grade_display(plan, SYNTHETIC_COURSE, student.student_id)
         results[student.student_id] = (summary, grades, overall)
     return results
 
 
 def run_new_full_row_computation(plan: SeatingPlan) -> dict[StudentId, tuple]:
     """Reproduziert dieselbe pro-Zeile-Berechnung mit den aktuellen Bulk-Funktionen."""
-    grades_by_student = plan.documentation_of(UNASSIGNED_COURSE).grades
-    latest_symbols = summarize_latest_symbols_by_student(plan, UNASSIGNED_COURSE)
-    overall_by_student = compute_grade_display_by_student(plan, UNASSIGNED_COURSE)
+    grades_by_student = plan.documentation_of(SYNTHETIC_COURSE).grades
+    latest_symbols = summarize_latest_symbols_by_student(plan, SYNTHETIC_COURSE)
+    overall_by_student = compute_grade_display_by_student(plan, SYNTHETIC_COURSE)
     results: dict[StudentId, tuple] = {}
     for student in plan.classroom.students:
         summary = latest_symbols.get(student.student_id, {})
         per_student_grades = grades_by_student.get(student.student_id, {})
         grades = tuple(
             "" if (raw := per_student_grades.get(col.column_id)) is None else f"{raw:.2f}"
-            for col in plan.documentation_of(UNASSIGNED_COURSE).grade_columns
+            for col in plan.documentation_of(SYNTHETIC_COURSE).grade_columns
         )
         overall = overall_by_student.get(student.student_id, "")
         results[student.student_id] = (summary, grades, overall)
@@ -166,9 +173,9 @@ def run_grade_display_baseline(plan: SeatingPlan) -> dict[StudentId, tuple[str, 
     """
     return {
         student.student_id: (
-            compute_grade_display(plan, UNASSIGNED_COURSE, student.student_id),
-            compute_grade_subtotal_display(plan, UNASSIGNED_COURSE, student.student_id, "schriftlich"),
-            compute_grade_subtotal_display(plan, UNASSIGNED_COURSE, student.student_id, "sonstig"),
+            compute_grade_display(plan, SYNTHETIC_COURSE, student.student_id),
+            compute_grade_subtotal_display(plan, SYNTHETIC_COURSE, student.student_id, "schriftlich"),
+            compute_grade_subtotal_display(plan, SYNTHETIC_COURSE, student.student_id, "sonstig"),
         )
         for student in plan.classroom.students
     }
@@ -181,10 +188,10 @@ def run_grade_display_new(plan: SeatingPlan) -> dict[StudentId, tuple[str, str, 
     das Ergebnis an alle drei Anzeige-Funktionen weiter — wie es
     ``_refresh_documentation_table`` tatsächlich tut.
     """
-    value_lists = collect_grade_value_lists_by_student(plan, UNASSIGNED_COURSE)
-    overall = compute_grade_display_by_student(plan, UNASSIGNED_COURSE, value_lists=value_lists)
-    written = compute_grade_subtotal_display_by_student(plan, UNASSIGNED_COURSE, "schriftlich", value_lists=value_lists)
-    sonstig = compute_grade_subtotal_display_by_student(plan, UNASSIGNED_COURSE, "sonstig", value_lists=value_lists)
+    value_lists = collect_grade_value_lists_by_student(plan, SYNTHETIC_COURSE)
+    overall = compute_grade_display_by_student(plan, SYNTHETIC_COURSE, value_lists=value_lists)
+    written = compute_grade_subtotal_display_by_student(plan, SYNTHETIC_COURSE, "schriftlich", value_lists=value_lists)
+    sonstig = compute_grade_subtotal_display_by_student(plan, SYNTHETIC_COURSE, "sonstig", value_lists=value_lists)
     return {
         student.student_id: (
             overall.get(student.student_id, ""),

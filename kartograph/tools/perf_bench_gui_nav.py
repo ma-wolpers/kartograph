@@ -19,8 +19,8 @@ from pathlib import Path
 from typing import Callable
 
 from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
-from kartograph.tools.isolated_window import isolated_plan_repository, open_isolated_window
-from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
+from kartograph.tools.isolated_window import store_plan, open_isolated_window
+from kartograph.tools.perf_bench_docs_table import SYNTHETIC_COURSE, build_synthetic_plan
 from bw_gui.files import scratch_dir
 from bw_gui.testing.tcl_calls import count_tcl_calls  # bw_gui-Pfad ist über die app-Importe gesetzt
 
@@ -109,8 +109,8 @@ def main() -> None:
         try:
             for sessions in args.sessions:
                 plan_path = workspace / "plans" / f"bench_{sessions}.json"
-                isolated_plan_repository(workspace).save_plan(build_synthetic_plan(args.students, sessions, 3), plan_path)
-                app.open_plan(plan_path)
+                store_plan(workspace, build_synthetic_plan(args.students, sessions, 3), plan_path)
+                app.open_plan(plan_path, SYNTHETIC_COURSE)
                 app.tk_root.update()
                 for result in [*measure_docs_navigation(app, args.steps), measure_grid_selection(app, args.steps)]:
                     print(f"{sessions:>9}  {result.scenario:<20} {result.ms_per_step:>11.1f} {result.tcl_calls_per_step:>12}")

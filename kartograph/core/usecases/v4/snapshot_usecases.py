@@ -60,18 +60,27 @@ def create_snapshot(plan: SeatingPlan, name: str) -> CreateSnapshotResult:
         return CreateSnapshotResult(plan=plan, created=False, snapshot_id=None)
 
     next_plan = deepcopy(plan)
+    snapshot = snapshot_of(next_plan, name)
+    next_plan.snapshots.append(snapshot)
+    return CreateSnapshotResult(plan=next_plan, created=True, snapshot_id=snapshot.snapshot_id)
+
+
+def snapshot_of(plan: SeatingPlan, name: str) -> SeatingSnapshot:
+    """Momentaufnahme der aktuellen Tischkoordinaten von *plan* (noch in keinem Plan abgelegt).
+
+    Args:
+        plan: Plan, dessen Sitzordnung festgehalten wird.
+        name: Anzeigename.
+    """
     now = datetime.now().isoformat()
-    snapshot_id = uuid.uuid4().hex
-    snapshot = SeatingSnapshot(
-        snapshot_id=snapshot_id,
+    return SeatingSnapshot(
+        snapshot_id=uuid.uuid4().hex,
         name=name.strip() or "Unbenannter Snapshot",
         created_at=now,
         last_used_at=now,
-        teacher_seat=Seat(x=next_plan.classroom.teacher_seat.x, y=next_plan.classroom.teacher_seat.y),
-        seats={s.student_id: Seat(x=s.seat.x, y=s.seat.y) for s in next_plan.classroom.students},
+        teacher_seat=Seat(x=plan.classroom.teacher_seat.x, y=plan.classroom.teacher_seat.y),
+        seats={s.student_id: Seat(x=s.seat.x, y=s.seat.y) for s in plan.classroom.students},
     )
-    next_plan.snapshots.append(snapshot)
-    return CreateSnapshotResult(plan=next_plan, created=True, snapshot_id=snapshot_id)
 
 
 def delete_snapshot(plan: SeatingPlan, snapshot_id: str) -> SnapshotMutationResult:

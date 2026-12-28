@@ -90,6 +90,7 @@ from bw_gui.runtime import BwBaseWindow, TextClipboard, TkTextClipboard, on_dest
 from bw_gui.menu import section_spec
 from kartograph.adapters.gui._mixin_courses import CoursesMixin
 from kartograph.adapters.gui._mixin_members import MembersMixin
+from kartograph.adapters.gui._mixin_takeover import TakeoverMixin
 from kartograph.adapters.gui._mixin_state_apply import StateApplyMixin
 from kartograph.core.domain.plan_course import PlanCourse
 
@@ -119,6 +120,7 @@ class KartographMainWindow(
     PlanListMixin,
     CoursesMixin,
     MembersMixin,
+    TakeoverMixin,
     PlanSaveMixin,
     DocsDialogsMixin,
     DocsEventsMixin,

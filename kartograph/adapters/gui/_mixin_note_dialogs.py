@@ -128,5 +128,4 @@ class NoteDialogsMixin:
         if not messagebox.askyesno("Spalte löschen", f"Spalte '{title}' inkl. aller Einträge löschen?", parent=self):
             return
         intent = DeleteFlagColumnIntent(key=flag_key) if flag_key is not None else DeleteNoteColumnIntent(column_id=column_id)
-        self._controller.dispatch(intent)
-        self.status_var.set(f"Spalte '{title}' gelöscht")
+        self._dispatch_change(intent, f"Spalte '{title}' gelöscht")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from stammbuch.school_term import SchoolTerm
 
 # Tk-Testfenster geben den OS-Vordergrund sofort an das Fenster des Entwicklers
 # zurück (keine "geklauten" Tastendrücke während eines Testlaufs); mit
@@ -27,11 +28,14 @@ from kartograph.core.domain.models_v4 import (
     Student,
     TeacherSeat,
 )
-from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE, PlanCourse
 from kartograph.core.domain.student_id import StudentId
 
-COURSE = UNASSIGNED_COURSE
+COURSE = PlanCourse("Mat", SchoolTerm.parse("26-2"))
 """Kurs des einzigen Notenbuchs aller Testpläne aus ``make_plan``."""
+
+GROUP_ID = "beefdead" * 4
+"""Lerngruppe aller Testpläne aus ``make_plan``; im Register steht sie nur, wenn der Test sie anlegt."""
 
 
 def make_plan(
@@ -39,9 +43,9 @@ def make_plan(
     students: list[Student] | None = None,
     name: str = "Testplan",
 ) -> SeatingPlan:
-    """Erzeugt einen minimalen v4-SeatingPlan für Tests."""
+    """Erzeugt einen minimalen Plan einer Lerngruppe mit einem Kurs (``COURSE``)."""
     return SeatingPlan(
-        format_version=4,
+        format_version=5,
         plan_id="deadbeef" * 4,
         meta=PlanMeta(name=name, school_year="2025/2026"),
         classroom=Classroom(
@@ -49,7 +53,16 @@ def make_plan(
             students=students or [],
         ),
         course_books=[CourseBook(COURSE, DocumentationBlock())],
+        group_id=GROUP_ID,
     )
+
+
+def make_old_plan(*, students: list[Student] | None = None, name: str = "Testplan") -> SeatingPlan:
+    """Wie ``make_plan``, aber im alten Format v4: ohne Lerngruppe, Notenbuch ohne Kurs."""
+    plan = make_plan(students=students, name=name)
+    plan.format_version, plan.group_id = 4, ""
+    plan.course_books = [CourseBook(UNASSIGNED_COURSE, DocumentationBlock())]
+    return plan
 
 
 def make_student(

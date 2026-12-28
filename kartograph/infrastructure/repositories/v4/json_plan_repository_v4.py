@@ -44,6 +44,7 @@ from kartograph.core.domain.register import GroupKind, LearningGroup, Register
 from kartograph.infrastructure.repositories.plan_backup import PlanBackupWriter
 from kartograph.infrastructure.repositories.plan_groups import PlanGroups
 from kartograph.infrastructure.repositories.plan_register_sync import PlanRegisterSync
+from kartograph.infrastructure.repositories.plan_takeover import PlanTakeover
 from kartograph.infrastructure.repositories.v4.grade_store_codec import has_legacy_session_grades
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import (
     deserialize_plan,
@@ -99,6 +100,10 @@ class JsonSeatingPlanRepositoryV4:
         self._backup = backup
         self._names = names
         self._groups = PlanGroups(names, plan_dirs=lambda plans_dir: (plans_dir, self._archive_dir(plans_dir)))
+        self._takeover = PlanTakeover(
+            backup, self._groups, archive_dir=self._archive_dir, file_stem=self._slugify,
+            save_plan=self.save_plan, load_plan=self.load_plan,
+        )
         self._on_backup_error = on_backup_error
 
     def _archive_dir(self, plans_dir: Path) -> Path:
@@ -458,6 +463,25 @@ class JsonSeatingPlanRepositoryV4:
             plan_path: Plandatei.
         """
         return self._groups.group_of(self._plans_dir_of(plan_path), plan_path)
+
+    def group_plan_path(self, plans_dir: Path, group_name: str) -> Path | None:
+        """Plandatei der Lerngruppe *group_name*; ``None``, wenn sie keine hat oder nicht existiert.
+
+        Args:
+            plans_dir: Normaler Planordner.
+            group_name: Name der Lerngruppe, Schreibweise wie eingegeben.
+
+        Raises:
+            RegisterError: Ihr Plan liegt im Archiv.
+            ValueError: Der Name ist unbrauchbar.
+        """
+        return self._groups.plan_path(plans_dir, group_name)
+
+    def store_takeover(
+        self, source_path: Path, plan: SeatingPlan, *, target_path: Path | None, group_name: str, kind: GroupKind
+    ) -> Path:
+        """Speichert einen übernommenen Plan und archiviert den alten (s. ``PlanTakeover.store``)."""
+        return self._takeover.store(source_path, plan, target_path=target_path, group_name=group_name, kind=kind)
 
     def recreate_plan(self, plan: SeatingPlan, plan_path: Path, group: LearningGroup | None) -> None:
         """Legt einen gelöschten Plan samt Lerngruppe wieder an (Gegenstück zu ``delete_plan``).

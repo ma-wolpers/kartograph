@@ -15,7 +15,8 @@ from kartograph.core.domain.symbol_renames import canonical_symbol_name, merge_s
 from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
 from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
 from kartograph.infrastructure.symbol_config_loader import DEFAULT_SYMBOLS_PATH
-from tests.conftest import COURSE, make_plan, make_student
+from kartograph.core.domain.plan_course import UNASSIGNED_COURSE
+from tests.conftest import make_old_plan, make_student
 
 OLD = "Mathem. Fachkompetenz"
 NEW = "Fachkompetenz"
@@ -44,18 +45,18 @@ class TestPlanMigration:
     def test_diagnostic_profile_symbol_is_migrated(self):
         student = make_student()
         student.diagnostic.symbols[OLD] = 2
-        loaded = _reload(make_plan(students=[student]))
+        loaded = _reload(make_old_plan(students=[student]))
         assert loaded.classroom.students[0].diagnostic.symbols == {NEW: 2}
 
     def test_session_entry_symbol_is_migrated(self):
         student = make_student()
-        plan = make_plan(students=[student])
+        plan = make_old_plan(students=[student])
         entry = SessionEntry()
         entry.symbols[OLD] = 3
         entry.symbols["Beteiligung"] = 1
-        plan.documentation_of(COURSE).sessions.append(Session(date="2026-01-01", entries={student.student_id: entry}))
+        plan.documentation_of(UNASSIGNED_COURSE).sessions.append(Session(date="2026-01-01", entries={student.student_id: entry}))
         loaded = _reload(plan)
-        loaded_entry = loaded.documentation_of(COURSE).sessions[0].entries[student.student_id]
+        loaded_entry = loaded.documentation_of(UNASSIGNED_COURSE).sessions[0].entries[student.student_id]
         assert loaded_entry.symbols == {NEW: 3, "Beteiligung": 1}
 
 

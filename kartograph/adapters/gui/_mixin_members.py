@@ -25,12 +25,7 @@ def person_options(persons: dict[StudentId, PersonName]) -> list[tuple[str, str]
     Args:
         persons: Namen je Personen-ID.
     """
-
-    def label(name: PersonName) -> str:
-        """Nachname zuerst; fehlt er, steht der Vor- oder Spitzname allein."""
-        return ", ".join(part for part in (name.last_name, name.first_name or name.nickname) if part)
-
-    return sorted(((str(pid), label(name)) for pid, name in persons.items()), key=lambda option: option[1].casefold())
+    return sorted(((str(pid), name.list_label()) for pid, name in persons.items()), key=lambda option: option[1].casefold())
 
 
 class MembersMixin:

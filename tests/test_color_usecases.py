@@ -22,8 +22,8 @@ from kartograph.core.usecases.v4.color_usecases import (
     palette_meaning,
     set_palette_meaning,
 )
-from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_plan
-from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_plan
+from kartograph.infrastructure.repositories.v4.deserializer_v4 import deserialize_shared
+from kartograph.infrastructure.repositories.v4.serializer_v4 import serialize_shared
 from tests.conftest import make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, FakePlanRepository
 from tests.test_plan_save_debounce import _make_ctx
@@ -116,7 +116,7 @@ class TestAbandonedPaletteEntries:
         plan, _students = _plan_with_yellow()
         plan.color_palette["rot"] = PaletteEntry(meaning="noch leer")
         path = PLANS_DIR / "empty_column.json"
-        ctx = _make_ctx(FakePlanRepository(plans={path: deserialize_plan(serialize_plan(plan))}))
+        ctx = _make_ctx(FakePlanRepository(plans={path: deserialize_shared(serialize_shared(plan))}))
 
         new_state = handle_open_plan(OpenPlanIntent(plan_path=path), AppState(), ctx)
 
@@ -169,9 +169,9 @@ class TestFlagColumns:
 class TestPaletteFileFormat:
     def test_serializes_meaning_only(self):
         plan, _students = _plan_with_yellow()
-        assert serialize_plan(plan)["color_palette"] == {"gelb": {"meaning": "Förderbedarf"}}
+        assert serialize_shared(plan)["color_palette"] == {"gelb": {"meaning": "Förderbedarf"}}
 
     def test_legacy_label_and_hex_are_ignored(self):
-        payload = serialize_plan(make_plan())
+        payload = serialize_shared(make_plan())
         payload["color_palette"] = {"gelb": {"label": "Gelb", "hex": "#f4d35e", "meaning": "Förderbedarf"}}
-        assert deserialize_plan(payload).color_palette == {"gelb": PaletteEntry(meaning="Förderbedarf")}
+        assert deserialize_shared(payload).color_palette == {"gelb": PaletteEntry(meaning="Förderbedarf")}

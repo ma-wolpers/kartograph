@@ -12,7 +12,8 @@ from bw_gui.runtime import ui
 from kartograph.adapters.gui import _mixin_courses, _mixin_plan_crud
 from kartograph.adapters.gui.ui_intents import UiIntent
 from kartograph.core.domain.data_view_areas import DataArea
-from kartograph.core.domain.plan_course import NO_COURSE_MESSAGE, PlanCourse
+from kartograph.core.domain.models_v4 import GradeColumn
+from kartograph.core.domain.plan_course import NO_COURSE_MESSAGE, UNASSIGNED_COURSE, PlanCourse
 from kartograph.core.domain.register import GroupKind
 from kartograph.core.intents.course_intents import AddCourseIntent, SelectCourseIntent
 from kartograph.core.intents.edit_intents import UndoIntent
@@ -20,17 +21,25 @@ from kartograph.core.intents.grade_intents import AddGradeColumnIntent
 from kartograph.core.intents.plan_intents import CreatePlanIntent
 from kartograph.core.intents.view_intents import SetEditorSurfaceIntent
 from kartograph.core.usecases.v4.student_usecases import create_student, rename_student
+from kartograph.core.usecases.v4.symbol_usecases import record_symbol
 from kartograph.tools.isolated_window import open_isolated_window
-from kartograph.tools.perf_bench_docs_table import build_synthetic_plan
+from tests.conftest import make_old_plan, make_student
 
 TERM = SchoolTerm.parse("26-2")
 MATHS, INFORMATICS = PlanCourse("Mat", TERM), PlanCourse("Inf", TERM)
 
 
+def old_plan():
+    """Alter Plan mit drei Personen, einer Notenspalte und einem Dokutag im Herbst 2026."""
+    plan = make_old_plan(students=[make_student(first_name=f"Test{i}", last_name=f"Schueler{i}", x=i) for i in range(3)], name="gr6 Mathe")
+    plan.documentation_of(UNASSIGNED_COURSE).grade_columns.append(GradeColumn("k1", "schriftlich", "Arbeit 1"))
+    return record_symbol(plan, UNASSIGNED_COURSE, plan.classroom.students[0].student_id, "2026-10-05", "Material", 1)
+
+
 @pytest.fixture
 def window(tmp_path):
     """Hauptfenster mit offener Lerngruppe „gr6“ ohne Kurs und Personen; daneben ein alter Plan."""
-    app, close = open_isolated_window(tmp_path, build_synthetic_plan(3, 1, 1))
+    app, close = open_isolated_window(tmp_path, old_plan())
     app._controller.dispatch(CreatePlanIntent(name="gr6"))
     app.tk_root.update()
     yield app
@@ -134,8 +143,8 @@ def test_plan_without_group_keeps_its_grade_book_and_offers_no_courses(window):
     app.tk_root.update()
     assert app.active_documentation.grade_columns
     assert all(str(box.cget("state")) == "disabled" for box in app._course_boxes)
-    app.new_course_dialog()
-    assert "Lerngruppe" in app.status_var.get()
+    app.new_course_dialog()  # an old plan needs the takeover first
+    assert _dialog(app).title() == "In Lerngruppe übernehmen"
 
 
 def test_list_shows_courses_below_their_group_and_returns_to_the_row(window):

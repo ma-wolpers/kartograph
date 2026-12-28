@@ -24,7 +24,7 @@ from kartograph.core.intents.plan_intents import OpenPlanIntent
 from kartograph.core.usecases.course_usecases import add_course, sorted_courses
 from kartograph.core.usecases.v4.grade_scale_usecases import set_grade_scale
 from kartograph.core.usecases.v4.grade_usecases import add_grade_column, record_grade
-from tests.conftest import make_plan, make_student
+from tests.conftest import make_old_plan, make_plan, make_student
 from tests.test_app_controller import PLANS_DIR, make_ctx, make_state_with_plan
 
 PATH = PLANS_DIR / "gr6.json"
@@ -61,7 +61,7 @@ def test_same_course_twice_and_plans_without_group_are_refused(opened):
     ctx, state, _ = opened
     after = handle_add_course(AddCourseIntent(course=MATHS, grade_level=6), state, ctx)
     assert after.current_plan is state.current_plan and "gibt es schon" in after.status_message
-    old = make_state_with_plan(make_plan(), PATH)
+    old = make_state_with_plan(make_old_plan(), PATH)
     assert "Lerngruppe" in handle_add_course(AddCourseIntent(course=MATHS, grade_level=6), old, ctx).status_message
 
 
@@ -113,4 +113,4 @@ def test_opening_with_a_course_selects_it(opened):
 def test_courses_are_listed_newest_term_first(opened):
     _ctx, state, _ = opened
     assert sorted_courses(add_course(state.current_plan, LATER, 6)) == [LATER, COMPUTING, MATHS]
-    assert sorted_courses(make_plan()) == []
+    assert sorted_courses(make_old_plan()) == []

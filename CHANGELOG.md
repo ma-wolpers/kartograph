@@ -11,7 +11,11 @@ The format is based on Keep a Changelog.
   - In der Planliste stehen die Kurse eingerückt unter ihrer Lerngruppe. Öffnest du den Kurs, siehst du auch sein Notenbuch; öffnest du die Lerngruppe, nur den Sitzplan.
   - Im Editor steht oben rechts, welcher Kurs gewählt ist. Dort wechselst du ihn und legst mit dem Plus-Knopf einen neuen an: Fach, Stufe und Halbjahr, auf Wunsch mit den Notenspalten und der Gewichtung eines vorhandenen Kurses.
   - „Datei → Kurs entfernen …“ oder Entf auf der Kurszeile löscht Noten und Tagesdoku dieses Kurses; Strg+Z holt sie zurück.
-  - Das gilt für neue Lerngruppen. Deine vorhandenen Pläne bleiben unverändert benutzbar und bekommen noch keine Kurse.
+- **Vorhandene Pläne in Lerngruppen übernehmen.** Öffne oder markiere einen alten Plan und wähle „Datei → In Lerngruppe übernehmen …“ (oder den Plus-Knopf neben der Kursauswahl). Der Assistent schlägt Lerngruppe, Fach, Stufe und Halbjahr aus dem Plannamen und der Tagesdoku vor.
+  - Der erste Plan legt die Lerngruppe an, jeder weitere kommt als Kurs dazu. Dann entscheidest du, welcher Sitzplan bleibt; der andere wird ein Snapshot.
+  - Personen werden über den Namen zugeordnet. Ist jemand nicht eindeutig, wählst du selbst.
+  - Bedeutet dieselbe Farbe in beiden Plänen Verschiedenes oder unterscheiden sich Symbolstärken und Notizen, fragt der Assistent nach.
+  - Der alte Plan liegt danach unverändert im Archiv. Strg+Z macht die Übernahme nicht rückgängig.
 - **Personen ohne Platz.** „Bearbeiten → Personen ohne Platz …“ zeigt, wer zur Lerngruppe gehört, aber noch keinen Tisch hat. „Aufnehmen …“ holt Personen aus anderen Lerngruppen dazu, zum Beispiel für einen Kurs aus mehreren Klassen. Gesetzt wird zuerst auf die markierten freien Stellen, danach auf leere Tische.
 - **Namen gelten überall.** Eine Person, die in mehreren Lerngruppen ist, hat nur einen Namen: Änderst du ihn in einer, ändert er sich in allen. Soll jemand anderes auf dem Platz sitzen, überschreibe den Namen nicht, sondern lösche den Tisch und lege ihn neu an.
 - **Abgaben zuordnen: Ordner „Nachname, Vorname“ werden erkannt.** Ein ZIP-Ordner „Müller, Anna“ gehört jetzt automatisch zu Anna Müller. Auch Umlaute aus ZIP-Dateien vom Mac passen.
@@ -87,6 +91,7 @@ The format is based on Keep a Changelog.
 - Schueler-Felder unterstuetzen jetzt einen separaten "Nachname" neben dem Vornamen; PDF-Export, Legenden und Dokumentationsansicht verwenden automatisch beide Felder.
 
 ### Changed
+- **Alte Pläne sind nur noch zum Ansehen da, bis du sie übernimmst.** In der Planliste steht bei ihnen „alter Plan“. Öffnen, drucken und exportieren geht weiter; beim Bearbeiten nennt die Statuszeile den Weg zur Übernahme.
 - **Die Planliste spricht von Lerngruppen.** „Neu“ legt eine Lerngruppe an und fragt nach Name und Art (Klasse oder Kurs aus mehreren Klassen). Namen sind eindeutig und enthalten Bindestriche statt Leerzeichen, wie im Kursplaner. Ein leerer Ordner bekommt keinen Plan „Neuer Sitzplan“ mehr, sondern einen Hinweis.
 - **PDF und CSV nennen den Kurs**, wenn Noten oder Tagesdoku darin stehen, zum Beispiel „Mat gr6 26-2“.
 - **Symbole am Tisch:** Ein Diagnosesymbol bleibt sichtbar, auch wenn die Person später nur andere Symbole in der Tagesdoku bekommt.

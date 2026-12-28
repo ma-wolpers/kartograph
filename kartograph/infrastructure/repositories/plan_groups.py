@@ -78,13 +78,28 @@ class PlanGroups:
             if known is not None and not self._has_plan(plans_dir, known.group_id):
                 return register, known
             if known is not None and not self._has_plan_in(plans_dir, known.group_id):
-                raise RegisterError(
-                    f"Die Lerngruppe „{known.name}“ liegt im Archiv. Benenne sie dort um oder lösche sie, "
-                    "dann ist der Name wieder frei."
-                )
+                raise _archived_error(known)
             return create_group(register, name, kind)
 
         return self._names.update_register(plans_dir, change)
+
+    def plan_path(self, plans_dir: Path, name: str) -> Path | None:
+        """Plandatei der Lerngruppe *name*; ``None``, wenn es sie nicht gibt oder sie keinen Plan hat.
+
+        Args:
+            plans_dir: Normaler Planordner.
+            name: Name, Schreibweise wie eingegeben.
+
+        Raises:
+            RegisterError: Ihr Plan liegt im Archiv.
+        """
+        group = find_group(self._names.load_register(plans_dir), name)
+        if group is None or not self._has_plan(plans_dir, group.group_id):
+            return None
+        for path in find_files(plans_dir, "*.json"):
+            if self.group_id_of(path) == group.group_id:
+                return path
+        raise _archived_error(group)
 
     def rename(self, plans_dir: Path, source: Path, target: Path, name: str) -> None:
         """Benennt die Lerngruppe von *source* um; eine andere unter *target* wird ersetzt.
@@ -167,6 +182,14 @@ class PlanGroups:
         """Wie ``_has_plan``, aber nur in diesem einen Ordner."""
         files = find_files(directory, "*.json")
         return any(path != ignoring and self.group_id_of(path) == group_id for path in files)
+
+
+def _archived_error(group: LearningGroup) -> RegisterError:
+    """Meldung, wenn der Name zu einer archivierten Lerngruppe gehört."""
+    return RegisterError(
+        f"Die Lerngruppe „{group.name}“ liegt im Archiv. Benenne sie dort um oder lösche sie, "
+        "dann ist der Name wieder frei."
+    )
 
 
 def _without(register: Register, group_id: str) -> Register:

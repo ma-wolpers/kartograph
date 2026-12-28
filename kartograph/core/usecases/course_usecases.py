@@ -86,7 +86,16 @@ def suggested_grade_level(plan: SeatingPlan) -> int | None:
     for book in plan.course_books:
         if book.grade_level is not None:
             return book.grade_level
-    numbers = [int(digits) for digits in re.findall(r"\d+", plan.meta.name)]
+    return grade_level_in_name(plan.meta.name)
+
+
+def grade_level_in_name(name: str) -> int | None:
+    """Stufe, die ein Gruppenname nennt: ``6`` für ``gr6``, ``None`` für ``ma1`` (laufende Nummer).
+
+    Args:
+        name: Name einer Lerngruppe oder eines alten Plans.
+    """
+    numbers = [int(digits) for digits in re.findall(r"\d+", name)]
     return next((number for number in numbers if number in _GRADE_LEVELS_IN_NAMES), None)
 
 

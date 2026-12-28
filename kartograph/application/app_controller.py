@@ -54,6 +54,7 @@ from kartograph.application.handlers.course_handlers import (
     handle_seat_members,
     handle_select_course,
 )
+from kartograph.application.handlers.takeover_handlers import handle_take_over_plan
 from kartograph.application.handlers.custom_symbol_handlers import (
     handle_add_custom_symbol,
     handle_delete_custom_symbol,
@@ -159,6 +160,7 @@ from kartograph.core.intents.course_intents import (
     SeatMembersIntent,
     SelectCourseIntent,
 )
+from kartograph.core.intents.takeover_intents import TakeOverPlanIntent
 from kartograph.core.intents.custom_symbol_intents import (
     AddCustomSymbolIntent,
     DeleteCustomSymbolIntent,
@@ -426,6 +428,7 @@ class KartographAppController:
         r.register(DeletePlanIntent,     lambda i, s: handle_delete_plan(i, s, ctx))
         r.register(DuplicatePlanIntent,  lambda i, s: handle_duplicate_plan(i, s, ctx))
         r.register(ArchivePlanIntent,    lambda i, s: handle_archive_plan(i, s, ctx))
+        r.register(TakeOverPlanIntent,   lambda i, s: handle_take_over_plan(i, s, ctx))
         r.register(RestorePlanIntent,    lambda i, s: handle_restore_plan(i, s, ctx))
 
         # Kurse und Mitglieder

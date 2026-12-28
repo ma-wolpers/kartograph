@@ -17,6 +17,8 @@ from bw_gui.files import atomic_write_json, ensure_dir
 from bw_gui.testing.tk_root import create_tk_root
 
 from kartograph.adapters.gui.main_window import KartographMainWindow
+from kartograph.core.domain.models_v4 import SeatingPlan
+from kartograph.core.domain.register import GroupKind, LearningGroup
 from kartograph.gui_module import build_window
 from kartograph.infrastructure.repositories.plan_repository_factory import build_plan_repository
 from kartograph.infrastructure.repositories.v4.json_plan_repository_v4 import JsonSeatingPlanRepositoryV4
@@ -40,8 +42,21 @@ def isolated_plan_repository(workspace: Path) -> JsonSeatingPlanRepositoryV4:
     )
 
 
+def store_plan(workspace: Path, plan: SeatingPlan, plan_path: Path) -> None:
+    """Speichert *plan* samt seiner Lerngruppe, die wie die Datei heißt.
+
+    Args:
+        workspace: Isolierter Workspace.
+        plan: Synthetischer Plan; ohne Lerngruppe entsteht eine Datei im alten Format.
+        plan_path: Zieldatei im Planordner des Workspace.
+    """
+    group = LearningGroup(plan.group_id, plan_path.stem, GroupKind.CLASS) if plan.group_id else None
+    isolated_plan_repository(workspace).recreate_plan(plan, plan_path, group)
+
+
 def open_isolated_window(workspace: Path, plan) -> tuple[KartographMainWindow, Callable[[], None]]:
-    """Baut ein echtes Hauptfenster in *workspace* und öffnet *plan*.
+    """Baut ein echtes Hauptfenster in *workspace* und öffnet *plan* mit seinem ersten Kurs.
+
 
     Args:
         workspace: Leeres, existierendes Verzeichnis.
@@ -56,11 +71,11 @@ def open_isolated_window(workspace: Path, plan) -> tuple[KartographMainWindow, C
     plans_dir = ensure_dir(workspace / "plans")
     atomic_write_json(workspace / "config" / "kartograph_settings.json", {"plans_dir": str(plans_dir)})
     plan_path = plans_dir / "synthetisch.json"
-    isolated_plan_repository(workspace).save_plan(plan, plan_path)
+    store_plan(workspace, plan, plan_path)
 
     app = _create_window_with_retry(workspace)
     app.tk_root.update()
-    app.open_plan(plan_path)
+    app.open_plan(plan_path, plan.course_books[0].course if plan.course_books else None)
     app.tk_root.update()
 
     def close() -> None:
