@@ -87,6 +87,16 @@ def test_a_course_from_the_planner_opens_its_grade_book(window):
     assert window.current_plan.meta.name == "gr6" and window.active_course == MATHS
 
 
+def test_a_course_just_added_is_found_before_the_plan_list_knows_it(window):
+    informatics = PlanCourse("Inf", TERM)
+    window._controller.dispatch(SelectCourseIntent(course=None))
+    window._controller.dispatch(AddCourseIntent(course=informatics, grade_level=6))  # saved later, list not refreshed
+    window._controller.dispatch(SelectCourseIntent(course=None))
+    open_course(window, CourseKey("Inf", "gr6", TERM))
+    window.tk_root.update()
+    assert window.current_plan.meta.name == "gr6" and window.active_course == informatics
+
+
 def test_an_unknown_group_is_reported_never_a_similar_one(window, monkeypatch):
     shown: list[str] = []
     monkeypatch.setattr(_mixin_course_jump.messagebox, "showinfo", lambda title, text, **_: shown.append(text))

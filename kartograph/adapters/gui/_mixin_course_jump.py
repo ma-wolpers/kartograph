@@ -83,9 +83,14 @@ class CourseJumpMixin:
         * Keine Lerngruppe dieses Namens in der Planliste: eine Meldung (archivierte stehen
           dort nur mit „Archivierte … anzeigen“), nie ein ähnlicher Treffer.
 
+        Für den offenen Plan zählt sein Stand im Speicher, nicht die Planliste: Die liest
+        Dateien und kennt einen gerade angelegten Kurs erst nach dem verzögerten Speichern.
+
         Args:
             key: Kursschlüssel aus dem Kursplaner, z. B. ``Mat gr6 26-2``.
         """
+        if self._show_course_of_open_plan(key):
+            return
         rows = [entry for entry in self._plan_index if not entry.is_old_format and group_name_key(entry.name) == group_name_key(key.group_name)]
         target = next((entry for entry in rows if _is_course(entry, key)), None)
         if target is not None:
@@ -102,13 +107,41 @@ class CourseJumpMixin:
             )
             return
         self.open_plan(group.path, None)
-        self.status_var.set(f"Kein Notenbuch für {key} – der Sitzplan von {group.name} ist offen")
+        self.status_var.set(_no_grade_book(key, group.name))
         self._note_archived(group)
+
+    def _show_course_of_open_plan(self, key: CourseKey) -> bool:
+        """Zeigt *key* im offenen Plan, wenn er zu dessen Lerngruppe gehört; ``False`` sonst.
+
+        Sucht in den Notenbüchern des Plans im Speicher; fehlt das des Kurses, bleibt der
+        Sitzplan offen, mit demselben Hinweis wie über die Planliste.
+        """
+        plan, path = self.current_plan, self.current_plan_path
+        if plan is None or path is None or not plan.group_id:
+            return False
+        if group_name_key(plan.meta.name) != group_name_key(key.group_name):
+            return False
+        course = next(
+            (book.course for book in plan.course_books if book.course.is_assigned and book.course.key(plan.meta.name).same_course(key)),
+            None,
+        )
+        self.open_plan(path, course)
+        if course is None:
+            self.status_var.set(_no_grade_book(key, plan.meta.name))
+        entry = next((entry for entry in self._plan_index if entry.path == path), None)
+        if entry is not None:
+            self._note_archived(entry)
+        return True
 
     def _note_archived(self, entry: PlanListEntry) -> None:
         """Sagt in der Statuszeile, dass der geöffnete Plan im Archiv liegt (geöffnet, aber nicht still)."""
         if entry.is_archived:
             self.status_var.set(f"{entry.name} liegt im Archiv")
+
+
+def _no_grade_book(key: CourseKey, group_name: str) -> str:
+    """Hinweis der Statuszeile, wenn die Lerngruppe da ist, das Notenbuch des Kurses aber nicht."""
+    return f"Kein Notenbuch für {key} – der Sitzplan von {group_name} ist offen"
 
 
 def _is_course(entry: PlanListEntry, key: CourseKey) -> bool:
