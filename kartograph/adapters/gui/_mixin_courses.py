@@ -56,6 +56,7 @@ class CoursesMixin:
         self._create_toolbar_shortcut_button(
             bar, icon_key="new_course", icon="＋", intent=UiIntent.NEW_COURSE, label="Neuen Kurs anlegen", padx=(0, 0)
         )
+        self._build_course_jump_button(bar)
         self._course_boxes.append(box)
 
     def _on_course_picked(self, index: int | None) -> None:

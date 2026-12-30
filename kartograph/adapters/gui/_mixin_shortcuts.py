@@ -57,6 +57,7 @@ class ShortcutMixin:
             UiIntent.SEATING_TEMPLATE: lambda: self.seating_template_dialog(),
             UiIntent.NEW_COURSE: lambda: self.new_course_dialog(),
             UiIntent.REMOVE_COURSE: lambda: self.remove_course_dialog(),
+            UiIntent.OPEN_IN_COURSE_PLANNER: lambda: self.open_course_in_planner(),
             UiIntent.UNSEATED_MEMBERS: lambda: self.unseated_members_dialog(),
             UiIntent.OPEN_SETTINGS: lambda: self.open_settings_dialog(),
             UiIntent.DELETE_DESK: lambda: self.delete_selected_desk(),

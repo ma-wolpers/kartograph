@@ -54,13 +54,14 @@ def store_plan(workspace: Path, plan: SeatingPlan, plan_path: Path) -> None:
     isolated_plan_repository(workspace).recreate_plan(plan, plan_path, group)
 
 
-def open_isolated_window(workspace: Path, plan) -> tuple[KartographMainWindow, Callable[[], None]]:
+def open_isolated_window(workspace: Path, plan, *, course_planner=None) -> tuple[KartographMainWindow, Callable[[], None]]:
     """Baut ein echtes Hauptfenster in *workspace* und öffnet *plan* mit seinem ersten Kurs.
 
 
     Args:
         workspace: Leeres, existierendes Verzeichnis.
         plan: Synthetischer Plan (erfundene Namen).
+        course_planner: Andockstelle zum Kursplaner wie im Schulpilot (``CoursePlannerLink``), sonst keine.
 
     Returns:
         ``(Hauptfenster, close)``; ``close()`` zerstört die Tk-Wurzel und stellt
@@ -73,7 +74,7 @@ def open_isolated_window(workspace: Path, plan) -> tuple[KartographMainWindow, C
     plan_path = plans_dir / "synthetisch.json"
     store_plan(workspace, plan, plan_path)
 
-    app = _create_window_with_retry(workspace)
+    app = _create_window_with_retry(workspace, course_planner=course_planner)
     app.tk_root.update()
     app.open_plan(plan_path, plan.course_books[0].course if plan.course_books else None)
     app.tk_root.update()
@@ -88,7 +89,7 @@ def open_isolated_window(workspace: Path, plan) -> tuple[KartographMainWindow, C
     return app, close
 
 
-def _create_window_with_retry(workspace: Path, attempts: int = 3) -> KartographMainWindow:
+def _create_window_with_retry(workspace: Path, attempts: int = 3, *, course_planner=None) -> KartographMainWindow:
     """Baut das Hauptfenster; wiederholt nur bei der bekannten Tcl-Init-Race unter Windows.
 
     Mehrere nacheinander erzeugte Tk-Interpreter in einem Prozess scheitern auf
@@ -102,7 +103,8 @@ def _create_window_with_retry(workspace: Path, attempts: int = 3) -> KartographM
     Args:
         workspace: Workspace mit ``config/``.
         attempts: Höchstzahl der Versuche.
+        course_planner: Wird an ``build_window`` durchgereicht.
     """
 
     # Ein Versuch = die Kompositionswurzel der App (frische Abhängigkeiten, Fenster, Fehler-Relais).
-    return create_tk_root(lambda: build_window(workspace), attempts=attempts)
+    return create_tk_root(lambda: build_window(workspace, course_planner=course_planner), attempts=attempts)

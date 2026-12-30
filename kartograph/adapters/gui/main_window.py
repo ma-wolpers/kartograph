@@ -71,7 +71,7 @@ from kartograph.adapters.gui.docs_cell_editing import CellEditTarget
 from kartograph.adapters.gui.docs_clipboard import CopiedDocEntry
 from kartograph.adapters.gui.docs_table_model import DocColumnAxis, DocRow
 from kartograph.adapters.gui.docs_table_rules import SortStack
-from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, DEFAULT_CELL_SIZE, DEFAULT_PERIODIC_BACKUP_INTERVAL_MS, DEFAULT_UI_WATCHDOG_INTERVAL_MS, LOGGER, DeskDetailMode, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, UI_WATCHDOG_WARN_DRIFT_SECONDS, _known_ui_intents, apply_window_icon
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, DEFAULT_CELL_SIZE, LOGGER, DeskDetailMode, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, _known_ui_intents, apply_window_icon
 from kartograph.adapters.gui.ui_intents import UiIntent
 from kartograph.adapters.gui.ui_theme import normalize_theme_key
 from kartograph.application.app_controller import KartographAppController
@@ -86,14 +86,17 @@ from bw_gui.contracts.keybinding import KeybindingRegistry
 
 from bw_gui.contracts.screen_geometry import Size
 from bw_gui.runtime.screen_placement import place_on_pointer_monitor
-from bw_gui.runtime import BwBaseWindow, TextClipboard, TkTextClipboard, on_destroy, on_resize, ui, widgets as tui
+from bw_gui.runtime import BwBaseWindow, TextClipboard, TkTextClipboard, on_resize, ui, widgets as tui
 from bw_gui.menu import section_spec
+from kartograph.adapters.gui._mixin_course_jump import CourseJumpMixin
 from kartograph.adapters.gui._mixin_courses import CoursesMixin
 from kartograph.adapters.gui._mixin_members import MembersMixin
 from kartograph.adapters.gui._mixin_retention import RetentionMixin
+from kartograph.adapters.gui._mixin_scheduled import ScheduledCallbacksMixin
 from kartograph.adapters.gui._mixin_takeover import TakeoverMixin
 from kartograph.adapters.gui._mixin_state_apply import StateApplyMixin
 from kartograph.core.domain.plan_course import PlanCourse
+from kartograph.core.ports.course_planner import CoursePlannerLink
 
 
 class KartographMainWindow(
@@ -120,9 +123,11 @@ class KartographMainWindow(
     PlanCrudMixin,
     PlanListMixin,
     CoursesMixin,
+    CourseJumpMixin,
     MembersMixin,
     TakeoverMixin,
     RetentionMixin,
+    ScheduledCallbacksMixin,
     PlanSaveMixin,
     DocsDialogsMixin,
     DocsEventsMixin,
@@ -169,6 +174,8 @@ class KartographMainWindow(
         self,
         controller: KartographAppController,
         shell_config: AppShellConfig | None = None,
+        *,
+        course_planner: CoursePlannerLink | None = None,
     ) -> None:
         """Initialisiert das Hauptfenster und alle Subsysteme.
 
@@ -177,7 +184,11 @@ class KartographMainWindow(
                 und Symbol-Katalog bereits selbst, s. ``AppState.settings``/
                 ``AppState.symbol_catalog``).
             shell_config: Optionale App-Shell-Konfiguration.
+            course_planner: Andockstelle zum Kursplaner (nur im Schulpilot); ``None`` =
+                kein Knopf „Kursplan“ (``_mixin_course_jump``). Steht vor dem Aufbau fest,
+                weil die Kursleisten sie beim Bauen fragen.
         """
+        self._course_planner = course_planner
         self._init_start_time = time.perf_counter()
         LOGGER.info("Main window __init__ start")
         # The Windows AppUserModelID is process-wide: the standalone entry (kartograph.app)
@@ -359,8 +370,6 @@ class KartographMainWindow(
         self._text_clipboard: TextClipboard = TkTextClipboard(self.tk_root)
         self._docs_copied_entry: CopiedDocEntry | None = None
         self._docs_symbol_dialog_last_index: int = 0
-        self._ui_watchdog_last_tick = time.perf_counter()
-        self._ui_watchdog_tick_count = 0
 
         self.color_palette = COLOR_MARKER_PALETTE
         self._color_by_key = palette_by_key(self.color_palette)
@@ -377,9 +386,7 @@ class KartographMainWindow(
         self._bind_shortcuts()
         # within=True: wie frueher am Toplevel-Tag -- auch Layoutaenderungen im Fenster verschieben das Overlay.
         on_resize(self.tk_root, lambda _event: self._position_tablegroup_overlay(), within=True)
-        self._schedule_recurring("backup", DEFAULT_PERIODIC_BACKUP_INTERVAL_MS, self._periodic_backup_tick)
-        self._schedule_recurring("watchdog", DEFAULT_UI_WATCHDOG_INTERVAL_MS, self._ui_watchdog_tick)
-        on_destroy(self.tk_root, lambda _root: self._cancel_scheduled_callbacks())
+        self._start_scheduled_callbacks()
 
         self._apply_kartograph_theme()
         self._sync_appearance(self._controller.state.settings)  # Merker setzen (angewendet hat BwBaseWindow)
@@ -459,50 +466,3 @@ class KartographMainWindow(
         self.geometry(f"{width}x{height}")
         position = place_on_pointer_monitor(self, size=Size(width, height))
         LOGGER.info("Window centered to %dx%d at %+d%+d", width, height, position.x, position.y)
-
-    def _ui_watchdog_tick(self) -> None:
-        """Erkennt und loggt UI-Thread-Blockierungen durch Vergleich des Timer-Drifts."""
-        now = time.perf_counter()
-        expected_interval = DEFAULT_UI_WATCHDOG_INTERVAL_MS / 1000.0
-        drift = max(0.0, now - self._ui_watchdog_last_tick - expected_interval)
-        if drift > UI_WATCHDOG_WARN_DRIFT_SECONDS:
-            LOGGER.warning(
-                "UI watchdog detected delayed mainloop tick: drift=%.3fs mode=%s surface=%s plan=%s",
-                drift, self.interaction_mode, self._editor_surface, self.current_plan_path,
-            )
-        self._ui_watchdog_last_tick = now
-        self._ui_watchdog_tick_count += 1
-        if self._ui_watchdog_tick_count % 60 == 0:
-            LOGGER.info("UI watchdog heartbeat ok: mode=%s surface=%s plan=%s", self.interaction_mode, self._editor_surface, self.current_plan_path)
-        self._schedule_recurring("watchdog", DEFAULT_UI_WATCHDOG_INTERVAL_MS, self._ui_watchdog_tick)
-
-    def _schedule_recurring(self, name: str, delay_ms: int, callback) -> None:
-        """Plant einen wiederkehrenden Rückruf und merkt sich seine ID (abmeldbar beim Zerstören).
-
-        Args:
-            name: Schlüssel des Timers (z. B. ``"watchdog"``); ein neuer Plan ersetzt den alten.
-            delay_ms: Verzögerung in Millisekunden.
-            callback: Rückruf; plant sich bei Bedarf selbst über diese Methode neu.
-        """
-        self._recurring_after_ids[name] = self.after(delay_ms, callback)
-
-    def _cancel_scheduled_callbacks(self) -> None:
-        """Meldet beim Zerstören des Fensters alle geplanten Rückrufe ab (nichts überlebt das Fenster).
-
-        Gespeichert wurde vorher im regulären Schließweg (``_on_shell_close``);
-        hier wird nur abgemeldet, damit kein ``after`` mehr in einen zerstörten
-        Interpreter feuert.
-        """
-        after_ids = [*self._recurring_after_ids.values(), self._plan_save_after_id, getattr(self, "_sitzplan_popup_after_id", None)]
-        for after_id in after_ids:
-            if after_id is not None:
-                try:
-                    self.after_cancel(after_id)
-                except Exception:
-                    pass
-        self._recurring_after_ids.clear()
-        self._plan_save_after_id = None
-        for pending in self._pending_edits:
-            pending.cancel()
-
-

@@ -10,6 +10,7 @@ class UiIntent:
     SEATING_TEMPLATE = "plan.seating_template"
     NEW_COURSE = "course.new"
     REMOVE_COURSE = "course.remove"
+    OPEN_IN_COURSE_PLANNER = "course.open_in_planner"
     UNSEATED_MEMBERS = "members.unseated"
     OPEN_SETTINGS = "settings.open"
     DELETE_DESK = "desk.delete"

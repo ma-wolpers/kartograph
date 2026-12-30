@@ -99,6 +99,7 @@ class MenuMixin:
             SharedMenuItem(type="command", label="In Lerngruppe übernehmen …", command=lambda: self._handle_intent(UiIntent.TAKE_OVER_PLAN)),
             SharedMenuItem(type="command", label="Neuer Kurs …", command=lambda: self._handle_intent(UiIntent.NEW_COURSE)),
             SharedMenuItem(type="command", label="Kurs entfernen …", command=lambda: self._handle_intent(UiIntent.REMOVE_COURSE)),
+            *self._course_jump_menu_items(),
             self._grade_scale_menu_item(),
             SharedMenuItem(type="command", label="Tischanordnung übernehmen …", command=lambda: self._handle_intent(UiIntent.SEATING_TEMPLATE)),
             SharedMenuItem(type="command", label="Löschfristen …", command=lambda: self._handle_intent(UiIntent.RETENTION)),
