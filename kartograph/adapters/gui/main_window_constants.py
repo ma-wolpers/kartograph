@@ -8,10 +8,9 @@ vor der Klassendefinition benötigt werden.
 from __future__ import annotations
 
 import logging
-import sys
 from typing import Literal
 
-from bw_gui.files import AssetRoot, FileServiceError
+from bw_gui.files import AssetRoot
 
 from kartograph.adapters.gui.docs_column_actions import ColumnAction
 from kartograph.adapters.gui.ui_intents import UiIntent
@@ -72,6 +71,7 @@ Eine Änderung trennt alte Taskleisten-Anheftungen vom Programm; sie müssen dan
 """
 ASSETS = AssetRoot(__file__, "../../../assets")
 WINDOW_ICON_NAME = "kartograph.ico"
+"""Programmsymbol in ``assets/``; das Fenster reicht es an ``BwBaseWindow(icon=...)`` weiter (bw-gui ``runtime/window_icon``)."""
 LOGGER = logging.getLogger("kartograph.ui")
 
 GRID_ONLY_INTENTS = {
@@ -136,32 +136,3 @@ def _known_ui_intents() -> tuple[str, ...]:
         if isinstance(value, str):
             values.append(value)
     return tuple(sorted(set(values)))
-
-
-def configure_windows_process_identity() -> None:
-    """Setzt die Windows AppUserModelID für korrekte Taskleisten-Zuordnung."""
-    if not sys.platform.startswith("win"):
-        return
-    try:
-        import ctypes
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
-    except Exception:
-        return
-
-
-def apply_window_icon(window) -> None:
-    """Setzt das Fenster-Icon, sofern die Plattform und Datei vorhanden sind.
-
-    Args:
-        window: Das Tk-Root-Fenster.
-    """
-    if not sys.platform.startswith("win"):
-        return
-    try:
-        icon_path = ASSETS.path_for_library(WINDOW_ICON_NAME)
-    except FileServiceError:
-        return
-    try:
-        window.iconbitmap(default=str(icon_path))
-    except Exception:
-        return

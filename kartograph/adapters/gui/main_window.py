@@ -71,7 +71,7 @@ from kartograph.adapters.gui.docs_cell_editing import CellEditTarget
 from kartograph.adapters.gui.docs_clipboard import CopiedDocEntry
 from kartograph.adapters.gui.docs_table_model import DocColumnAxis, DocRow
 from kartograph.adapters.gui.docs_table_rules import SortStack
-from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, DEFAULT_CELL_SIZE, LOGGER, DeskDetailMode, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, _known_ui_intents, apply_window_icon
+from kartograph.adapters.gui.main_window_constants import COLOR_MARKER_PALETTE, DEFAULT_CELL_SIZE, LOGGER, DeskDetailMode, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, _known_ui_intents, ASSETS, WINDOW_ICON_NAME
 from kartograph.adapters.gui.ui_intents import UiIntent
 from kartograph.adapters.gui.ui_theme import normalize_theme_key
 from kartograph.application.app_controller import KartographAppController
@@ -251,6 +251,7 @@ class KartographMainWindow(
             on_close=self._on_shell_close,
             # Skalierung, Farbstärke, Schrift, Bewegung: vor dem ersten Stil (bw-gui Darstellung).
             appearance=settings.appearance,
+            icon=ASSETS.path_for_library(WINDOW_ICON_NAME),  # embedded: the host's symbol (bw-gui)
         )
         # self.theme_key is a read-only BwBaseWindow property backed by the shell
         # from here on (set above via theme_key=initial_theme_key); it must not be
@@ -267,8 +268,7 @@ class KartographMainWindow(
 
     def build_content(self, frame) -> None:
         """Erzeugt alle UI-Komponenten nach Fenster-Setup durch BwBaseWindow."""
-        if not self.is_embedded:  # icon and the root's error hook belong to the host window when embedded
-            apply_window_icon(self.tk_root)
+        if not self.is_embedded:  # the root's error hook belongs to the host window when embedded
             self.tk_root.report_callback_exception = self._report_tk_callback_exception
 
         self.current_plan_path: Path | None = None

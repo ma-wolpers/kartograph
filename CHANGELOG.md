@@ -7,6 +7,7 @@ The format is based on Keep a Changelog.
 ## [Unreleased]
 
 ### Added
+- **Neues Programmsymbol:** eine Faltkarte mit Sitzplätzen. Es erscheint jetzt auch in der Taskleiste und bei Alt+Tab, bisher stand dort das Python-Symbol.
 - **Im Schulpilot vom Sitzplan in den Kurs springen und zurück.** Neben der Kurswahl steht der Knopf „Kursplan“ (auch „Datei → Kurs im Kursplaner öffnen“): Der Kursplaner zeigt den gewählten Kurs, bei „Nur Sitzplan“ die Kurse der Lerngruppe. Aus dem Kursplaner kommst du zum Sitzplan mit dem Notenbuch dieses Kurses; gibt es das Notenbuch hier nicht, öffnet der Sitzplan der Lerngruppe mit einem Hinweis, und eine unbekannte Lerngruppe wird gemeldet. Allein gestartet gibt es den Knopf nicht.
 - **Ein Sitzplan je Lerngruppe, mehrere Kurse darin.** Unterrichtest du in einer Klasse Mathe und Informatik, brauchst du nur noch einen Sitzplan. Sitzplan, Notizen, Diagnosesymbole, Farbpunkte und eigene Notizspalten gelten für alle Kurse der Lerngruppe; Noten und Tagesdoku führt jeder Kurs getrennt.
   - In der Planliste stehen die Kurse eingerückt unter ihrer Lerngruppe. Öffnest du den Kurs, siehst du auch sein Notenbuch; öffnest du die Lerngruppe, nur den Sitzplan.

@@ -16,9 +16,10 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 
-from kartograph.adapters.gui.main_window_constants import configure_windows_process_identity
+from kartograph.adapters.gui.main_window_constants import APP_USER_MODEL_ID
 from kartograph.gui_module import build_window
 from bw_gui.files import FileServiceError, open_append_stream, rotating_handler
+from bw_gui.runtime import configure_process_identity
 
 LOGS_SUBDIR = Path("Temp") / "logs"
 
@@ -128,7 +129,7 @@ def main(workspace_root: Path) -> None:
     logger.info("Application bootstrap started")
     _configure_hang_trace_logging(workspace_root)
 
-    configure_windows_process_identity()  # process-wide, before the first window (taskbar grouping)
+    configure_process_identity(APP_USER_MODEL_ID)  # process-wide, before the first window (taskbar grouping)
 
     logger.info("Creating main window")
     app = build_window(workspace_root)  # the one composition root, shared with Schulpilot
