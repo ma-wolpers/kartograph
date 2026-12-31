@@ -202,9 +202,9 @@ class MenuMixin:
             SharedMenuItem(type="command", label="Sitzplan-Vorschau öffnen", command=self.open_sitzplan_popup),
             SharedMenuItem(type="command", label="Snapshots verwalten…", command=self.open_snapshots_popup),
             SharedMenuItem(type="command", label="Symbol-Verwaltung öffnen", command=lambda: self._handle_intent(UiIntent.MANAGE_SYMBOLS)),
-            SharedMenuItem(type="command", label="Symbole und Kompetenzen (alle Plaene)…", command=lambda: self._handle_intent(UiIntent.MANAGE_CATALOG)),
+            SharedMenuItem(type="command", label="Symbole und Kompetenzen (alle Pläne)…", command=lambda: self._handle_intent(UiIntent.MANAGE_CATALOG)),
             SharedMenuItem(type="separator"),
-            SharedMenuItem(type="switch", label="Archivierte Sitzplaene anzeigen", checked=show_archived, on_toggle=self._set_show_archived_plans),
+            SharedMenuItem(type="switch", label="Archivierte Sitzpläne anzeigen", checked=show_archived, on_toggle=self._set_show_archived_plans),
             SharedMenuItem(type="separator"),
             # Switches: the intents toggle themselves; the requested value is always "not checked".
             SharedMenuItem(type="switch", label=self._menu_label("Datenansicht", UiIntent.TOGGLE_DOCUMENTATION), checked=self._editor_surface == "docs", on_toggle=lambda _on: self._handle_intent(UiIntent.TOGGLE_DOCUMENTATION)),

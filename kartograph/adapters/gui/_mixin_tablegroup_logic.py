@@ -58,29 +58,29 @@ class TablegroupLogicMixin:
         try:
             number = int(self._tg_number_var.get().strip())
         except ValueError:
-            messagebox.showerror("Ungueltige Eingabe", "TG-Nummer muss eine ganze Zahl sein.", parent=self)
+            messagebox.showerror("Ungültige Eingabe", "TG-Nummer muss eine ganze Zahl sein.", parent=self)
             return None
         if number <= 0:
-            messagebox.showerror("Ungueltige Eingabe", "TG-Nummer muss größer als 0 sein.", parent=self)
+            messagebox.showerror("Ungültige Eingabe", "TG-Nummer muss größer als 0 sein.", parent=self)
             return None
 
         try:
             shift_x = float(self._tg_shift_x_var.get().strip())
             shift_y = float(self._tg_shift_y_var.get().strip())
         except ValueError:
-            messagebox.showerror("Ungueltige Eingabe", "x-shift und y-shift müssen Zahlen sein.", parent=self)
+            messagebox.showerror("Ungültige Eingabe", "x-shift und y-shift müssen Zahlen sein.", parent=self)
             return None
         if not (-0.5 < shift_x < 0.5) or not (-0.5 < shift_y < 0.5):
-            messagebox.showerror("Ungueltige Eingabe", "x-shift und y-shift müssen strikt zwischen -0.5 und 0.5 liegen.", parent=self)
+            messagebox.showerror("Ungültige Eingabe", "x-shift und y-shift müssen strikt zwischen -0.5 und 0.5 liegen.", parent=self)
             return None
 
         try:
             rotation = float(self._tg_rotation_var.get().strip())
         except ValueError:
-            messagebox.showerror("Ungueltige Eingabe", "Rotation muss eine Zahl sein.", parent=self)
+            messagebox.showerror("Ungültige Eingabe", "Rotation muss eine Zahl sein.", parent=self)
             return None
         if rotation < -TG_ROTATION_LIMIT or rotation > TG_ROTATION_LIMIT:
-            messagebox.showerror("Ungueltige Eingabe", f"Rotation muss zwischen {-TG_ROTATION_LIMIT:.0f} und {TG_ROTATION_LIMIT:.0f} liegen.", parent=self)
+            messagebox.showerror("Ungültige Eingabe", f"Rotation muss zwischen {-TG_ROTATION_LIMIT:.0f} und {TG_ROTATION_LIMIT:.0f} liegen.", parent=self)
             return None
 
         return number, shift_x, shift_y, rotation

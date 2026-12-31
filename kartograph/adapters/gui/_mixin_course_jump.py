@@ -102,7 +102,7 @@ class CourseJumpMixin:
             messagebox.showinfo(
                 _TITLE,
                 f"In der Planliste gibt es keine Lerngruppe „{key.group_name}“. Archivierte zeigt sie nur mit "
-                "„Archivierte Sitzplaene anzeigen“ im Menü Ansicht.",
+                "„Archivierte Sitzpläne anzeigen“ im Menü Ansicht.",
                 parent=self,
             )
             return

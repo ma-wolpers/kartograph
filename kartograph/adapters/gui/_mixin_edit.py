@@ -283,7 +283,7 @@ class EditMixin:
         if out_of_bounds > 0:
             proceed = messagebox.askyesno(
                 "Warnung",
-                f"Nach dem Verschieben des Lehrertischs waeren {out_of_bounds} Schülertische außerhalb des aktuellen Canvas-Bereichs (+/-{self.canvas_radius}) und damit unsichtbar. Trotzdem fortfahren?",
+                f"Nach dem Verschieben des Lehrertischs wären {out_of_bounds} Schülertische außerhalb des aktuellen Canvas-Bereichs (+/-{self.canvas_radius}) und damit unsichtbar. Trotzdem fortfahren?",
                 parent=self,
             )
             if not proceed:
